@@ -60,23 +60,33 @@ const downloads = {
 };
 
 // Assistant IA : Gemini par Firebase AI Logic. App Check et la connexion obligatoire protègent le quota gratuit.
-const AI_MODEL = 'gemini-4-hydrogen', RECAPTCHA = '6LdOckguAAAAAGKQKs7b2jtqpmFz5GL_HQL2Wgr6';
-let aiModel;
+// Le second modèle répond quand le premier est surchargé ou trop lent (quota gratuit de Google).
+const AI_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'], RECAPTCHA = '6LdOckguAAAAAGKQKs7b2jtqpmFz5GL_HQL2Wgr6';
+let aiReady;
 async function loadAI() {
   const u = m => import(`https://www.gstatic.com/firebasejs/${firebase.SDK_VERSION}/firebase-${m}.js`);
   const [app, au, ac, ai] = await Promise.all(['app', 'auth', 'app-check', 'ai'].map(u));
   const a = app.initializeApp(cfg); // même nom d'app que la version compat : la session est partagée
   ac.initializeAppCheck(a, { provider: new ac.ReCaptchaEnterpriseProvider(RECAPTCHA), isTokenAutoRefreshEnabled: true });
   await au.getAuth(a).authStateReady();
-  return ai.getGenerativeModel(ai.getAI(a, { backend: new ai.GoogleAIBackend() }), { model: AI_MODEL });
+  const g = ai.getAI(a, { backend: new ai.GoogleAIBackend() });
+  return (model, timeout) => ai.getGenerativeModel(g, { model }, { timeout });
 }
 async function sample(msgs, { onText } = {}) {
   let text = '';
-  try {
-    const model = await (aiModel ??= loadAI().catch(e => { aiModel = null; throw e }));
-    const { stream } = await model.generateContentStream({ contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [...(m.file ? [{ inlineData: m.file }] : []), { text: m.content }] })) });
-    for await (const c of stream) { text += c.text(); onText?.({ text }) }
-  } catch (e) { console.warn('Assistant IA', e); throw { code: /\b429\b|quota/i.test(e?.message) ? 'rate_limited' : 'failed', text } }
+  const contents = msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [...(m.file ? [{ inlineData: m.file }] : []), { text: m.content }] }));
+  const wait = msgs.some(m => m.file) ? 45000 : 12000;
+  for (const [i, name] of AI_MODELS.entries()) {
+    try {
+      const model = await (aiReady ??= loadAI().catch(e => { aiReady = null; throw e }));
+      const { stream } = await model(name, i ? 60000 : wait).generateContentStream({ contents });
+      for await (const c of stream) { text += c.text(); onText?.({ text }) }
+      if (text) break;
+    } catch (e) {
+      console.warn('Assistant IA', name, e);
+      if (text || i === AI_MODELS.length - 1) throw { code: /\b429\b|quota/i.test(e?.message) ? 'rate_limited' : 'failed', text };
+    }
+  }
   if (!text) throw { code: 'failed', text };
   return { text };
 }
