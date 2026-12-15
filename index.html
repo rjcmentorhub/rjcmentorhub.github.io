@@ -200,6 +200,7 @@ ol.plan li{margin:0 0 12px}
 #st-emb .pstrip{display:none}
 .phcred{font-size:12px;opacity:.75;margin-top:10px}.phcred a{color:inherit}
 .tool.rec{outline:2px solid #e8553e;outline-offset:-2px}.tool.rec::after{content:"Recommandé";font-size:11px;color:#c8402b;margin-left:auto;align-self:start}.domcard{border-left:4px solid #e8553e}.aibox{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#3b6fd8 8%,transparent);border:1px solid color-mix(in srgb,#3b6fd8 30%,transparent)}.aibox summary{cursor:pointer;font-weight:700;font-size:14px}.aitext{margin-top:6px;line-height:1.55}.domgrid,.calcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.linkbtn{background:none;border:0;padding:0;color:var(--acc2,#3b6fd8);cursor:pointer;font:inherit;font-size:12px;text-decoration:underline}.dhead{padding:16px 18px;border-radius:12px;background:var(--navy2);color:#fff}.dhead .mute{color:#c9d0e4}.chk3{list-style:none;padding:0}.chk3 li{margin:4px 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#vBody{display:block;overflow-y:auto;position:relative;outline:0}.vp{position:relative;width:calc(min(1000px,100%)*var(--z,1));margin:0 auto 14px;aspect-ratio:var(--r,1/1.414);background:#1b2648;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}#vBody .vp img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0}
 dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px))}dialog.login::backdrop{background:rgba(10,19,48,.6)}@media(max-width:600px){.bar{flex-wrap:wrap}#nav{order:9;flex-basis:100%}#authBtn{margin-left:auto}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -970,8 +971,8 @@ Ne rien faire : 80 80 80</textarea></div>
 </main>
 
 <div id="viewer" class="hide" role="dialog" aria-modal="true" aria-labelledby="vTitle">
-<div class="vbar"><b id="vTitle"></b><span class="vpg"><button type="button" class="btn sm ghost" id="vPrev" aria-label="Page précédente">‹</button><span id="vNum"></span><button type="button" class="btn sm ghost" id="vNext" aria-label="Page suivante">›</button></span><span class="row" style="gap:8px"><button type="button" class="btn sm hide" id="vDl">Télécharger</button><button type="button" class="btn sm ghost" id="vX">Fermer</button></span></div>
-<div class="vbody" id="vBody"><img id="vImg" alt="" draggable="false"></div>
+<div class="vbar"><b id="vTitle"></b><span class="vpg"><button type="button" class="btn sm ghost" id="vPrev" aria-label="Page précédente">‹</button><span id="vNum"></span><button type="button" class="btn sm ghost" id="vNext" aria-label="Page suivante">›</button></span><span class="vpg"><button type="button" class="btn sm ghost" id="vZm" aria-label="Réduire">−</button><span id="vZn" aria-live="polite">100 %</span><button type="button" class="btn sm ghost" id="vZp" aria-label="Agrandir">+</button></span><span class="row" style="gap:8px"><button type="button" class="btn sm hide" id="vDl">Télécharger</button><button type="button" class="btn sm ghost" id="vX">Fermer</button></span></div>
+<div class="vbody" id="vBody" tabindex="0" role="region" aria-label="Pages du document"></div>
 <div class="err" id="vMsg" style="text-align:center;color:#fff"></div>
 </div>
 <div id="fv" class="hide" role="dialog" aria-modal="true" aria-labelledby="fvTitle"><div class="vbar"><b id="fvTitle"></b><span class="row" style="gap:8px"><a class="btn sm ghost hide" id="fvOpen" target="_blank" rel="noopener">Ouvrir dans un onglet</a><button type="button" class="btn sm ghost" id="fvX">Fermer</button></span></div><div class="fvbody" id="fvBody"></div></div>
@@ -1174,14 +1175,25 @@ $('#fLib').onsubmit=async e=>{e.preventDefault();const t=$('#l_t').value.trim(),
 let vDoc=null,vP=1;
 const vCache={};
 function vPage(d,p){const key=d._id+'/p/'+p;if(!vCache[key])vCache[key]=db.doc('docpages/'+key).get().then(s=>{if(!s.exists)throw 0;return 'data:image/webp;base64,'+s.data().w}).catch(e=>{delete vCache[key];throw e});return vCache[key]}
-async function vShow(){const d=vDoc,p=vP;$('#vNum').textContent=p+' / '+d.pages;$('#vPrev').disabled=p<=1;$('#vNext').disabled=p>=d.pages;$('#vMsg').textContent='Chargement…';
- try{const im=await vPage(d,p);if(vDoc!==d||vP!==p)return;$('#vImg').src=im;$('#vImg').alt=d.titre+', page '+p;$('#vBody').scrollTop=0;$('#vMsg').textContent='';
-  if(p<d.pages)vPage(d,p+1).catch(()=>{})}catch{if(vDoc===d)$('#vMsg').textContent='Page indisponible pour le moment.'}}
+let vIO=null;
+function vNum(){const d=vDoc;if(!d)return;const b=$('#vBody'),m=b.scrollTop+b.clientHeight/2;vP=Math.max(1,[...b.children].filter(x=>x.offsetTop<=m).length);$('#vNum').textContent=vP+' / '+d.pages;$('#vPrev').disabled=vP<=1;$('#vNext').disabled=vP>=d.pages}
+let vZ=1;
+function vZoom(z){vZ=Math.min(3,Math.max(.5,z));const b=$('#vBody'),x=b.children[vP-1],m=b.clientHeight/2,k=x?(b.scrollTop+m-x.offsetTop)/x.offsetHeight:0,h=(b.scrollLeft+b.clientWidth/2)/b.scrollWidth;
+ b.style.setProperty('--z',vZ);if(x)b.scrollTop=x.offsetTop+k*x.offsetHeight-m;b.scrollLeft=h*b.scrollWidth-b.clientWidth/2;$('#vZn').textContent=Math.round(vZ*100)+' %';$('#vZm').disabled=vZ<=.5;$('#vZp').disabled=vZ>=3;vNum()}
+$('#vZm').onclick=()=>vZoom(vZ-.25);$('#vZp').onclick=()=>vZoom(vZ+.25);
+function vGo(p){const x=$('#vBody').children[p-1];if(x)$('#vBody').scrollTop=x.offsetTop-8}
+async function vLoad(x){const d=vDoc,p=+x.dataset.p;if(x._on||!d)return;x._on=true;x.textContent='Chargement…';
+ try{const im=new Image();im.draggable=false;im.alt=d.titre+', page '+p;im.src=await vPage(d,p);await im.decode();const r=im.naturalWidth+'/'+im.naturalHeight;if(vDoc!==d)return;if(p===1)$('#vBody').style.setProperty('--r',r);else x.style.aspectRatio=r;x.replaceChildren(im)}catch{x._on=false;x.textContent='Page indisponible pour le moment.'}}
+function vShow(){const d=vDoc,b=$('#vBody');vIO?.disconnect();b.style.removeProperty('--r');b.innerHTML=Array.from({length:+d.pages},(_,i)=>`<div class="vp" data-p="${i+1}"></div>`).join('');b.scrollTop=0;vZoom(1);
+ // l'attente évite de charger toutes les pages survolées quand on défile vite
+ vIO=new IntersectionObserver(es=>es.forEach(e=>{const x=e.target;clearTimeout(x._t);if(e.isIntersecting)x._t=setTimeout(()=>vLoad(x),150)}),{root:b,rootMargin:'100% 0px'});
+ [...b.children].forEach(x=>vIO.observe(x));vNum()}
+$('#vBody').onscroll=vNum;addEventListener('resize',vNum);
 async function openDoc(id){const d=libDocs.find(x=>x._id===id);if(!d||!/^m\/[0-9a-f]+\/$/.test(d.img||''))return;vDoc=d;vP=1;$('#vTitle').textContent=d.titre;$('#vMsg').textContent='';
  const dlOk=!!libDl[id];const dls=dlOk?await window.claude?.use?.('downloads').catch(()=>null):null;$('#vDl').classList.toggle('hide',!(dlOk&&dls));
- $('#viewer').classList.remove('hide');document.body.style.overflow='hidden';vShow();$('#vX').focus()}
-function closeDoc(){$('#viewer').classList.add('hide');document.body.style.overflow='';vDoc=null}
-$('#vPrev').onclick=()=>{if(vP>1){vP--;vShow()}};$('#vNext').onclick=()=>{if(vDoc&&vP<vDoc.pages){vP++;vShow()}};$('#vX').onclick=closeDoc;
+ $('#viewer').classList.remove('hide');document.body.style.overflow='hidden';vShow();$('#vBody').focus()}
+function closeDoc(){$('#viewer').classList.add('hide');document.body.style.overflow='';vDoc=null;vIO?.disconnect();$('#vBody').innerHTML=''}
+$('#vPrev').onclick=()=>{vGo(vP-1)};$('#vNext').onclick=()=>{vGo(vP+1)};$('#vX').onclick=closeDoc;
 $('#vDl').onclick=async()=>{const f=libDl[vDoc?._id];if(!f||!/^d\/[0-9a-f]+\.pdf$/.test(f.pdf||''))return;const dls=await window.claude?.use?.('downloads').catch(()=>null);if(!dls)return;$('#vMsg').textContent='Préparation du fichier…';
  try{const b=await (await getAssets()).blob(vDoc._id);await dls.save({filename:(f.name||'document')+'.pdf',data:b});$('#vMsg').textContent=''}catch{$('#vMsg').textContent='Téléchargement annulé ou impossible.'}};
 $('#viewer').addEventListener('contextmenu',e=>e.preventDefault());$('#viewer').addEventListener('dragstart',e=>e.preventDefault());
