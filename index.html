@@ -1169,7 +1169,7 @@ $('#fReg').onsubmit=async e=>{e.preventDefault();const g=id=>$(id).value.trim();
  const prof=$('input[name="r_profil"]:checked')?.value||'Étudiant';
  for(const id of ['#r_prenom','#r_nom','#r_email'].concat(prof==='Visiteur'?[]:['#r_tel']))if(!g(id)){er.textContent='Merci de remplir les champs obligatoires.';$(id).focus();return}
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('#r_email'))){er.textContent='Adresse e-mail invalide.';return}
- await ready;if(!db||!uid){er.textContent='Choisissez d\'abord un mot de passe pour votre compte : vos réponses sont gardées.';window.rjcLogin?.(true);return}
+ await ready;if(!db||!uid){er.textContent='Choisissez d\'abord un mot de passe pour votre compte : vos réponses sont gardées.';window.rjcLogin?.(true,prof);return}
  const doc={prenom:g('#r_prenom'),nomFamille:g('#r_nom'),nom:(g('#r_prenom')+' '+g('#r_nom')).trim(),email:g('#r_email'),cc:$('#r_cc').value,telNum:g('#r_tel'),tel:fullTel('#r_cc','#r_tel'),profil:prof==='Administrateur'?'Professionnel':prof,demandeAdmin:prof==='Administrateur',filiere:isStu(prof)?g('#r_fil'):'',etab:isStu(prof)?etabV('#r_etab'):'',niveau:isStu(prof)?$('#r_niv').value:prof,organisation:prof!=='Étudiant'&&prof!=='Visiteur'?g('#r_org'):'',profession:prof==='Professionnel'?g('#r_fon'):'',created:member?.created||Date.now(),updated:Date.now()};
   er.textContent='Enregistrement…';try{await db.doc('members/'+uid).set(doc);member=doc;er.textContent='';fillReg()}catch(x){er.textContent=x?.code==='permission-denied'?'Votre accès ne permet pas encore de vous inscrire ici. Contactez-nous.':'Enregistrement impossible, réessayez.'}};
 
@@ -2935,7 +2935,7 @@ ready.then(()=>{
  if(uid){
   $('#stuOff').classList.add('hide');$('#stuOn').classList.remove('hide');
   db.doc('members/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;member=s.exists?s.data():null;accessKnown=true;route(true);renderPubGate();fillReg();$('#accPw').classList.remove('hide');
-   if(!member){$('#regState').classList.remove('hide');$('#regState').textContent='Votre compte est ouvert. Dernière étape : choisissez votre profil et complétez vos informations pour voir vos sections.'}
+   if(!member){$('#regState').classList.remove('hide');$('#regState').textContent='Votre compte est ouvert. Dernière étape : complétez vos informations pour voir vos sections.';const pr=sessionStorage.getItem('rjcProf'),rb=$(`input[name=r_profil][value=${pr}]`);if(rb){rb.checked=true;regProfUI()}if(!$('#r_email').value)$('#r_email').value=firebase.auth().currentUser?.email||''}else sessionStorage.removeItem('rjcProf');
    if(sessionStorage.getItem('rjcGo')){sessionStorage.removeItem('rjcGo');if(!draftBack&&/^(#home)?$/.test(location.hash))location.hash=isAdmin?'#database':!member?'#registration':member.profil==='Visiteur'?'#education':'#student'}
    $('#stuReg').classList.toggle('hide',!!member);$('#stuHello').textContent=member?.prenom?'Bonjour '+member.prenom+', voici votre tableau de bord.':'Votre tableau de bord de travail de fin d\'études.';if(member)renderDep()},()=>{});
   db.doc('applications/'+uid).onSnapshot(s=>{me.app=s.exists&&Array.isArray(s.data().items)?s.data().items:[];applyView()},()=>{$('#myApps').textContent='Indisponible.'});

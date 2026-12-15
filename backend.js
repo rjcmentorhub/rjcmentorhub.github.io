@@ -90,6 +90,7 @@ dlg.className = 'login'; dlg.setAttribute('aria-labelledby', 'lgT');
 dlg.innerHTML = `<form class="fcard"><h2 id="lgT" style="margin:0"></h2>
 <div><label for="lgE">Adresse e-mail</label><input id="lgE" type="email" required autocomplete="username"></div>
 <div><label for="lgP">Mot de passe</label><input id="lgP" type="password" required minlength="8"></div>
+<fieldset id="lgWho" style="border:0;padding:0;margin:0"><legend class="q req" style="padding:0">Vous êtes</legend><div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${document.getElementById('r_prof').innerHTML.replace(/r_profil/g, 'lgProf').replace(' checked', ' required')}</div></fieldset>
 <p class="err" id="lgErr" role="status"></p>
 <div class="row" style="gap:8px"><button class="btn" id="lgOk"></button><button class="btn ghost" type="button" id="lgX">Fermer</button></div>
 <div class="row" style="gap:8px"><button class="btn ghost sm" type="button" id="lgSw"></button><button class="btn ghost sm" type="button" id="lgF">Mot de passe oublié ?</button></div></form>`;
@@ -100,7 +101,7 @@ function mode(c) {
   creating = c; $('lgErr').textContent = '';
   $('lgT').textContent = $('lgOk').textContent = c ? 'Créer un compte' : 'Se connecter';
   $('lgSw').textContent = c ? 'J\'ai déjà un compte' : 'Créer un compte';
-  $('lgF').classList.toggle('hide', c); $('lgP').autocomplete = c ? 'new-password' : 'current-password';
+  $('lgWho').disabled = !c; $('lgWho').classList.toggle('hide', !c); $('lgF').classList.toggle('hide', c); $('lgP').autocomplete = c ? 'new-password' : 'current-password';
 }
 const ERR = { 'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse : connectez-vous.', 'auth/invalid-email': 'Adresse e-mail invalide.',
   'auth/weak-password': 'Mot de passe trop simple : 8 caractères au minimum.', 'auth/password-does-not-meet-requirements': 'Mot de passe trop simple.',
@@ -118,6 +119,7 @@ dlg.querySelector('form').onsubmit = async e => {
   try {
     await (creating ? auth.createUserWithEmailAndPassword(m, p) : auth.signInWithEmailAndPassword(m, p));
     sessionStorage.setItem('rjcGo', '1');
+    if (creating) sessionStorage.setItem('rjcProf', dlg.querySelector('[name=lgProf]:checked').value);
     dispatchEvent(new Event('rjc:login')); // index.html garde les formulaires commencés avant le rechargement
     location.reload();
   } catch (x) { fail(x); $('lgOk').disabled = false }
@@ -125,7 +127,7 @@ dlg.querySelector('form').onsubmit = async e => {
 window.rjcReset = async () => {
   try { await auth.sendPasswordResetEmail(auth.currentUser.email); return 'Un e-mail vient de partir à ' + auth.currentUser.email + '. Regardez aussi dans les spams.' } catch (e) { return ERR[e?.code] || 'Envoi impossible, réessayez.' }
 };
-window.rjcLogin = c => { mode(!!c); dlg.showModal() };
+window.rjcLogin = (c, prof) => { mode(!!c); for (const r of dlg.querySelectorAll('[name=lgProf]')) r.checked = r.value === prof; dlg.showModal() };
 document.addEventListener('click', e => { const b = e.target.closest('[data-login]'); if (b) { e.preventDefault(); rjcLogin(b.dataset.login === 'new') } });
 
 first.then(u => {
