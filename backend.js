@@ -70,22 +70,24 @@ async function loadAI() {
   ac.initializeAppCheck(a, { provider: new ac.ReCaptchaEnterpriseProvider(RECAPTCHA), isTokenAutoRefreshEnabled: true });
   await au.getAuth(a).authStateReady();
   const g = ai.getAI(a, { backend: new ai.GoogleAIBackend() });
-  return (model, timeout) => ai.getGenerativeModel(g, { model }, { timeout });
+  return model => ai.getGenerativeModel(g, { model, systemInstruction: 'Écris en texte simple, sans Markdown : pas de **, ni #, ni tableau. Pour une liste, commence la ligne par un tiret.' });
 }
 async function sample(msgs, { onText } = {}) {
   let text = '';
   const contents = msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [...(m.file ? [{ inlineData: m.file }] : []), { text: m.content }] }));
   const wait = msgs.some(m => m.file) ? 45000 : 12000;
   for (const [i, name] of AI_MODELS.entries()) {
+    const stop = new AbortController(); let timer; // limite l'attente du premier mot, pas la durée de la réponse
+    text = '';
     try {
       const model = await (aiReady ??= loadAI().catch(e => { aiReady = null; throw e }));
-      const { stream } = await model(name, i ? 60000 : wait).generateContentStream({ contents });
-      for await (const c of stream) { text += c.text(); onText?.({ text }) }
+      const { stream } = await model(name).generateContentStream({ contents }, { signal: (timer = setTimeout(() => stop.abort(), i ? 60000 : wait), stop.signal) });
+      for await (const c of stream) { clearTimeout(timer); text += c.text(); onText?.({ text }) }
       if (text) break;
     } catch (e) {
       console.warn('Assistant IA', name, e);
-      if (text || i === AI_MODELS.length - 1) throw { code: /\b429\b|quota/i.test(e?.message) ? 'rate_limited' : 'failed', text };
-    }
+      if (i === AI_MODELS.length - 1) throw { code: /\b429\b|quota/i.test(e?.message) ? 'rate_limited' : 'failed', text };
+    } finally { clearTimeout(timer) }
   }
   if (!text) throw { code: 'failed', text };
   return { text };
