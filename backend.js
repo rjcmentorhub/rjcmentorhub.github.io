@@ -1,0 +1,111 @@
+/* RJC MentorHub : connexion, base de données et fichiers (Firebase).
+   Fournit à index.html les services qu'il demande par window.claude.use(nom). */
+(() => {
+const CONFIG = { apiKey: 'AIzaSyA03wzJdBXvthkFLoAsngy7HXFhjoQvmC0', authDomain: 'rjc-mentorhub.firebaseapp.com', projectId: 'rjc-mentorhub', messagingSenderId: '326701767736', appId: '1:326701767736:web:157a18fc8c646c83e09acd' }; // configuration Web du projet Firebase (publique ; la protection vient de firestore.rules)
+const PART = 700 * 1024, MAX = 10 * 1024 * 1024;
+// Seuls ces types sont acceptés et rouverts : un fichier HTML ou SVG s'exécuterait avec la session de l'admin.
+const TYPES = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', txt: 'text/plain',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+const typeOf = n => TYPES[String(n).split('.').pop().toLowerCase()];
+
+const cfg = window.RJC_CONFIG || CONFIG;
+if (!window.firebase || !cfg) return;
+firebase.initializeApp(cfg);
+const auth = firebase.auth(), db = firebase.firestore();
+auth.languageCode = 'fr';
+db.settings({ ignoreUndefinedProperties: true, merge: true });
+const first = new Promise(r => { const off = auth.onAuthStateChanged(u => { off(); r(u) }) });
+
+const user = {
+  id: async () => (await first)?.uid ?? null,
+  canEdit: async () => { const u = await first; return !!u && (await db.doc('roles/' + u.uid).get()).data()?.admin === true },
+};
+
+// shortcut: fichiers gardés en morceaux dans Firestore (1 Go gratuit en tout), passer à Cloud Storage quand l'espace manque
+const assets = {
+  async upload(file) {
+    const type = typeOf(file.name);
+    if (!type) throw { code: 'unsupported_type', message: 'Type de fichier refusé : envoyez un PDF, une image, un .docx ou un .txt.' };
+    if (file.size > MAX) throw { code: 'unsupported_type', message: 'Fichier trop lourd : 10 Mo au maximum.' };
+    const u = auth.currentUser, ref = db.collection('files').doc(), n = Math.ceil(file.size / PART);
+    await ref.set({ owner: u.uid, pub: await user.canEdit(), name: file.name, size: file.size, n, at: Date.now() });
+    try {
+      for (let i = 0; i < n; i++) {
+        const b = new Uint8Array(await file.slice(i * PART, (i + 1) * PART).arrayBuffer());
+        await ref.collection('p').doc(String(i)).set({ b: firebase.firestore.Blob.fromUint8Array(b) });
+      }
+    } catch (e) { assets.delete(ref.id).catch(() => {}); throw e }
+    return { id: ref.id, url: 'fb:' + ref.id, contentType: type };
+  },
+  async blob(id) {
+    const ref = db.collection('files').doc(id), m = (await ref.get()).data();
+    if (!m) throw { code: 'not_found' };
+    const parts = await Promise.all(Array.from({ length: m.n }, (_, i) => ref.collection('p').doc(String(i)).get()));
+    if (parts.some(p => !p.exists)) throw { code: 'incomplete' };
+    return new File(parts.map(p => p.data().b.toUint8Array()), m.name, { type: typeOf(m.name) || 'application/octet-stream' });
+  },
+  async delete(id) {
+    const ref = db.collection('files').doc(id), n = (await ref.get()).data()?.n || 0;
+    for (let i = 0; i < n; i++) await ref.collection('p').doc(String(i)).delete();
+    await ref.delete();
+  },
+};
+
+const downloads = {
+  async save({ filename, data }) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  },
+};
+
+const services = { user, db, assets, downloads };
+window.claude = { use: async k => services[k] ?? null };
+
+/* ---- connexion ---- */
+const dlg = document.createElement('dialog');
+dlg.className = 'login'; dlg.setAttribute('aria-labelledby', 'lgT');
+dlg.innerHTML = `<form class="fcard"><h2 id="lgT" style="margin:0"></h2>
+<div><label for="lgE">Adresse e-mail</label><input id="lgE" type="email" required autocomplete="username"></div>
+<div><label for="lgP">Mot de passe</label><input id="lgP" type="password" required minlength="8"></div>
+<p class="err" id="lgErr" role="status"></p>
+<div class="row" style="gap:8px"><button class="btn" id="lgOk"></button><button class="btn ghost" type="button" id="lgX">Fermer</button></div>
+<div class="row" style="gap:8px"><button class="btn ghost sm" type="button" id="lgSw"></button><button class="btn ghost sm" type="button" id="lgF">Mot de passe oublié ?</button></div></form>`;
+document.body.append(dlg);
+const $ = id => dlg.querySelector('#' + id);
+let creating = false;
+function mode(c) {
+  creating = c; $('lgErr').textContent = '';
+  $('lgT').textContent = $('lgOk').textContent = c ? 'Créer un compte' : 'Se connecter';
+  $('lgSw').textContent = c ? 'J\'ai déjà un compte' : 'Créer un compte';
+  $('lgF').classList.toggle('hide', c); $('lgP').autocomplete = c ? 'new-password' : 'current-password';
+}
+const ERR = { 'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse : connectez-vous.', 'auth/invalid-email': 'Adresse e-mail invalide.',
+  'auth/weak-password': 'Mot de passe trop simple : 8 caractères au minimum.', 'auth/password-does-not-meet-requirements': 'Mot de passe trop simple.',
+  'auth/too-many-requests': 'Trop d\'essais. Attendez quelques minutes.', 'auth/network-request-failed': 'Pas de connexion Internet.',
+  'auth/invalid-credential': 'E-mail ou mot de passe incorrect.', 'auth/wrong-password': 'E-mail ou mot de passe incorrect.', 'auth/user-not-found': 'E-mail ou mot de passe incorrect.' };
+const fail = e => { $('lgErr').textContent = ERR[e?.code] || 'Connexion impossible, réessayez.' };
+$('lgSw').onclick = () => mode(!creating);
+$('lgX').onclick = () => dlg.close();
+$('lgF').onclick = async () => {
+  if (!$('lgE').reportValidity()) return;
+  try { await auth.sendPasswordResetEmail($('lgE').value.trim()); $('lgErr').textContent = 'Si un compte existe, un e-mail vient de partir. Regardez aussi dans les spams.' } catch (e) { fail(e) }
+};
+dlg.querySelector('form').onsubmit = async e => {
+  e.preventDefault(); const m = $('lgE').value.trim(), p = $('lgP').value; $('lgOk').disabled = true;
+  try {
+    await (creating ? auth.createUserWithEmailAndPassword(m, p) : auth.signInWithEmailAndPassword(m, p));
+    dispatchEvent(new Event('rjc:login')); // index.html garde les formulaires commencés avant le rechargement
+    location.reload();
+  } catch (x) { fail(x); $('lgOk').disabled = false }
+};
+window.rjcLogin = c => { mode(!!c); dlg.showModal() };
+document.addEventListener('click', e => { const b = e.target.closest('[data-login]'); if (b) { e.preventDefault(); rjcLogin(b.dataset.login === 'new') } });
+
+first.then(u => {
+  const b = document.getElementById('authBtn'); b.classList.remove('hide');
+  if (!u) return;
+  b.textContent = 'Déconnexion'; b.removeAttribute('data-login');
+  b.onclick = async () => { await auth.signOut(); location.hash = '#home'; location.reload() };
+});
+})();
