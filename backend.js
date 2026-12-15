@@ -59,8 +59,30 @@ const downloads = {
   },
 };
 
+// Assistant IA : Gemini par Firebase AI Logic. App Check et la connexion obligatoire protègent le quota gratuit.
+const AI_MODEL = 'gemini-4-hydrogen', RECAPTCHA = '';
+let aiModel;
+async function loadAI() {
+  const u = m => import(`https://www.gstatic.com/firebasejs/${firebase.SDK_VERSION}/firebase-${m}.js`);
+  const [app, au, ac, ai] = await Promise.all(['app', 'auth', 'app-check', 'ai'].map(u));
+  const a = app.initializeApp(cfg); // même nom d'app que la version compat : la session est partagée
+  ac.initializeAppCheck(a, { provider: new ac.ReCaptchaEnterpriseProvider(RECAPTCHA), isTokenAutoRefreshEnabled: true });
+  await au.getAuth(a).authStateReady();
+  return ai.getGenerativeModel(ai.getAI(a, { backend: new ai.GoogleAIBackend() }), { model: AI_MODEL });
+}
+async function sample(msgs, { onText } = {}) {
+  let text = '';
+  try {
+    const model = await (aiModel ??= loadAI().catch(e => { aiModel = null; throw e }));
+    const { stream } = await model.generateContentStream({ contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [...(m.file ? [{ inlineData: m.file }] : []), { text: m.content }] })) });
+    for await (const c of stream) { text += c.text(); onText?.({ text }) }
+  } catch (e) { console.warn('Assistant IA', e); throw { code: /\b429\b|quota/i.test(e?.message) ? 'rate_limited' : 'failed', text } }
+  if (!text) throw { code: 'failed', text };
+  return { text };
+}
+
 const services = { user, db, assets, downloads };
-window.claude = { use: async k => services[k] ?? null };
+window.claude = { use: async k => k === 'sample' ? (await first && RECAPTCHA ? sample : null) : services[k] ?? null };
 
 /* ---- connexion ---- */
 const dlg = document.createElement('dialog');
@@ -95,9 +117,13 @@ dlg.querySelector('form').onsubmit = async e => {
   e.preventDefault(); const m = $('lgE').value.trim(), p = $('lgP').value; $('lgOk').disabled = true;
   try {
     await (creating ? auth.createUserWithEmailAndPassword(m, p) : auth.signInWithEmailAndPassword(m, p));
+    sessionStorage.setItem('rjcGo', '1');
     dispatchEvent(new Event('rjc:login')); // index.html garde les formulaires commencés avant le rechargement
     location.reload();
   } catch (x) { fail(x); $('lgOk').disabled = false }
+};
+window.rjcReset = async () => {
+  try { await auth.sendPasswordResetEmail(auth.currentUser.email); return 'Un e-mail vient de partir à ' + auth.currentUser.email + '. Regardez aussi dans les spams.' } catch (e) { return ERR[e?.code] || 'Envoi impossible, réessayez.' }
 };
 window.rjcLogin = c => { mode(!!c); dlg.showModal() };
 document.addEventListener('click', e => { const b = e.target.closest('[data-login]'); if (b) { e.preventDefault(); rjcLogin(b.dataset.login === 'new') } });
