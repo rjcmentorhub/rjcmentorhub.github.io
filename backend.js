@@ -60,7 +60,7 @@ const downloads = {
 };
 
 // Assistant IA : Gemini par Firebase AI Logic. App Check et la connexion obligatoire protègent le quota gratuit.
-const AI_MODEL = 'gemini-4-hydrogen', RECAPTCHA = '';
+const AI_MODEL = 'gemini-4-hydrogen', RECAPTCHA = '6LdOckguAAAAAGKQKs7b2jtqpmFz5GL_HQL2Wgr6';
 let aiModel;
 async function loadAI() {
   const u = m => import(`https://www.gstatic.com/firebasejs/${firebase.SDK_VERSION}/firebase-${m}.js`);
