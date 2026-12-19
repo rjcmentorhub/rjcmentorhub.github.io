@@ -1129,6 +1129,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <button type="button" role="tab" data-st="msg" aria-selected="false">Messages</button>
 <button type="button" role="tab" data-st="not" aria-selected="false">Notifications</button>
 <button type="button" role="tab" data-st="dem" aria-selected="false">Mes demandes</button>
+<button type="button" role="tab" data-st="mes" aria-selected="false" class="hide">👥 Mes étudiants</button>
 <button type="button" role="tab" data-st="mia" aria-selected="false" class="hide">🤖 Mon IA de mentor</button>
 <div class="sep" aria-hidden="true">Ressources</div>
 <button type="button" role="tab" data-st="x-learn" aria-selected="false">Auto-formation</button>
@@ -1212,6 +1213,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="stp" id="st-msg"><h2 style="margin-top:0">Messages</h2><p class="mute small">Échangez avec l'équipe RJC MentorHub et votre mentor, et envoyez-leur des documents, sans passer par votre messagerie e-mail.</p><div class="thread" id="smTh"></div>
 <form id="fMsgS" class="msgform"><label for="smT">Votre message</label><textarea id="smT" placeholder="Écrivez votre message…"></textarea><div class="row" style="gap:8px"><input type="file" id="smF" aria-label="Joindre un document" style="flex:1 1 220px"><button class="btn" type="submit" id="smB">Envoyer</button></div><div class="small mute" id="smE" role="status"></div><div id="smWa"></div></form></div>
 <div class="stp" id="st-not"><h2 style="margin-top:0">Notifications</h2><p class="mute small">Chaque décision de l'équipe ou de votre mentor (accepté, en cours, à corriger, refusé…) arrive ici avec son message.</p><div id="notifList"></div></div>
+<div class="stp" id="st-mes"><h2 style="margin-top:0">Mes étudiants</h2><p class="mute small">Les étudiants que l'administrateur vous a affectés : leurs dépôts, leur avancement et vos échanges. Ouvrez un étudiant pour lire ses dépôts, lui donner un statut et un commentaire, ou lui écrire.</p><div id="mesList"><p class="mute">Chargement…</p></div></div>
 <div class="stp" id="st-mia"><h2 style="margin-top:0">Mon IA de mentor</h2><p class="mute small">Ajoutez jusqu'à 5 travaux que vous avez déjà commentés. L'assistant retient votre façon de commenter et donne à vos étudiants un premier avis dans votre style. Vous relisez et complétez toujours cet avis.</p>
 <div class="card"><h3>Mes documents commentés (<span id="miaN">0 / 5</span>)</h3><div id="miaList"></div>
 <form id="fMia" style="margin-top:14px"><label for="miaF">Word (.docx) avec commentaires, ou PDF annoté, 10 Mo au plus</label><input id="miaF" type="file" multiple accept="application/pdf,.docx"><p class="small mute" style="margin:6px 0">Le document est lu une fois par Gemini (Google), puis il n'est pas gardé sur le site. Retirez le nom de l'étudiant avant de l'envoyer : Google peut lire et utiliser ces textes pour améliorer ses services.</p><div class="row" style="gap:8px"><button class="btn sm" type="submit" id="miaB" disabled>Entraîner mon assistant</button><span class="small" id="miaM" role="status"></span></div></form></div>
@@ -1618,7 +1620,7 @@ function route(skip){let h=location.hash.slice(1);let target=null;if(h==='apply'
  for(const p of PAGES)$('#p-'+p).classList.toggle('on',p===show);
  if(locked)renderLock(h);
  const grp=grpOf(h),navH=grp==='laboratory'&&!full?'publications':grp||h,sub=grp?GRP[grp].filter(([k])=>full||!LOCKED.includes(k)):[];
- $('#navRes').href=full?'#laboratory':'#publications';$('#navRes').textContent=full?'Rechercher':'Publications';$('#navStu').classList.toggle('hide',!full);$('#navStu').textContent=$('#p-student h1').textContent=pro?'Mon espace':'Espace étudiant';document.body.classList.toggle('pro',pro);if(accessKnown&&uid)$('#navReg').textContent=$('#p-registration h1').textContent='Mon compte';
+ {const lab=full||!!siteOpen.laboratory;$('#navRes').href=lab?'#laboratory':'#publications';$('#navRes').textContent=lab?'Rechercher':'Publications'}$('#navStu').classList.toggle('hide',!(full||siteOpen.student));$('#navStu').textContent=$('#p-student h1').textContent=pro?'Mon espace':'Espace étudiant';document.body.classList.toggle('pro',pro);if(accessKnown&&uid)$('#navReg').textContent=$('#p-registration h1').textContent='Mon compte';
  if(grp&&$('#subLinks').dataset.g!==grp+full){$('#subLinks').dataset.g=grp+full;$('#subLinks').setAttribute('aria-label',grp==='education'?'Se former':'Rechercher');$('#subLinks').innerHTML=sub.map(([k,l])=>`<a href="#${k}">${l}</a>`).join('')}
  for(const a of $$('#nav a')){if(a.getAttribute('href')==='#'+navH)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  $('#eduNav').classList.toggle('hide',sub.length<2);
@@ -1676,7 +1678,7 @@ form.onsubmit=async e=>{e.preventDefault();const list=applic().flatMap(missing);
  if(!db||!uid){$('#aErr').textContent='Pour envoyer la demande, créez un compte ou connectez-vous : vos réponses sont gardées. Sinon, contactez-nous par WhatsApp ou e-mail (section Contact).';btn.disabled=false;window.rjcLogin?.(true);return}
  {const df=$('#a_df').files[0],dl=g('#a_dl');if(dl&&!/^https:\/\//i.test(dl)){$('#aErr').textContent='Le lien du document doit commencer par https://';btn.disabled=false;return}if(df&&df.size>10*1024*1024){$('#aErr').textContent='Fichier trop lourd : 10 Mo au maximum.';btn.disabled=false;return}
   if(df||dl){rec.docTitre=g('#a_dt')||'Document à évaluer';rec.docLien=dl;if(df){$('#aErr').textContent='Envoi du document…';try{const as=await getAssets();if(!as)throw 0;const up=await as.upload(df);rec.docUrl=up.url;rec.docName=df.name;rec.docType=up.contentType||df.type}catch{$('#aErr').textContent='Le document n\'a pas pu être envoyé. Collez plutôt un lien, ou envoyez la demande sans document.';btn.disabled=false;return}}}}
- try{const ref=db.doc('applications/'+uid);const s=await ref.get();const items=s.exists&&Array.isArray(s.data().items)?[...s.data().items]:[];items.push(rec);await ref.set({items,updated:now.getTime()});
+ try{const ref=db.doc('applications/'+uid);const s=await ref.get();const items=s.exists&&Array.isArray(s.data().items)?[...s.data().items]:[];items.push(rec);await ref.set({items,updated:now.getTime()});window.rjcNotify?.({kind:'Demande d\'accompagnement',nom:rec.nom,email:rec.email,tel:rec.tel,detail:[rec.typeTravail,rec.niveau,rec.filiere,rec.etab,'Besoins : '+[].concat(rec.besoins||[]).join(', '),rec.sujet||rec.idee,rec.docTitre&&'Document joint : '+rec.docTitre].filter(Boolean).join('\n')});
   if(!member||member.profil==='Visiteur')await db.doc('members/'+uid).set({...(member||{}),prenom:rec.prenom,nomFamille:rec.nomFamille,nom:rec.nom,email:rec.email,cc:$('#a_cc').value,telNum:g('#a_tel'),tel:rec.tel,profil:'Étudiant',filiere:rec.filiere,etab:rec.etab,niveau:/^(Licence|Master|Doctorat)$/.test(rec.niveau)?rec.niveau:'Licence',created:member?.created||Date.now(),updated:Date.now()}).catch(()=>{});
   $('#aWa').href=waUrl('+886972267544',`Bonjour, je viens d'envoyer une demande d'accompagnement sur RJC MentorHub (${rec.typeTravail||'travail de fin d\'études'}). ${rec.nom}`);
   form.classList.add('hide');$('#aDone').classList.remove('hide');$('#aErr').textContent='';form.reset();$('#grpBox').classList.add('hide');$('#a_grp').required=false;$('#a_etab_o').classList.add('hide');$('#a_etab_o').required=false;showSec(1);
@@ -1710,7 +1712,7 @@ $('#fReg').onsubmit=async e=>{e.preventDefault();const g=id=>$(id).value.trim();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('#r_email'))){er.textContent='Adresse e-mail invalide.';return}
  await ready;if(!db||!uid){er.textContent='Choisissez d\'abord un mot de passe pour votre compte : vos réponses sont gardées.';window.rjcLogin?.(true,prof);return}
  const doc={prenom:g('#r_prenom'),nomFamille:g('#r_nom'),nom:(g('#r_prenom')+' '+g('#r_nom')).trim(),email:g('#r_email'),cc:$('#r_cc').value,telNum:g('#r_tel'),tel:fullTel('#r_cc','#r_tel'),profil:prof==='Administrateur'?'Professionnel':prof,demandeAdmin:prof==='Administrateur',filiere:isStu(prof)?g('#r_fil'):'',etab:isStu(prof)?etabV('#r_etab'):'',niveau:isStu(prof)?$('#r_niv').value:prof,organisation:prof!=='Étudiant'&&prof!=='Visiteur'?g('#r_org'):'',profession:prof==='Professionnel'?g('#r_fon'):'',created:member?.created||Date.now(),updated:Date.now()};
-  er.textContent='Enregistrement…';try{await db.doc('members/'+uid).set(doc);member=doc;er.textContent='';fillReg()}catch(x){er.textContent=x?.code==='permission-denied'?'Votre accès ne permet pas encore de vous inscrire ici. Contactez-nous.':'Enregistrement impossible, réessayez.'}};
+  er.textContent='Enregistrement…';try{const neuf=!member,adm=doc.demandeAdmin&&!member?.demandeAdmin;await db.doc('members/'+uid).set(doc);member=doc;er.textContent='';fillReg();if(neuf||adm)window.rjcNotify?.({kind:adm?'Demande à être administrateur':'Nouvelle inscription ('+doc.profil+')',nom:doc.nom,email:doc.email,tel:doc.tel,detail:[doc.filiere,doc.etab,doc.niveau,doc.organisation,doc.profession].filter(Boolean).join(' · ')})}catch(x){er.textContent=x?.code==='permission-denied'?'Votre accès ne permet pas encore de vous inscrire ici. Contactez-nous.':'Enregistrement impossible, réessayez.'}};
 
 /* ---- library ---- */
 let libDocs=[],libPub=[],libHid=[],libDl={},libFiles={};
@@ -2037,7 +2039,7 @@ const mOf=u=>{const a=assigns[u]?.mentorId||'';return mentors.some(m=>m._id===a)
 function renderMen(){if(!isAdmin)return;const subs=allSubs();
  const cnt=f=>subs.filter(s=>f(mOf(s._u))&&rs(s._u,s.id)==='Reçu').length;
  const B=(k,l,n)=>`<button type="button" class="btn sm ${menSel===k?'navy':'ghost'}" data-men="${esc(k)}">${esc(l)}${n?` <span class="cnt">${n}</span>`:''}</button>`;
- $('#menPick').innerHTML=B('all','Tous les dépôts',cnt(()=>true))+mentors.map(m=>B(m._id,m.nom,cnt(x=>x===m._id))).join('')+B('none','Sans mentor',cnt(x=>!x))+B('manage','Gérer les mentors et affectations');
+ $('#menPick').innerHTML=B('all','Tous les dépôts',cnt(()=>true))+mentors.map(m=>B(m._id,m.nom,cnt(x=>x===m._id))).join('')+B('none','Sans mentor',cnt(x=>!x))+B('manage','➕ Ajouter un mentor / affecter un étudiant');
  const man=menSel==='manage';$('#menManage').classList.toggle('hide',!man);$('#menView').classList.toggle('hide',man);
  if(man){renderMenList();renderAsg();return}
  if(menSel!=='all'&&menSel!=='none'&&!mentors.some(m=>m._id===menSel)){menSel='all';return renderMen()}
@@ -2054,7 +2056,7 @@ function renderMenList(){$('#menList').innerHTML=mentors.length?mentors.map(m=>{
  const s=$('#m_uid');if(document.activeElement!==s){const v=s.value;s.innerHTML='<option value="">— Aucun compte lié —</option>'+members.map(m=>`<option value="${esc(m._id)}">${esc(m.nom)} (${esc(m.email)})</option>`).join('');s.value=v}}
 function renderAsg(){if($('#asgRows').contains(document.activeElement))return;const opts=v=>'<option value="">— Aucun —</option>'+mentors.map(m=>`<option value="${esc(m._id)}" ${m._id===v?'selected':''}>${esc(m.nom)}</option>`).join('');
  $('#asgRows').innerHTML=stuList().map(s=>`<tr><td><b>${esc(s.nom)}</b><br><span class="small mute">${esc(s.email)}</span></td><td>${esc(s.filiere)}<br><span class="small mute">${esc(s.etab)}</span></td><td><select data-asg="${esc(s.u)}" aria-label="Mentor de ${esc(s.nom)}" style="min-width:180px">${opts(mOf(s.u))}</select></td></tr>`).join('')||'<tr><td colspan="3" class="mute">Aucun étudiant inscrit pour le moment.</td></tr>'}
-$('#asgRows').onchange=async e=>{const s=e.target.closest('[data-asg]');if(!s)return;const u=s.dataset.asg;try{if(s.value)await db.doc('assign/'+u).set({mentorId:s.value,at:Date.now(),by:uid});else await db.doc('assign/'+u).delete();s.blur()}catch{s.style.borderColor='var(--acc)'}};
+$('#asgRows').onchange=async e=>{const s=e.target.closest('[data-asg]');if(!s)return;const u=s.dataset.asg;try{if(s.value)await db.doc('assign/'+u).set({mentorId:s.value,mentorUid:mentors.find(m=>m._id===s.value)?.uid||'',at:Date.now(),by:uid});else await db.doc('assign/'+u).delete();s.blur()}catch{s.style.borderColor='var(--acc)'}};
 const MF=[['m_nom','nom'],['m_email','email'],['m_wa','whatsapp'],['m_spe','specialite'],['m_uid','uid']];
 function resetMen(){$('#fMen').reset();menEdit=null;$('#mfTitle').textContent='Ajouter un mentor'}
 $('#fMen').onsubmit=async e=>{e.preventDefault();const o={};for(const[i,k]of MF)o[k]=$('#'+i).value.trim();if(!o.nom){$('#mErr').textContent='Le nom est obligatoire.';$('#m_nom').focus();return}
@@ -3980,7 +3982,7 @@ $('#fMia').onsubmit=async e=>{e.preventDefault();const M=$('#miaM'),L=[...$('#mi
 $('#miaList').onclick=async e=>{const b=e.target.closest('[data-miad]');if(!b)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer';return}try{await miaSave(miaDocs.filter(d=>d.id!==b.dataset.miad))}catch{b.textContent='Échec'}};
 $('#miaT').onclick=async()=>{const t=$('#miaX').value.trim(),o=$('#miaO');if(t.length<80){o.textContent='Collez au moins quelques lignes.';return}$('#miaT').disabled=true;o.textContent='L\'assistant lit l\'extrait…';
  try{o.textContent=await aiReview(t,{titre:'Extrait de test',type:'Chapitre',style:miaStyle(miaDocs)},x=>o.textContent=x)}catch{o.textContent='Le test a échoué, réessayez.'}$('#miaT').disabled=false};
-function miaBoot(){db.doc('mentorAi/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;miaDocs=s.exists?s.data().docs||[]:[];miaOk=true;renderMia()},()=>{})}
+function miaBoot(){renderMes();db.doc('mentorAi/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;miaDocs=s.exists?s.data().docs||[]:[];miaOk=true;renderMia()},()=>{})}
 /* nouvelles demandes du site : pastille dans le menu de l'administrateur */
 function admBadge(){const k=members.filter(m=>admAsk(m,m._id)).length,n=siteApps.filter(r=>st(r)==='Nouveau').length+k;$('#dbTabs [data-t=mem]').textContent='Inscrits et admins'+(k?` (${k} à confirmer)`:'');$('#navdb').innerHTML=(document.body.classList.contains('intern')?'Espace stagiaire':'Administration')+(n?` <span class="cnt" aria-label="${n} nouvelle(s) demande(s)">${n}</span>`:'');document.title=(n?`(${n}) `:'')+'RJC MentorHub'}
 
@@ -4066,6 +4068,34 @@ async function openMarked(u,id){const i=findSub(u,id);if(!i?.notes)return;mkClos
   if(root===D)D.onclick=tap(true)}
  catch(x){console.warn('Document commenté',x);if(box.isConnected)D.innerHTML='<p style="padding:24px">Le document ne peut pas être affiché pour le moment. Les commentaires restent lisibles à côté.</p>'}}
 
+/* ---- Espace du mentor : ses étudiants (affectés par l'admin), leurs dépôts, leur avancement, leurs messages ---- */
+// shortcut: pas de pièce jointe pour le mentor (ses fichiers ne seraient pas lisibles par l'étudiant), à ouvrir si on donne aux mentors un rôle dans roles/.
+// Les règles Firebase ne laissent lire au mentor que les étudiants dont assign/<uid>.mentorUid est le sien.
+let mesU=[],mesOff=[],mesMem={},mesInit=false;
+function mesBoot(){if(mesInit||!uid||!isMentor())return;mesInit=true;
+ db.collection('assign').where('mentorUid','==',uid).onSnapshot(s=>{mesOff.forEach(f=>f());mesOff=[];mesU=s.docs.map(d=>d.id);
+  for(const u of mesU){const on=(c,set)=>mesOff.push(db.doc(c+'/'+u).onSnapshot(d=>{set(d.exists?d.data():null);renderMes()},()=>{}));
+   on('members',v=>mesMem[u]=v||{});on('subs',v=>subsAll[u]=v||{items:[]});on('review',v=>reviews[u]=v||{});on('msg',v=>msgAll[u]=v||{});on('notif',v=>notifAll[u]=v||{items:[]})}
+  renderMes()},()=>{$('#mesList').innerHTML='<p class="mute">Liste indisponible pour le moment.</p>'})}
+const mesOpen=new Set();
+function renderMes(){const ok=isMentor();$('#stuTabs [data-st="mes"]').classList.toggle('hide',!ok);if(!ok)return;mesBoot();
+ const box=$('#mesList');if(box.contains(document.activeElement)&&document.activeElement.matches('textarea,input,select'))return;
+ if(!mesU.length){box.innerHTML='<p class="mute">Aucun étudiant ne vous est encore affecté. L\'administrateur les affecte dans Administration, onglet « Mentors et dépôts ».</p>';return}
+ box.innerHTML=mesU.map(u=>{const m=mesMem[u]||{},L=(subsAll[u]?.items||[]).slice().sort((a,b)=>b.ts-a.ts),R=reviews[u]||{},st=i=>R[i.id]?.statut||'Reçu';
+  const M=(msgAll[u]?.items||[]).slice(-15),nv=(msgAll[u]?.items||[]).filter(x=>x.from!=='equipe'&&x.at>(msgAll[u]?.seenEq||0)).length,tel=String(m.tel||'').replace(/\D/g,'');
+  return`<details class="card" style="margin-bottom:12px" data-mesu="${esc(u)}" ${mesOpen.has(u)?'open':''}><summary style="cursor:pointer"><b>${esc(m.nom||subsAll[u]?.nom||'(sans nom)')}</b> <span class="small mute">· ${esc([m.filiere,m.etab,m.niveau].filter(Boolean).join(' · '))}</span><br><span class="small">${L.length} dépôt(s) · ${L.filter(i=>st(i)==='Validé').length} validé(s) · <b>${L.filter(i=>st(i)==='Reçu').length} à lire</b>${nv?` · <b style="color:var(--acc2)">${nv} message(s) non lu(s)</b>`:''}</span></summary>
+  <p class="small">${esc(m.email||'')}${tel?` · <a href="https://wa.me/${tel}" target="_blank" rel="noopener">WhatsApp ${esc(m.tel)}</a>`:''}</p>
+  <h3>Dépôts</h3>${L.length?L.map(i=>`<div class="li"><div class="row" style="justify-content:space-between;gap:8px"><span><b>${esc(i.titre||'Sans titre')}</b> <span class="small mute">· ${esc(i.type||'')} · ${esc(fmtD(i.ts))}</span></span><span class="pill ${pillC(st(i))}">${esc(st(i))}</span></div>
+   <div class="row" style="gap:6px;margin-top:6px">${subOpenBtn(i,u)}<select data-mst aria-label="Statut de ${esc(i.titre||'ce dépôt')}">${['Reçu',...ACT_DEP.map(a=>a[0])].map(v=>`<option ${v===st(i)?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-mcom placeholder="Commentaire pour l'étudiant" value="${esc(R[i.id]?.commentaire||'')}" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-mrev="${esc(i.id)}">Enregistrer</button></div></div>`).join(''):'<p class="mute small">Aucun dépôt pour le moment.</p>'}
+  <h3 style="margin-top:16px">Messages</h3><div style="max-height:260px;overflow:auto">${M.length?M.map(x=>`<p class="small" style="margin:4px 0"><b>${esc(x.from==='equipe'?(x.nom||'Équipe'):(m.nom||'Étudiant'))}</b> <span class="mute">${esc(fmtD(x.at))}</span><br>${esc(x.texte||'')}${x.fileName?` <i>(document : ${esc(x.fileName)})</i>`:''}</p>`).join(''):'<p class="mute small">Aucun message.</p>'}</div>
+  <textarea data-mmsg aria-label="Message à ${esc(m.nom||'l\'étudiant')}" style="min-height:70px;margin-top:8px"></textarea><input type="file" data-mfile class="hide" aria-hidden="true" tabindex="-1"><div class="row" style="gap:8px;margin-top:6px"><button type="button" class="btn navy sm" data-msend>Envoyer</button><span class="small" data-merr role="status"></span></div></details>`}).join('')}
+$('#mesList').addEventListener('toggle',e=>{const d=e.target.closest?.('[data-mesu]');if(!d)return;const u=d.dataset.mesu;if(d.open){mesOpen.add(u);const x=msgAll[u];if(x?.items?.length&&!(x.seenEq>=x.items.at(-1).at))db.doc('msg/'+u).set({seenEq:Date.now()},{merge:true}).catch(()=>{})}else mesOpen.delete(u)},true);
+$('#mesList').onclick=async e=>{const d=e.target.closest('[data-mesu]');if(!d)return;const u=d.dataset.mesu;
+ const b=e.target.closest('[data-mrev]');if(b){const row=b.closest('.li'),id=b.dataset.mrev,s=findSub(u,id),statut=row.querySelector('[data-mst]').value,c=row.querySelector('[data-mcom]').value.trim();b.disabled=true;
+  try{const cur={...(reviews[u]||{})};cur[id]={statut,commentaire:c,at:Date.now(),by:uid};await db.doc('review/'+u).set(cur);reviews[u]=cur;await pushNotif(u,{kind:'Dépôt',titre:s?.titre||'',statut,message:c});b.textContent='Enregistré'}catch{b.textContent='Échec'}b.disabled=false;return}
+ if(e.target.closest('[data-msend]'))sendMsg(u,'equipe',d.querySelector('[data-mmsg]'),d.querySelector('[data-mfile]'),d.querySelector('[data-merr]'),e.target.closest('[data-msend]'))};
+// garde mentorUid à jour dans assign/<étudiant> quand l'admin change le compte lié à un mentor
+function asgFix(){if(!roles[uid]?.admin||!mentors.length)return;for(const[u,a]of Object.entries(assigns)){const w=mentors.find(m=>m._id===a.mentorId)?.uid||'';if((a.mentorUid||'')!==w)db.doc('assign/'+u).set({mentorUid:w},{merge:true}).catch(()=>{})}}
 /* ---- boot data ---- */
 const docs=s=>s.docs.map(d=>({...d.data(),_id:d.id}));
 const timer=setTimeout(()=>{if(!libDocs.length)$('#libList').innerHTML='<p class="mute">Les documents ne peuvent pas être chargés pour le moment.</p>'},10000);
@@ -4077,7 +4107,7 @@ ready.then(()=>{
  db.collection('methodo').onSnapshot(s=>{clearTimeout(timer);libPub=docs(s);mergeLib()},()=>{clearTimeout(timer);$('#libList').innerHTML='<p class="mute">Documents indisponibles.</p>'});
  if(isAdmin){db.collection('pubsHidden').onSnapshot(s=>{pubsHid=docs(s);renderPubMgr()},()=>{});db.collection('methodoDrafts').onSnapshot(s=>{libHid=docs(s);mergeLib()},()=>{});db.collection('methodoFiles').onSnapshot(s=>{libFiles={};s.docs.forEach(d=>libFiles[d.id]=d.data());renderLib()},()=>{})}
  db.collection('methodoDl').onSnapshot(s=>{libDl={};s.docs.forEach(d=>libDl[d.id]=d.data());renderLib()},()=>{});
- db.collection('mentors').onSnapshot(s=>{mentors=docs(s).sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr'));if(isAdmin&&!menInit){menInit=true;const mm=mentors.find(m=>m.uid&&m.uid===uid);if(mm)menSel=mm._id}renderOv();renderMen();renderMia()},()=>{});
+ db.collection('mentors').onSnapshot(s=>{mentors=docs(s).sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr'));if(isAdmin&&!menInit){menInit=true;const mm=mentors.find(m=>m.uid&&m.uid===uid);if(mm)menSel=mm._id}renderOv();renderMen();renderMia();renderMes();asgFix()},()=>{});
  db.collection('library').onSnapshot(s=>{bib=docs(s);renderBib()},()=>{$('#bibList').innerHTML='<p class="mute">Bibliothèque indisponible.</p>'});
  db.collection('roles').onSnapshot(s=>{roles={};s.docs.forEach(d=>roles[d.id]=d.data());setAdminUI();if(isAdmin)renderMem();if(member)fillReg()},()=>{});
  if(uid){
@@ -4108,7 +4138,7 @@ ready.then(()=>{
  if(isAdmin){
   db.collection('pubSubs').onSnapshot(s=>{pubSubsAll={};s.docs.forEach(d=>pubSubsAll[d.id]=d.data());renderPubAdmin()},()=>{});
   db.collection('pubReview').onSnapshot(s=>{pubRevAll={};s.docs.forEach(d=>pubRevAll[d.id]=d.data());renderPubAdmin()},()=>{});
-  db.collection('assign').onSnapshot(s=>{assigns={};s.docs.forEach(d=>assigns[d.id]=d.data());renderMen();if(viewAs)applyView()},()=>{});
+  db.collection('assign').onSnapshot(s=>{assigns={};s.docs.forEach(d=>assigns[d.id]=d.data());renderMen();asgFix();if(viewAs)applyView()},()=>{});
   db.collection('subs').onSnapshot(s=>{subsAll={};s.docs.forEach(d=>subsAll[d.id]=d.data());renderMen();fillPv();if(viewAs)applyView()},()=>{});
   db.collection('review').onSnapshot(s=>{reviews={};s.docs.forEach(d=>reviews[d.id]=d.data());renderMen();if(viewAs)applyView()},()=>{});
   renderDb();
