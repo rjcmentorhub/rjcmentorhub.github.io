@@ -332,6 +332,7 @@ ol.plan li{margin:0 0 12px}
 .dhc h4{margin:0;font-size:16px}.dhc h4 a{color:var(--ink)}.dhc p{margin:0;font-size:14px}.dht{display:flex;gap:10px;align-items:flex-start}.dhsc{font-size:22px;line-height:1}
 .dhtip{background:var(--paper);border-radius:10px;padding:6px 10px;font-size:13px!important}.dhf{display:flex;flex-wrap:wrap;gap:4px}.dhf .chipx{font-size:11px;padding:1px 8px;cursor:default}
 .dhtips{list-style:none;padding:0 18px 14px;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.dhtips li{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:var(--paper);font-size:14px}
+#rjBack{position:fixed;left:16px;bottom:16px;z-index:90;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:600 15px Outfit,sans-serif;box-shadow:0 4px 14px rgba(13,27,66,.3);cursor:pointer}#rjBack:hover{background:#2b4c8c}#rjBack.hide{display:none}@media print{#rjBack{display:none}}
 #vBody{display:block;overflow-y:auto;position:relative;outline:0}.vp{position:relative;width:calc(min(1000px,100%)*var(--z,1));margin:0 auto 14px;aspect-ratio:var(--r,1/1.414);background:#1b2648;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}#vBody .vp img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0}
 .pro [data-st="for"],.pro [data-go="for"],.pro .tfe{display:none}
 .mk{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:12px;width:100%;max-width:1400px;min-height:0}.mkdoc{overflow:auto;background:#fff;color:#111;border-radius:8px;position:relative}.mkdoc>img{display:block;margin:auto}.mkl{overflow:auto;background:var(--card);color:var(--ink);border-radius:8px;padding:12px}.mkc{display:block;width:100%;text-align:left;font:inherit;font-size:15px;color:inherit;background:none;border:1.5px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;cursor:pointer}.mkc.on{border-color:var(--acc)}.mkc b{display:inline-block;min-width:22px;text-align:center;background:#d9482b;color:#fff;border-radius:11px;margin-right:6px;font-size:13px;line-height:22px}.mkc q{font-size:13px;color:var(--mute)}.mkc span{display:block;margin-top:6px}.mkp{position:relative;max-width:1000px;margin:0 auto 12px;border-bottom:1px solid #ccc}.mkp canvas{display:block;width:100%;height:100%}.mkp mark{position:absolute;background:rgba(255,200,40,.4);cursor:pointer}.mkp mark.on{background:rgba(255,140,0,.5)}.mkp .mkn{position:absolute;transform:translate(-50%,-70%);font:700 12px/20px system-ui;min-width:20px;height:20px;padding:0 5px;border:0;border-radius:10px;background:#d9482b;color:#fff;cursor:pointer}.mkp .mkn.on{outline:3px solid #0d1b48}@media(max-width:800px){.mk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,3fr) minmax(0,2fr)}.mkp{min-width:560px}}
@@ -347,6 +348,7 @@ dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:
 <a href="#student" id="bell" class="bell hide" aria-label="Nouvelles notifications">🔔 <span class="cnt" id="bellN"></span></a><span class="who" id="who"></span><button type="button" class="btn ghost sm hide" id="authBtn" data-login>Connexion</button>
 </div><div class="subnav hide" id="eduNav"><nav class="in" aria-label="Sous-menu" style="flex:none" id="subLinks"></nav></div></header>
 
+<button type="button" id="rjBack" class="hide" aria-label="Revenir à l'écran précédent">← Retour</button>
 <main>
 <section class="page" id="p-lock"><div class="band"><div class="in" id="lockBox" style="max-width:780px"></div></div></section>
 <!-- HOME -->
@@ -4097,6 +4099,31 @@ ready.then(()=>{
   db.collection('appSt').onSnapshot(s=>{appStAll={};s.docs.forEach(d=>appStAll[d.id]=d.data());if(viewAs)applyView()},()=>{});
  }
 });
+/* ---- retour arrière : bouton visible + bouton Précédent du navigateur ---- */
+const RJB={stack:[],replay:false,user:false,moved:false};window.RJB=RJB;
+const RJB_SEL='[data-lt],[data-qt],[data-st],[data-t],[data-ro]';
+function rjbAttr(b){for(const a of ['lt','qt','st','t','ro'])if(b.dataset[a]!=null)return a}
+function rjbGroup(b,a){if(a==='lt')return [...$$('#labTabs [data-lt]')];let box=b.parentElement;while(box&&box!==document.body&&box.querySelectorAll(`[data-${a}]`).length<2)box=box.parentElement;return box?[...box.querySelectorAll(`[data-${a}]`)]:[]}
+function rjbActive(b,a){return rjbGroup(b,a).find(x=>x!==b&&(x.getAttribute('aria-pressed')==='true'||x.getAttribute('aria-selected')==='true'))}
+document.addEventListener('click',e=>{if(RJB.replay)return;const b=e.target.closest&&e.target.closest(RJB_SEL);if(!b||b.tagName!=='BUTTON')return;if(!e.isTrusted&&!RJB.user)return;
+ const a=rjbAttr(b),prev=rjbActive(b,a);if(!prev)return;
+ const host=prev.parentElement&&prev.parentElement.closest('[id]');
+ RJB.stack.push({a,v:prev.dataset[a],h:location.hash,host:host?host.id:''});history.pushState({rjb:RJB.stack.length},'',location.href);RJB.moved=true;rjbShow()},true);
+addEventListener('popstate',()=>{
+ if(typeof vDoc!=='undefined'&&vDoc){closeDoc();return}
+ const top=RJB.stack[RJB.stack.length-1];
+ if(top&&top.h===location.hash){RJB.stack.pop();const root=(top.host&&document.getElementById(top.host))||document;const b=root.querySelector(`[data-${top.a}="${String(top.v).replace(/["\\]/g,"\\$&")}"]`);if(b){RJB.replay=true;try{b.click()}finally{RJB.replay=false}}}
+ else{RJB.stack=RJB.stack.filter(x=>x.h===location.hash);route()}
+ rjbShow()});
+addEventListener('hashchange',()=>{RJB.moved=true;rjbShow()});
+function rjbShow(){const h=location.hash.slice(1)||'home';$('#rjBack').classList.toggle('hide',h==='home'&&!RJB.stack.some(x=>x.h===location.hash))}
+function rjbGo(){if(RJB.moved&&history.length>1)history.back();else location.hash='#home'}
+$('#rjBack').addEventListener('click',rjbGo);
+/* le visionneur de documents se ferme aussi avec Précédent */
+{const _o=openDoc;openDoc=async function(id){await _o(id);if(vDoc){history.pushState({rjv:1},'',location.href);RJB.moved=true}}}
+{const _lg=labGo;labGo=function(k){RJB.user=true;try{_lg(k)}finally{RJB.user=false}}}
+rjbShow();
+
 }
 </script>
 
