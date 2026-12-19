@@ -334,6 +334,7 @@ ol.plan li{margin:0 0 12px}
 .dhtips{list-style:none;padding:0 18px 14px;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.dhtips li{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:var(--paper);font-size:14px}
 #rjBack{position:fixed;left:16px;bottom:16px;z-index:90;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:600 15px Outfit,sans-serif;box-shadow:0 4px 14px rgba(13,27,66,.3);cursor:pointer}#rjBack:hover{background:#2b4c8c}#rjBack.hide{display:none}@media print{#rjBack{display:none}}
 .pmlist{display:grid;gap:8px}.pmrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pmrow .pmc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pmrow select{width:auto;min-height:36px;padding:4px 8px;font-size:14px}.pmrow label{margin:0;font-size:14px;display:flex;gap:4px;align-items:center}.pmst{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--paper)}.pmst.Publié{background:#d8efe3;color:#145c3c}.pmst.Retiré{background:#f6dcd6;color:#8a3324}@media(max-width:760px){.pmrow{grid-template-columns:1fr}}
+.acclist2{display:grid;gap:8px}.accsw{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--paper);margin:0;cursor:pointer}.accsw input{width:22px;height:22px;margin:0}.accsw b{flex:1}.accsw em{font-style:normal;font-size:13px;color:var(--mute)}
 #vBody{display:block;overflow-y:auto;position:relative;outline:0}.vp{position:relative;width:calc(min(1000px,100%)*var(--z,1));margin:0 auto 14px;aspect-ratio:var(--r,1/1.414);background:#1b2648;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}#vBody .vp img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0}
 .pro [data-st="for"],.pro [data-go="for"],.pro .tfe{display:none}
 .mk{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:12px;width:100%;max-width:1400px;min-height:0}.mkdoc{overflow:auto;background:#fff;color:#111;border-radius:8px;position:relative}.mkdoc>img{display:block;margin:auto}.mkl{overflow:auto;background:var(--card);color:var(--ink);border-radius:8px;padding:12px}.mkc{display:block;width:100%;text-align:left;font:inherit;font-size:15px;color:inherit;background:none;border:1.5px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;cursor:pointer}.mkc.on{border-color:var(--acc)}.mkc b{display:inline-block;min-width:22px;text-align:center;background:#d9482b;color:#fff;border-radius:11px;margin-right:6px;font-size:13px;line-height:22px}.mkc q{font-size:13px;color:var(--mute)}.mkc span{display:block;margin-top:6px}.mkp{position:relative;max-width:1000px;margin:0 auto 12px;border-bottom:1px solid #ccc}.mkp canvas{display:block;width:100%;height:100%}.mkp mark{position:absolute;background:rgba(255,200,40,.4);cursor:pointer}.mkp mark.on{background:rgba(255,140,0,.5)}.mkp .mkn{position:absolute;transform:translate(-50%,-70%);font:700 12px/20px system-ui;min-width:20px;height:20px;padding:0 5px;border:0;border-radius:10px;background:#d9482b;color:#fff;cursor:pointer}.mkp .mkn.on{outline:3px solid #0d1b48}@media(max-width:800px){.mk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,3fr) minmax(0,2fr)}.mkp{min-width:560px}}
@@ -1275,7 +1276,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div id="dbYes" class="hide">
 <details class="how"><summary>Comment ça marche ? (suivi des demandes, dépôts et publications)</summary><ol><li><b>Demandes d'accompagnement</b> : cliquez sur une ligne, puis sur <b>Accepter</b>, <b>En cours</b>, <b>Relancer</b>, <b>Refuser</b> ou <b>Terminer</b>. Un message est préparé automatiquement (modifiable). Rien n'est enregistré ni compté tant que vous n'avez pas cliqué sur <b>✓ Valider</b>. Si la personne a fait sa demande sur le site, elle reçoit la réponse dans son Espace étudiant ; sinon, envoyez-la par WhatsApp ou e-mail en un clic.</li><li><b>Mentors et dépôts</b> : ouvrez un dépôt, lisez-le, choisissez une décision, puis cliquez sur ✓ Valider. L'étudiant reçoit une notification avec votre commentaire.</li><li><b>Publications</b> (Éducation › Publications) : publiez, mettez en relecture, demandez des corrections ou refusez. L'auteur est prévenu.</li><li>Dans l'<b>Espace étudiant</b>, choisissez « Voir l'espace de… » pour voir exactement ce que l'étudiant reçoit.</li></ol></details>
 <div class="note small row" id="demoBar" style="margin-bottom:16px;justify-content:space-between;gap:10px"><span>Les éléments marqués « Exemple » sont des démonstrations fictives pour tester le suivi. Supprimez-les quand vous n'en avez plus besoin.</span><button type="button" class="btn ghost sm" id="demoDel">Supprimer les exemples</button></div>
-<div class="tabs" role="tablist" id="dbTabs"><button role="tab" aria-selected="true" data-t="apps">Demandes d'accompagnement</button><button role="tab" aria-selected="false" data-t="men">Mentors et dépôts</button><button role="tab" aria-selected="false" data-t="mem">Inscrits et admins</button><button role="tab" aria-selected="false" data-t="msg">Messagerie</button><button role="tab" aria-selected="false" data-t="ia">🤖 Assistant IA des mentors</button></div>
+<div class="tabs" role="tablist" id="dbTabs"><button role="tab" aria-selected="true" data-t="apps">Demandes d'accompagnement</button><button role="tab" aria-selected="false" data-t="men">Mentors et dépôts</button><button role="tab" aria-selected="false" data-t="mem">Inscrits et admins</button><button role="tab" aria-selected="false" data-t="msg">Messagerie</button><button role="tab" aria-selected="false" data-t="ia">🤖 Assistant IA des mentors</button><button role="tab" aria-selected="false" data-t="acc">🔓 Accès visiteurs</button></div>
 <div id="t-apps">
 <div class="stats" id="stats"></div>
 <div class="row" style="margin-bottom:12px"><input id="dbQ" placeholder="Rechercher (nom, e-mail, filière, sujet…)" style="max-width:360px" aria-label="Rechercher"><select id="dbS" style="max-width:200px" aria-label="Statut"><option value="">Tous les statuts</option></select><button class="btn ghost sm" type="button" id="dbCopy">Copier en CSV</button><label class="btn ghost sm" for="dbFile" style="margin:0">Importer un CSV Google Forms</label><input type="file" id="dbFile" accept=".csv,text/csv" class="hide"></div>
@@ -1313,6 +1314,12 @@ Ne rien faire : 80 80 80</textarea></div>
 <div id="t-mem" class="hide">
 <p class="mute">Les administrateurs voient la base de données. Un nouvel admin y accède dès qu'il recharge la page.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Nom</th><th>Contact</th><th>Études</th><th>Inscrit le</th><th>Rôle</th></tr></thead><tbody id="memRows"></tbody></table></div>
+</div>
+<div id="t-acc" class="hide">
+<p class="mute small">Choisissez les sections que les visiteurs peuvent voir sans créer de compte étudiant ou professionnel. Par défaut, elles sont fermées. Rien ne change tant que vous ne cliquez pas sur « ✓ Valider ».</p>
+<div class="card"><div id="accList" class="acclist2"></div>
+<div class="row" style="margin-top:14px;gap:10px"><button type="button" class="btn navy" id="accSave">✓ Valider</button><span class="small mute" id="accMsg" role="status"></span></div></div>
+<p class="small mute" style="margin-top:10px">Les visiteurs lisent ces sections sans compte. L'assistant IA ne leur répond pas : il demande un compte. Les actions personnelles (enregistrer un projet, déposer un document, écrire à l'équipe) demandent toujours un compte.</p>
 </div>
 <div id="t-ia" class="hide">
 <p class="mute small">Ici, les mentors forment l'assistant IA. Il lit chaque document déposé par un étudiant et lui donne tout de suite un premier avis, en suivant vos consignes, votre grille et vos exemples de commentaires. Le mentor relit ensuite cet avis, le reprend ou le corrige, puis valide son retour : ce retour peut devenir un nouvel exemple, et l'assistant commente de plus en plus comme vous.</p>
@@ -1600,13 +1607,13 @@ addEventListener('hashchange',()=>{if(location.hash==='#datahub')dhInit()});if(l
 /* ---- routing ---- */
 const PAGES=['home','education','learn','methodology','library','laboratory','datahub','publications','student','ai','registration','database','lock'];
 const GRP={education:[['education','Formation'],['learn','Auto-formation'],['methodology','Méthodologie']],laboratory:[['laboratory','Laboratoire'],['datahub','Database'],['library','Bibliothèque'],['ai','Assistant IA'],['publications','Publications']]};const grpOf=h=>Object.keys(GRP).find(g=>GRP[g].some(x=>x[0]===h));const EDU=['education','learn','methodology','library','laboratory','datahub','publications','ai'],LOCKED=['methodology','library','laboratory','ai','student'];
-var accessKnown=false,borrowed=null;
+var accessKnown=false,borrowed=null,siteOpen={};
 function isStu(p){return p==='Étudiant'||p==='Stagiaire'}
 function hasAdm(){try{return isAdmin}catch{return false}}
 function hasFull(){try{return !!(isAdmin||(member&&member.profil!=='Visiteur'))}catch{return false}}
 function route(skip){let h=location.hash.slice(1);let target=null;if(h==='apply'||h==='contact'){target=h;h='home'}if(!PAGES.includes(h)||h==='lock')h='home';
  if(h==='database'&&accessKnown&&!hasAdm()){h='home';history.replaceState(null,'','#home')}
- const full=hasFull(),pro=full&&!hasAdm()&&member?.profil==='Professionnel',locked=h==='database'?!hasAdm():LOCKED.includes(h)&&!full,show=locked?'lock':h;
+ const full=hasFull(),pro=full&&!hasAdm()&&member?.profil==='Professionnel',locked=h==='database'?!hasAdm():LOCKED.includes(h)&&!full&&!siteOpen[h],show=locked?'lock':h;
  if(borrowed&&(h!=='student'||locked)){giveBack();showStu('ov')}
  for(const p of PAGES)$('#p-'+p).classList.toggle('on',p===show);
  if(locked)renderLock(h);
@@ -1615,7 +1622,7 @@ function route(skip){let h=location.hash.slice(1);let target=null;if(h==='apply'
  if(grp&&$('#subLinks').dataset.g!==grp+full){$('#subLinks').dataset.g=grp+full;$('#subLinks').setAttribute('aria-label',grp==='education'?'Se former':'Rechercher');$('#subLinks').innerHTML=sub.map(([k,l])=>`<a href="#${k}">${l}</a>`).join('')}
  for(const a of $$('#nav a')){if(a.getAttribute('href')==='#'+navH)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  $('#eduNav').classList.toggle('hide',sub.length<2);
- for(const a of $$('#eduNav a')){const k=a.getAttribute('href').slice(1);if(k===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.classList.toggle('lk',!full&&accessKnown&&LOCKED.includes(k))}
+ for(const a of $$('#eduNav a')){const k=a.getAttribute('href').slice(1);if(k===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.classList.toggle('lk',!full&&accessKnown&&LOCKED.includes(k)&&!siteOpen[k])}
  if(skip===true)return;
  if(target)requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView());else window.scrollTo(0,0);
 }
@@ -1767,7 +1774,7 @@ var dbGrp='all';$('#stats').onclick=e=>{const b=e.target.closest('[data-grp]');i
 $('#dbRows').onclick=e=>{const t=e.target.closest('tr[data-k]');if(t)showDet(t.dataset.k)};
 $('#dbRows').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.closest('tr[data-k]');if(t)showDet(t.dataset.k)}};
 $('#dbQ').oninput=renderDb;$('#dbS').onchange=renderDb;
-$$('#dbTabs button').forEach(b=>b.onclick=()=>{$$('#dbTabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const t of ['apps','men','mem','msg','ia'])$('#t-'+t).classList.toggle('hide',b.dataset.t!==t);if(b.dataset.t==='men')renderMen();if(b.dataset.t==='ia')renderAiAdm();if(b.dataset.t==='msg')renderMsgAdm()});
+$$('#dbTabs button').forEach(b=>b.onclick=()=>{$$('#dbTabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const t of ['apps','men','mem','msg','ia','acc'])$('#t-'+t).classList.toggle('hide',b.dataset.t!==t);if(b.dataset.t==='men')renderMen();if(b.dataset.t==='ia')renderAiAdm();if(b.dataset.t==='msg')renderMsgAdm();if(b.dataset.t==='acc')renderAcc()});
 const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 $('#dbCopy').onclick=async()=>{const t=[FIELDS.map(f=>f[1]).concat(['Source','Statut','Note']).map(csvCell).join(',')].concat(allRows().map(r=>FIELDS.map(f=>r[f[0]]).concat([r.source==='Site'?'Site':'Google Form',st(r),statuses[key(r)]?.note||'']).map(csvCell).join(','))).join('\n');
  try{await navigator.clipboard.writeText(t);$('#dbMsg').textContent='Copié : collez dans Excel ou Google Sheets.'}catch{$('#dbMsg').textContent='Copie refusée par le navigateur.'}};
@@ -4114,6 +4121,15 @@ ready.then(()=>{
   db.collection('appSt').onSnapshot(s=>{appStAll={};s.docs.forEach(d=>appStAll[d.id]=d.data());if(viewAs)applyView()},()=>{});
  }
 });
+
+
+/* ---- accès visiteurs réglé par l'admin ---- */
+const ACC_S=[['laboratory','🔬 Laboratoire'],['library','📚 Bibliothèque'],['student','🎒 Espace étudiant'],['ai','🤖 Assistant IA'],['methodology','📘 Méthodologie']];
+function renderAcc(){if($('#accList').contains(document.activeElement))return;$('#accList').innerHTML=ACC_S.map(([k,l])=>`<label class="accsw"><input type="checkbox" data-acc="${k}"${siteOpen[k]?' checked':''}><b>${l}</b><em>${siteOpen[k]?'Ouvert aux visiteurs':'Réservé aux inscrits'}</em></label>`).join('')}
+$('#accList').addEventListener('change',e=>{const c=e.target.closest('[data-acc]');if(c)c.parentElement.querySelector('em').textContent=c.checked?'Ouvert aux visiteurs (à valider)':'Réservé aux inscrits (à valider)'});
+$('#accSave').onclick=async()=>{if(!db)return;const open={};$$('#accList [data-acc]').forEach(c=>open[c.dataset.acc]=c.checked);$('#accSave').disabled=true;
+ try{await db.doc('siteCfg/access').set({open,at:Date.now(),by:uid||''});$('#accMsg').textContent='Enregistré : les visiteurs voient maintenant les sections cochées.'}catch{$('#accMsg').textContent='Échec, réessayez.'}$('#accSave').disabled=false};
+ready.then(()=>{if(!db)return;db.doc('siteCfg/access').onSnapshot(d=>{siteOpen=(d.exists&&d.data().open)||{};route(true);renderAcc()},()=>{})});
 
 /* ---- gestion des publications (admin) ---- */
 let pubsHid=[];
