@@ -174,6 +174,6 @@ first.then(u => {
 // accordéons « + » : en ouvrir un ferme les autres du même groupe (mêmes parents)
 document.addEventListener('toggle', e => { const d = e.target; if (d.tagName !== 'DETAILS' || !d.open || !d.parentElement) return; for (const o of d.parentElement.querySelectorAll(':scope > details[open]')) if (o !== d) o.open = false }, true);
 // « Partager le site » : partage du téléphone, sinon copie du lien
-document.addEventListener('click', async e => { const b = e.target.closest('[data-share]'); if (!b) return; const url = 'https://rjrjrj1249-hue.github.io/rjc-mentorhub/', t0 = b.textContent;
+document.addEventListener('click', async e => { const b = e.target.closest('[data-share]'); if (!b) return; const url = 'https://rjcmentorhub.github.io/', t0 = b.textContent;
   try { if (navigator.share) { await navigator.share({ title: 'RJC MentorHub', text: "Accompagnement des travaux de fin d'études, méthodologie, bibliothèque et laboratoire de recherche.", url }); return } await navigator.clipboard.writeText(url); b.textContent = 'Lien copié ✓' } catch (x) { if (x?.name === 'AbortError') return; b.textContent = url }
   setTimeout(() => b.textContent = t0, 2500) });
