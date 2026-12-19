@@ -1130,6 +1130,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <button type="button" role="tab" data-st="not" aria-selected="false">Notifications</button>
 <button type="button" role="tab" data-st="dem" aria-selected="false">Mes demandes</button>
 <button type="button" role="tab" data-st="mia" aria-selected="false" class="hide">🤖 Mon IA de mentor</button>
+<button type="button" role="tab" data-st="sdoc" aria-selected="false">📁 Documents de mon encadreur</button>
 <div class="sep" aria-hidden="true">Ressources</div>
 <button type="button" role="tab" data-st="x-learn" aria-selected="false">Auto-formation</button>
 <button type="button" role="tab" data-st="x-methodology" aria-selected="false">Méthodologie</button>
@@ -1216,6 +1217,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="card"><h3>Mes documents commentés (<span id="miaN">0 / 5</span>)</h3><div id="miaList"></div>
 <form id="fMia" style="margin-top:14px"><label for="miaF">Word (.docx) avec commentaires, ou PDF annoté, 10 Mo au plus</label><input id="miaF" type="file" multiple accept="application/pdf,.docx"><p class="small mute" style="margin:6px 0">Le document est lu une fois par Gemini (Google), puis il n'est pas gardé sur le site. Retirez le nom de l'étudiant avant de l'envoyer : Google peut lire et utiliser ces textes pour améliorer ses services.</p><div class="row" style="gap:8px"><button class="btn sm" type="submit" id="miaB" disabled>Entraîner mon assistant</button><span class="small" id="miaM" role="status"></span></div></form></div>
 <div class="card" style="margin-top:16px"><h3>Essayer</h3><label for="miaX">Extrait d'un travail d'étudiant</label><textarea id="miaX" style="min-height:110px"></textarea><div class="row" style="margin-top:8px"><button type="button" class="btn navy sm" id="miaT">Voir l'avis dans mon style</button></div><p class="small" id="miaO" style="white-space:pre-line" role="status"></p></div></div>
+<div class="stp" id="st-sdoc"><h2 style="margin-top:0">Documents de mon encadreur</h2><p class="mute small">Envoyés par votre encadreur pour vous seul. Personne d'autre ne les voit.</p><div id="sdList"><p class="mute">Chargement…</p></div></div>
 <div class="stp" id="st-emb"></div>
 <div class="stp" id="st-dem">
 <div class="card"><h3>Mes demandes d'accompagnement</h3><div id="myApps" class="mute">Chargement…</div><p style="margin-top:14px"><a class="btn sm" href="#apply">Nouvelle demande</a></p></div>
@@ -3982,7 +3984,7 @@ $('#fMia').onsubmit=async e=>{e.preventDefault();const M=$('#miaM'),L=[...$('#mi
 $('#miaList').onclick=async e=>{const b=e.target.closest('[data-miad]');if(!b)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer';return}try{await miaSave(miaDocs.filter(d=>d.id!==b.dataset.miad))}catch{b.textContent='Échec'}};
 $('#miaT').onclick=async()=>{const t=$('#miaX').value.trim(),o=$('#miaO');if(t.length<80){o.textContent='Collez au moins quelques lignes.';return}$('#miaT').disabled=true;o.textContent='L\'assistant lit l\'extrait…';
  try{o.textContent=await aiReview(t,{titre:'Extrait de test',type:'Chapitre',style:miaStyle(miaDocs)},x=>o.textContent=x)}catch{o.textContent='Le test a échoué, réessayez.'}$('#miaT').disabled=false};
-function miaBoot(){renderMes();db.doc('mentorAi/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;miaDocs=s.exists?s.data().docs||[]:[];miaOk=true;renderMia()},()=>{})}
+function miaBoot(){renderMes();sdBoot();db.doc('mentorAi/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;miaDocs=s.exists?s.data().docs||[]:[];miaOk=true;renderMia()},()=>{})}
 /* nouvelles demandes du site : pastille dans le menu de l'administrateur */
 function admBadge(){const k=members.filter(m=>admAsk(m,m._id)).length,n=siteApps.filter(r=>st(r)==='Nouveau').length+k;$('#dbTabs [data-t=mem]').textContent='Inscrits et admins'+(k?` (${k} à confirmer)`:'');$('#navdb').innerHTML=(document.body.classList.contains('intern')?'Espace stagiaire':'Administration')+(n?` <span class="cnt" aria-label="${n} nouvelle(s) demande(s)">${n}</span>`:'');document.title=(n?`(${n}) `:'')+'RJC MentorHub'}
 
@@ -4071,14 +4073,14 @@ async function openMarked(u,id){const i=findSub(u,id);if(!i?.notes)return;mkClos
 /* ---- Espace du mentor : ses étudiants (affectés par l'admin), leurs dépôts, leur avancement, leurs messages ---- */
 // shortcut: pas de pièce jointe pour le mentor (ses fichiers ne seraient pas lisibles par l'étudiant), à ouvrir si on donne aux mentors un rôle dans roles/.
 // Les règles Firebase ne laissent lire au mentor que les étudiants dont assign/<uid>.mentorUid est le sien.
-let mesU=[],mesOff=[],mesMem={},mesWho=null,mesQ=null;
+let mesDocs={},mesU=[],mesOff=[],mesMem={},mesWho=null,mesQ=null;
 const mesAdm=()=>!!roles[uid]?.admin;
 // mentor : ses étudiants ; admin : l'espace du mentor choisi dans la liste
 function mesBoot(){if(!uid)return;const who=isMentor()&&!mesWho?uid:mesWho||mentors.find(m=>m.uid)?.uid||null;if(!who||who===mesQ?.who)return;
  mesQ?.off?.();mesOff.forEach(f=>f());mesOff=[];mesU=[];mesWho=who;const q={who};mesQ=q;
  q.off=db.collection('assign').where('mentorUid','==',who).onSnapshot(s=>{if(mesQ!==q)return;mesOff.forEach(f=>f());mesOff=[];mesU=s.docs.map(d=>d.id);
   for(const u of mesU){const on=(c,set)=>mesOff.push(db.doc(c+'/'+u).onSnapshot(d=>{set(d.exists?d.data():null);renderMes()},()=>{}));
-   on('members',v=>mesMem[u]=v||{});on('subs',v=>subsAll[u]=v||{items:[]});on('review',v=>reviews[u]=v||{});on('msg',v=>msgAll[u]=v||{});on('notif',v=>notifAll[u]=v||{items:[]})}
+   on('members',v=>mesMem[u]=v||{});on('subs',v=>subsAll[u]=v||{items:[]});on('review',v=>reviews[u]=v||{});on('msg',v=>msgAll[u]=v||{});on('notif',v=>notifAll[u]=v||{items:[]});on('mdocs',v=>mesDocs[u]=v||{items:[]})}
   renderMes()},()=>{$('#mesList').innerHTML='<p class="mute">Liste indisponible pour le moment.</p>'})}
 const mesOpen=new Set();
 function renderMes(){const ok=isMentor()||mesAdm();$('#navMen').classList.toggle('hide',!ok);$('#menTabs').classList.toggle('hide',!ok);const box=$('#mesList');
@@ -4092,12 +4094,20 @@ function renderMes(){const ok=isMentor()||mesAdm();$('#navMen').classList.toggle
   <p class="small">${esc(m.email||'')}${tel?` · <a href="https://wa.me/${tel}" target="_blank" rel="noopener">WhatsApp ${esc(m.tel)}</a>`:''}</p>
   <div class="mdep"><h3>Dépôts</h3>${L.length?L.map(i=>`<div class="li"><div class="row" style="justify-content:space-between;gap:8px"><span><b>${esc(i.titre||'Sans titre')}</b> <span class="small mute">· ${esc(i.type||'')} · ${esc(fmtD(i.ts))}</span></span><span class="pill ${pillC(st(i))}">${esc(st(i))}</span></div>
    <div class="row" style="gap:6px;margin-top:6px">${subOpenBtn(i,u)}<select data-mst aria-label="Statut de ${esc(i.titre||'ce dépôt')}">${['Reçu',...ACT_DEP.map(a=>a[0])].map(v=>`<option ${v===st(i)?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-mcom placeholder="Commentaire pour l'étudiant" value="${esc(R[i.id]?.commentaire||'')}" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-mrev="${esc(i.id)}">Enregistrer</button></div></div>`).join(''):'<p class="mute small">Aucun dépôt pour le moment.</p>'}
+  <h3 style="margin-top:16px">Documents pour l'étudiant</h3><p class="small mute" style="margin:0 0 6px">Visibles par cet étudiant seulement, dans son espace.</p>${(mesDocs[u]?.items||[]).slice().reverse().map(x=>`<div class="li row" style="justify-content:space-between;gap:6px"><span><b>${esc(x.titre)}</b> <span class="small mute">· ${esc(fmtD(x.at))}</span> <span class="pill ${x.visible?'Validé':'Reçu'}">${x.visible?'Visible':'Masqué'}</span></span><span class="row" style="gap:6px"><button type="button" class="btn ghost sm" data-mdo="${esc(x.id)}">Ouvrir</button><button type="button" class="btn ghost sm" data-mdv="${esc(x.id)}">${x.visible?'Masquer':'Afficher'}</button><button type="button" class="btn ghost sm" data-mdx="${esc(x.id)}">Supprimer</button></span></div>`).join('')||'<p class="mute small">Aucun document envoyé.</p>'}
+  <div class="row" style="gap:6px;margin-top:6px"><input data-mdt placeholder="Titre du document" aria-label="Titre du document" style="flex:1;min-width:150px"><input type="file" data-mdf aria-label="Fichier à envoyer" accept="application/pdf,.docx,.txt,image/*"><button type="button" class="btn sm" data-mdsend>Envoyer</button><span class="small" data-mderr role="status"></span></div>
   </div><div class="mmsg"><h3 style="margin-top:16px">Messages</h3><div style="max-height:260px;overflow:auto">${M.length?M.map(x=>`<p class="small" style="margin:4px 0"><b>${esc(x.from==='equipe'?(x.nom||'Équipe'):(m.nom||'Étudiant'))}</b> <span class="mute">${esc(fmtD(x.at))}</span><br>${esc(x.texte||'')}${x.fileName?` <i>(document : ${esc(x.fileName)})</i>`:''}</p>`).join(''):'<p class="mute small">Aucun message.</p>'}</div>
   <textarea data-mmsg aria-label="Message à ${esc(m.nom||'l\'étudiant')}" style="min-height:70px;margin-top:8px"></textarea><input type="file" data-mfile class="hide" aria-hidden="true" tabindex="-1"><div class="row" style="gap:8px;margin-top:6px"><button type="button" class="btn navy sm" data-msend>Envoyer</button><span class="small" data-merr role="status"></span></div></div></details>`}).join('')}
 $('#mesList').addEventListener('toggle',e=>{const d=e.target.closest?.('[data-mesu]');if(!d)return;const u=d.dataset.mesu;if(d.open){mesOpen.add(u);const x=msgAll[u];if(x?.items?.length&&!(x.seenEq>=x.items.at(-1).at))db.doc('msg/'+u).set({seenEq:Date.now()},{merge:true}).catch(()=>{})}else mesOpen.delete(u)},true);
 $('#mesList').onclick=async e=>{const d=e.target.closest('[data-mesu]');if(!d)return;const u=d.dataset.mesu;
- const b=e.target.closest('[data-mrev]');if(b){const row=b.closest('.li'),id=b.dataset.mrev,s=findSub(u,id),statut=row.querySelector('[data-mst]').value,c=row.querySelector('[data-mcom]').value.trim();b.disabled=true;
+ let b=e.target.closest('[data-mrev]');if(b){const row=b.closest('.li'),id=b.dataset.mrev,s=findSub(u,id),statut=row.querySelector('[data-mst]').value,c=row.querySelector('[data-mcom]').value.trim();b.disabled=true;
   try{const cur={...(reviews[u]||{})};cur[id]={statut,commentaire:c,at:Date.now(),by:uid};await db.doc('review/'+u).set(cur);reviews[u]=cur;await pushNotif(u,{kind:'Dépôt',titre:s?.titre||'',statut,message:c});b.textContent='Enregistré'}catch{b.textContent='Échec'}b.disabled=false;return}
+ const D=mesDocs[u]?.items||[],save=L=>db.doc('mdocs/'+u).set({items:L});
+ if(b=e.target.closest('[data-mdo]')){const x=D.find(y=>y.id===b.dataset.mdo);if(x)openFile(x);return}
+ if(b=e.target.closest('[data-mdv]')){b.disabled=true;await save(D.map(y=>y.id===b.dataset.mdv?{...y,visible:!y.visible}:y)).catch(()=>{b.textContent='Échec'});return}
+ if(b=e.target.closest('[data-mdx]')){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer';return}const x=D.find(y=>y.id===b.dataset.mdx);b.disabled=true;try{await save(D.filter(y=>y!==x));if(x?.fileId)(await getAssets())?.delete(x.fileId).catch(()=>{})}catch{b.textContent='Échec'}return}
+ if(b=e.target.closest('[data-mdsend]')){const f=d.querySelector('[data-mdf]').files[0],t=d.querySelector('[data-mdt]').value.trim(),er=d.querySelector('[data-mderr]');if(!f){er.textContent='Choisissez un fichier.';return}b.disabled=true;er.textContent='Envoi…';
+  try{const up=await (await getAssets()).upload(f,{for:u});await save([...D,{id:nid(),titre:t||f.name,fileUrl:up.url,fileId:up.id,fileName:f.name,fileType:up.contentType||f.type,at:Date.now(),by:uid,visible:true}]);await pushNotif(u,{kind:'Document',titre:t||f.name,statut:'Document',message:'Votre encadreur vous a envoyé un document.'}).catch(()=>{});er.textContent='Envoyé.'}catch(x){er.textContent=x?.message||'Envoi impossible, réessayez.'}b.disabled=false;return}
  if(e.target.closest('[data-msend]'))sendMsg(u,'equipe',d.querySelector('[data-mmsg]'),d.querySelector('[data-mfile]'),d.querySelector('[data-merr]'),e.target.closest('[data-msend]'))};
 // garde mentorUid à jour dans assign/<étudiant> quand l'admin change le compte lié à un mentor
 function asgFix(){if(!roles[uid]?.admin||!mentors.length)return;for(const[u,a]of Object.entries(assigns)){const w=mentors.find(m=>m._id===a.mentorId)?.uid||'';if((a.mentorUid||'')!==w)db.doc('assign/'+u).set({mentorUid:w},{merge:true}).catch(()=>{})}}
@@ -4121,6 +4131,13 @@ $('#menTabs').onclick=e=>{const b=e.target.closest('[data-mt]');if(b)mTab(b.data
 {const m=$('#st-mia');m.classList.remove('stp');$('#mt-mia').append(m);$('#stuTabs [data-st="mia"]').style.display='none'}
 document.head.insertAdjacentHTML('beforeend','<style>#mesList.msgmode .mdep,#mesList.stumode .mmsg{display:none}</style>');
 mTab('stu');
+
+// côté étudiant : documents envoyés par l'encadreur (mdocs/<uid>), seulement ceux qu'il a laissés visibles
+// shortcut: un document masqué reste lisible par l'étudiant dans la base (mêmes droits que le reste de sa fiche), à séparer si un masquage strict devient nécessaire
+let sdItems=[];
+function sdBoot(){if(!uid||sdBoot.on)return;sdBoot.on=1;db.doc('mdocs/'+uid).onSnapshot(s=>{sdItems=(s.exists?s.data().items||[]:[]).filter(x=>x.visible);sdRender()},()=>{})}
+function sdRender(){$('#sdList').innerHTML=sdItems.length?sdItems.slice().reverse().map(x=>`<div class="li row" style="justify-content:space-between;gap:8px"><span><b>${esc(x.titre)}</b> <span class="small mute">· ${esc(fmtD(x.at))}</span></span><button type="button" class="btn navy sm" data-sdo="${esc(x.id)}">Ouvrir</button></div>`).join(''):'<p class="mute">Aucun document pour le moment.</p>';const t=$('#stuTabs [data-st="sdoc"]');if(t)t.innerHTML='📁 Documents de mon encadreur'+(sdItems.length?` <span class="cnt">${sdItems.length}</span>`:'')}
+$('#sdList').onclick=e=>{const b=e.target.closest('[data-sdo]');if(b)openFile(sdItems.find(x=>x.id===b.dataset.sdo))};
 /* ---- boot data ---- */
 const docs=s=>s.docs.map(d=>({...d.data(),_id:d.id}));
 const timer=setTimeout(()=>{if(!libDocs.length)$('#libList').innerHTML='<p class="mute">Les documents ne peuvent pas être chargés pour le moment.</p>'},10000);

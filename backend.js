@@ -30,12 +30,12 @@ const user = {
 
 // shortcut: fichiers gardés en morceaux dans Firestore (1 Go gratuit en tout), passer à Cloud Storage quand l'espace manque
 const assets = {
-  async upload(file) {
+  async upload(file, o = {}) { // o.for : uid de l'étudiant qui peut lire ce fichier (document envoyé par son encadreur)
     const type = typeOf(file.name);
     if (!type) throw { code: 'unsupported_type', message: 'Type de fichier refusé : envoyez un PDF, une image, un .docx ou un .txt.' };
     if (file.size > MAX) throw { code: 'unsupported_type', message: 'Fichier trop lourd : 10 Mo au maximum.' };
     const u = auth.currentUser, ref = db.collection('files').doc(), n = Math.ceil(file.size / PART);
-    await ref.set({ owner: u.uid, pub: await user.canEdit(), name: file.name, size: file.size, n, at: Date.now() });
+    await ref.set({ owner: u.uid, pub: await user.canEdit(), name: file.name, size: file.size, n, at: Date.now(), ...(o.for ? { for: String(o.for) } : {}) });
     try {
       for (let i = 0; i < n; i++) {
         const b = new Uint8Array(await file.slice(i * PART, (i + 1) * PART).arrayBuffer());
