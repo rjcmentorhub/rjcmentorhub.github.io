@@ -1226,7 +1226,7 @@ Ne rien faire : 80 80 80</textarea></div>
 </section>
 
 <!-- AI -->
-<section class="page" id="p-mentor"><div class="band"><div class="in"><h1 style="margin-bottom:.2em">Espace mentor</h1><p class="mute">Les étudiants que l'administrateur vous a affectés : leurs dépôts, leur avancement et vos échanges. Ouvrez un étudiant pour lire ses dépôts, lui donner un statut et un commentaire, ou lui écrire.</p><div id="mesPick" class="row hide" style="gap:8px;margin:10px 0"><label for="mesSel" style="margin:0">Voir l'espace de</label><select id="mesSel" style="max-width:320px"></select></div><div id="mesList"><p class="mute">Chargement…</p></div></div></div></section>
+<section class="page" id="p-mentor"><div class="band"><div class="in"><h1 style="margin-bottom:.2em">Espace mentor</h1><p class="mute">Votre espace de travail : vos étudiants, vos échanges, votre IA et vos outils de recherche.</p><div id="mesPick" class="row hide" style="gap:8px;margin:10px 0"><label for="mesSel" style="margin:0">Voir l'espace de</label><select id="mesSel" style="max-width:320px"></select></div><div class="tabs" id="menTabs" role="tablist" aria-label="Espace mentor" style="margin:14px 0"><button type="button" role="tab" data-mt="stu">👥 Mes étudiants</button><button type="button" role="tab" data-mt="msg">💬 Messagerie</button><button type="button" role="tab" data-mt="mia">🤖 Mon IA de mentor</button><button type="button" role="tab" data-mt="x-laboratory">🧪 Mes projets (Laboratoire)</button><button type="button" role="tab" data-mt="x-library">📚 Bibliothèque</button><button type="button" role="tab" data-mt="x-ai">✨ Assistant IA</button><button type="button" role="tab" data-mt="x-methodology">📐 Méthodologie</button><button type="button" role="tab" data-mt="outils">🗂️ Fiches, références, tâches</button></div><div id="mt-stu"><div id="mesList"><p class="mute">Chargement…</p></div></div><div id="mt-mia" class="hide"></div><div id="mt-emb" class="hide"></div></div></div></section>
 <section class="page" id="p-ai">
 <div class="pstrip" style="--img:url(img/ia.webp)" role="img" aria-label="Illustration abstraite de données"></div>
 <div class="band"><div class="in two" style="align-items:start">
@@ -1616,7 +1616,7 @@ function hasFull(){try{return !!(isAdmin||roles[uid]?.stagiaire||(member&&member
 function route(skip){let h=location.hash.slice(1);let target=null;if(h==='apply'||h==='contact'){target=h;h='home'}if(!PAGES.includes(h)||h==='lock')h='home';
  const staff=hasAdm();if(h==='database'&&accessKnown&&!staff){h='home';history.replaceState(null,'','#home')}
  const full=hasFull(),pro=full&&!hasAdm()&&member?.profil==='Professionnel',closed=siteOff['p:'+h]&&!isAdmin,locked=h==='database'?!staff:closed||(LOCKED.includes(h)&&!full&&!siteOpen[h]),show=locked?'lock':h;if(typeof applyOff==='function')try{applyOff()}catch{}
- if(borrowed&&(h!=='student'||locked)){giveBack();showStu('ov')}
+ if(h!=='mentor')mGive();if(borrowed&&(h!=='student'||locked)){giveBack();showStu('ov')}
  for(const p of PAGES)$('#p-'+p).classList.toggle('on',p===show);
  if(locked)renderLock(h);
  const grp=grpOf(h),navH=grp==='laboratory'&&!full?'publications':grp||h,sub=grp?GRP[grp].filter(([k])=>full||!LOCKED.includes(k)):[];
@@ -4081,7 +4081,7 @@ function mesBoot(){if(!uid)return;const who=isMentor()&&!mesWho?uid:mesWho||ment
    on('members',v=>mesMem[u]=v||{});on('subs',v=>subsAll[u]=v||{items:[]});on('review',v=>reviews[u]=v||{});on('msg',v=>msgAll[u]=v||{});on('notif',v=>notifAll[u]=v||{items:[]})}
   renderMes()},()=>{$('#mesList').innerHTML='<p class="mute">Liste indisponible pour le moment.</p>'})}
 const mesOpen=new Set();
-function renderMes(){const ok=isMentor()||mesAdm();$('#navMen').classList.toggle('hide',!ok);const box=$('#mesList');
+function renderMes(){const ok=isMentor()||mesAdm();$('#navMen').classList.toggle('hide',!ok);$('#menTabs').classList.toggle('hide',!ok);const box=$('#mesList');
  if(!ok){box.innerHTML='<p class="mute">Cet espace est réservé aux mentors. L\'administrateur désigne les mentors.</p>';return}mesBoot();
  const P=mentors.filter(m=>m.uid);$('#mesPick').classList.toggle('hide',!mesAdm()||!P.length);if(mesAdm()&&document.activeElement!==$('#mesSel'))$('#mesSel').innerHTML=P.map(m=>`<option value="${esc(m.uid)}" ${m.uid===mesWho?'selected':''}>${esc(m.nom)}${m.uid===uid?' (moi)':''}</option>`).join('');
  if(mesAdm()&&!P.length){box.innerHTML='<p class="mute">Aucun mentor pour le moment. Désignez-en un dans Administration, onglet « Inscrits et admins », bouton « Rendre mentor ».</p>';return}if(box.contains(document.activeElement)&&document.activeElement.matches('textarea,input,select'))return;
@@ -4090,10 +4090,10 @@ function renderMes(){const ok=isMentor()||mesAdm();$('#navMen').classList.toggle
   const M=(msgAll[u]?.items||[]).slice(-15),nv=(msgAll[u]?.items||[]).filter(x=>x.from!=='equipe'&&x.at>(msgAll[u]?.seenEq||0)).length,tel=String(m.tel||'').replace(/\D/g,'');
   return`<details class="card" style="margin-bottom:12px" data-mesu="${esc(u)}" ${mesOpen.has(u)?'open':''}><summary style="cursor:pointer"><b>${esc(m.nom||subsAll[u]?.nom||'(sans nom)')}</b> <span class="small mute">· ${esc([m.filiere,m.etab,m.niveau].filter(Boolean).join(' · '))}</span><br><span class="small">${L.length} dépôt(s) · ${L.filter(i=>st(i)==='Validé').length} validé(s) · <b>${L.filter(i=>st(i)==='Reçu').length} à lire</b>${nv?` · <b style="color:var(--acc2)">${nv} message(s) non lu(s)</b>`:''}</span></summary>
   <p class="small">${esc(m.email||'')}${tel?` · <a href="https://wa.me/${tel}" target="_blank" rel="noopener">WhatsApp ${esc(m.tel)}</a>`:''}</p>
-  <h3>Dépôts</h3>${L.length?L.map(i=>`<div class="li"><div class="row" style="justify-content:space-between;gap:8px"><span><b>${esc(i.titre||'Sans titre')}</b> <span class="small mute">· ${esc(i.type||'')} · ${esc(fmtD(i.ts))}</span></span><span class="pill ${pillC(st(i))}">${esc(st(i))}</span></div>
+  <div class="mdep"><h3>Dépôts</h3>${L.length?L.map(i=>`<div class="li"><div class="row" style="justify-content:space-between;gap:8px"><span><b>${esc(i.titre||'Sans titre')}</b> <span class="small mute">· ${esc(i.type||'')} · ${esc(fmtD(i.ts))}</span></span><span class="pill ${pillC(st(i))}">${esc(st(i))}</span></div>
    <div class="row" style="gap:6px;margin-top:6px">${subOpenBtn(i,u)}<select data-mst aria-label="Statut de ${esc(i.titre||'ce dépôt')}">${['Reçu',...ACT_DEP.map(a=>a[0])].map(v=>`<option ${v===st(i)?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-mcom placeholder="Commentaire pour l'étudiant" value="${esc(R[i.id]?.commentaire||'')}" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-mrev="${esc(i.id)}">Enregistrer</button></div></div>`).join(''):'<p class="mute small">Aucun dépôt pour le moment.</p>'}
-  <h3 style="margin-top:16px">Messages</h3><div style="max-height:260px;overflow:auto">${M.length?M.map(x=>`<p class="small" style="margin:4px 0"><b>${esc(x.from==='equipe'?(x.nom||'Équipe'):(m.nom||'Étudiant'))}</b> <span class="mute">${esc(fmtD(x.at))}</span><br>${esc(x.texte||'')}${x.fileName?` <i>(document : ${esc(x.fileName)})</i>`:''}</p>`).join(''):'<p class="mute small">Aucun message.</p>'}</div>
-  <textarea data-mmsg aria-label="Message à ${esc(m.nom||'l\'étudiant')}" style="min-height:70px;margin-top:8px"></textarea><input type="file" data-mfile class="hide" aria-hidden="true" tabindex="-1"><div class="row" style="gap:8px;margin-top:6px"><button type="button" class="btn navy sm" data-msend>Envoyer</button><span class="small" data-merr role="status"></span></div></details>`}).join('')}
+  </div><div class="mmsg"><h3 style="margin-top:16px">Messages</h3><div style="max-height:260px;overflow:auto">${M.length?M.map(x=>`<p class="small" style="margin:4px 0"><b>${esc(x.from==='equipe'?(x.nom||'Équipe'):(m.nom||'Étudiant'))}</b> <span class="mute">${esc(fmtD(x.at))}</span><br>${esc(x.texte||'')}${x.fileName?` <i>(document : ${esc(x.fileName)})</i>`:''}</p>`).join(''):'<p class="mute small">Aucun message.</p>'}</div>
+  <textarea data-mmsg aria-label="Message à ${esc(m.nom||'l\'étudiant')}" style="min-height:70px;margin-top:8px"></textarea><input type="file" data-mfile class="hide" aria-hidden="true" tabindex="-1"><div class="row" style="gap:8px;margin-top:6px"><button type="button" class="btn navy sm" data-msend>Envoyer</button><span class="small" data-merr role="status"></span></div></div></details>`}).join('')}
 $('#mesList').addEventListener('toggle',e=>{const d=e.target.closest?.('[data-mesu]');if(!d)return;const u=d.dataset.mesu;if(d.open){mesOpen.add(u);const x=msgAll[u];if(x?.items?.length&&!(x.seenEq>=x.items.at(-1).at))db.doc('msg/'+u).set({seenEq:Date.now()},{merge:true}).catch(()=>{})}else mesOpen.delete(u)},true);
 $('#mesList').onclick=async e=>{const d=e.target.closest('[data-mesu]');if(!d)return;const u=d.dataset.mesu;
  const b=e.target.closest('[data-mrev]');if(b){const row=b.closest('.li'),id=b.dataset.mrev,s=findSub(u,id),statut=row.querySelector('[data-mst]').value,c=row.querySelector('[data-mcom]').value.trim();b.disabled=true;
@@ -4108,6 +4108,19 @@ $('#memRows').addEventListener('click',async e=>{const b=e.target.closest('[data
  try{if(mine.length){for(const x of mine)await db.doc('mentors/'+x._id).delete();b.textContent='Rendre mentor'}else{const m=members.find(x=>x._id===u)||{};await db.doc('mentors/'+u).set({nom:m.nom||m.email||'Mentor',email:m.email||'',whatsapp:m.tel||'',specialite:m.profession||m.filiere||'',uid:u,updated:Date.now()});b.textContent='Retirer mentor'}b.dataset.c=''}catch{b.textContent='Échec'}b.disabled=false});
 $('#t-pub').append($('#pubMgr'));$('#pubMgr').classList.remove('band');
 {const d=$('#pubMgr details');if(d)d.open=true}
+
+// sous-onglets de l'Espace mentor ; les pages Laboratoire, Bibliothèque, IA, Méthodologie sont empruntées comme dans l'Espace étudiant
+var mBor=null; // var : route() appelle mGive() avant cette ligne
+function mGive(){if(!mBor||!document.getElementById('mt-emb'))return;$('#p-'+mBor).append(...$('#mt-emb').children);mBor=null}
+function mTab(t){mGive();if(t==='outils'){location.hash='#student';return}
+ for(const b of $$('#menTabs [data-mt]'))b.setAttribute('aria-selected',b.dataset.mt===t);
+ const emb=t.startsWith('x-');$('#mt-stu').classList.toggle('hide',!(t==='stu'||t==='msg'));$('#mt-mia').classList.toggle('hide',t!=='mia');$('#mt-emb').classList.toggle('hide',!emb);
+ $('#mesList').classList.toggle('msgmode',t==='msg');$('#mesList').classList.toggle('stumode',t==='stu');
+ if(emb){mBor=t.slice(2);$('#mt-emb').append(...$('#p-'+mBor).children)}}
+$('#menTabs').onclick=e=>{const b=e.target.closest('[data-mt]');if(b)mTab(b.dataset.mt)};
+{const m=$('#st-mia');m.classList.remove('stp');$('#mt-mia').append(m);$('#stuTabs [data-st="mia"]').style.display='none'}
+document.head.insertAdjacentHTML('beforeend','<style>#mesList.msgmode .mdep,#mesList.stumode .mmsg{display:none}</style>');
+mTab('stu');
 /* ---- boot data ---- */
 const docs=s=>s.docs.map(d=>({...d.data(),_id:d.id}));
 const timer=setTimeout(()=>{if(!libDocs.length)$('#libList').innerHTML='<p class="mute">Les documents ne peuvent pas être chargés pour le moment.</p>'},10000);
