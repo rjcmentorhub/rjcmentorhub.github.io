@@ -171,3 +171,5 @@ first.then(u => {
   });
 });
 })();
+// accordéons « + » : en ouvrir un ferme les autres du même groupe (mêmes parents)
+document.addEventListener('toggle', e => { const d = e.target; if (d.tagName !== 'DETAILS' || !d.open || !d.parentElement) return; for (const o of d.parentElement.querySelectorAll(':scope > details[open]')) if (o !== d) o.open = false }, true);
