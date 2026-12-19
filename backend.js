@@ -170,6 +170,10 @@ first.then(u => {
     n.querySelector('#vfRe').onclick = async e => { e.target.disabled = true; try { await sendVerif(u); n.querySelector('#vfMsg').textContent = 'E-mail renvoyé à ' + u.email + '.' } catch (x) { n.querySelector('#vfMsg').textContent = ERR[x?.code] || 'Envoi impossible, réessayez dans quelques minutes.' } e.target.disabled = false };
   });
 });
+// Étudiant reconnu par son e-mail (eleves/<e-mail>) : donne l'accès étudiant, sinon droits de visiteur
+me.then(u => u?.email && db.collection('eleves').doc(u.email.toLowerCase()).get()).then(s => { window.rjcEleve = !!s?.exists; if (s?.exists) { try { applyView() } catch {} dispatchEvent(new HashChangeEvent('hashchange')) } }).catch(() => { window.rjcEleve = false });
+// Trace de chaque compte (comptes/<uid>) pour la liste « Comptes créés seulement » de l'administration
+me.then(u => { if (!u) return; const p = sessionStorage.getItem('rjcProf'); db.collection('comptes').doc(u.uid).set({ email: (u.email || '').toLowerCase(), nom: u.displayName || '', created: Date.parse(u.metadata.creationTime) || Date.now(), last: Date.now(), ...(p ? { profil: p } : {}) }, { merge: true }).catch(() => {}) });
 })();
 // accordéons « + » : en ouvrir un ferme les autres du même groupe (mêmes parents)
 document.addEventListener('toggle', e => { const d = e.target; if (d.tagName !== 'DETAILS' || !d.open || !d.parentElement) return; for (const o of d.parentElement.querySelectorAll(':scope > details[open]')) if (o !== d) o.open = false }, true);
