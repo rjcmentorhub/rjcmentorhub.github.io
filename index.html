@@ -333,6 +333,7 @@ ol.plan li{margin:0 0 12px}
 .dhtip{background:var(--paper);border-radius:10px;padding:6px 10px;font-size:13px!important}.dhf{display:flex;flex-wrap:wrap;gap:4px}.dhf .chipx{font-size:11px;padding:1px 8px;cursor:default}
 .dhtips{list-style:none;padding:0 18px 14px;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.dhtips li{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:var(--paper);font-size:14px}
 #rjBack{position:fixed;left:16px;bottom:16px;z-index:90;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:600 15px Outfit,sans-serif;box-shadow:0 4px 14px rgba(13,27,66,.3);cursor:pointer}#rjBack:hover{background:#2b4c8c}#rjBack.hide{display:none}@media print{#rjBack{display:none}}
+.pmlist{display:grid;gap:8px}.pmrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pmrow .pmc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pmrow select{width:auto;min-height:36px;padding:4px 8px;font-size:14px}.pmrow label{margin:0;font-size:14px;display:flex;gap:4px;align-items:center}.pmst{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--paper)}.pmst.Publié{background:#d8efe3;color:#145c3c}.pmst.Retiré{background:#f6dcd6;color:#8a3324}@media(max-width:760px){.pmrow{grid-template-columns:1fr}}
 #vBody{display:block;overflow-y:auto;position:relative;outline:0}.vp{position:relative;width:calc(min(1000px,100%)*var(--z,1));margin:0 auto 14px;aspect-ratio:var(--r,1/1.414);background:#1b2648;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}#vBody .vp img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0}
 .pro [data-st="for"],.pro [data-go="for"],.pro .tfe{display:none}
 .mk{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:12px;width:100%;max-width:1400px;min-height:0}.mkdoc{overflow:auto;background:#fff;color:#111;border-radius:8px;position:relative}.mkdoc>img{display:block;margin:auto}.mkl{overflow:auto;background:var(--card);color:var(--ink);border-radius:8px;padding:12px}.mkc{display:block;width:100%;text-align:left;font:inherit;font-size:15px;color:inherit;background:none;border:1.5px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;cursor:pointer}.mkc.on{border-color:var(--acc)}.mkc b{display:inline-block;min-width:22px;text-align:center;background:#d9482b;color:#fff;border-radius:11px;margin-right:6px;font-size:13px;line-height:22px}.mkc q{font-size:13px;color:var(--mute)}.mkc span{display:block;margin-top:6px}.mkp{position:relative;max-width:1000px;margin:0 auto 12px;border-bottom:1px solid #ccc}.mkp canvas{display:block;width:100%;height:100%}.mkp mark{position:absolute;background:rgba(255,200,40,.4);cursor:pointer}.mkp mark.on{background:rgba(255,140,0,.5)}.mkp .mkn{position:absolute;transform:translate(-50%,-70%);font:700 12px/20px system-ui;min-width:20px;height:20px;padding:0 5px;border:0;border-radius:10px;background:#d9482b;color:#fff;cursor:pointer}.mkp .mkn.on{outline:3px solid #0d1b48}@media(max-width:800px){.mk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,3fr) minmax(0,2fr)}.mkp{min-width:560px}}
@@ -1059,12 +1060,16 @@ Ne rien faire : 80 80 80</textarea></div>
 <section class="page" id="p-publications">
 <div class="band dark ph" style="--img:url(img/publications.webp);--pos:center 40%"><div class="in"><h1>Publications</h1><p>Mémoires, articles, thèses et rapports des étudiants et chercheurs accompagnés par RJC MentorHub. Chaque publication est relue par l'équipe avant sa mise en ligne.</p><button class="btn" type="button" id="pubCta">Publier mon travail</button></div></div>
 <div class="band"><div class="in">
-<div class="row" style="margin-bottom:12px"><input id="pubQ" placeholder="Rechercher (titre, auteur, mot-clé)" style="max-width:320px" aria-label="Rechercher une publication"><select id="pubU" style="max-width:320px" aria-label="Filtrer par université"></select><select id="pubY" style="max-width:160px" aria-label="Filtrer par année"></select><select id="pubS" style="max-width:200px" aria-label="Trier"><option value="new">Plus récentes</option><option value="year">Année (récente d'abord)</option><option value="az">Titre de A à Z</option></select></div>
-<div class="chips" id="pubChips"></div>
-<p class="small mute" id="pubCount"></p>
-<div class="lib" id="pubList"><p class="mute">Chargement des publications…</p></div>
+<div class="biblay"><aside class="bibside"><div class="row" style="justify-content:space-between"><b>Trier rapidement</b><button type="button" class="btn ghost sm hide" id="pubReset" style="color:inherit">Tout effacer</button></div><p class="small mute" style="margin:4px 0 10px">Cochez plusieurs critères : ils se combinent.</p><div id="pubF"></div></aside>
+<div><div class="row" style="margin-bottom:10px;gap:10px"><input id="pubQ" placeholder="Rechercher (titre, auteur, mot-clé)" style="flex:1 1 240px" aria-label="Rechercher une publication"><label for="pubS" class="small" style="margin:0">Trier</label><select id="pubS" style="width:auto"><option value="new">Plus récentes</option><option value="year">Année (récente d'abord)</option><option value="az">Titre de A à Z</option></select></div>
+<p class="small mute" id="pubCount" role="status"></p>
+<div class="lib" id="pubList"><p class="mute">Chargement des publications…</p></div></div></div>
 </div></div>
 <div class="band hide" id="pubAdmin"><div class="in"><h2>Publications à valider <span class="cnt" id="pubPendN"></span></h2><p class="mute small">Ouvrez le travail, puis publiez-le ou refusez-le avec un commentaire. L'auteur voit votre décision.</p><div id="pubPend"></div></div></div>
+<div class="band hide" id="pubMgr"><div class="in"><details class="acc" open><summary>🗂️ Gestion des publications <span class="chipx" id="pmN" style="margin-left:6px"></span></summary><div class="acclist">
+<p class="small mute" style="margin:0 0 10px">Cherchez un document, choisissez son état et son mode d'accès, puis cliquez sur « ✓ Valider ». Un document non publié ou retiré reste visible ici, pour vous seulement.</p>
+<div class="row" style="gap:8px;margin-bottom:10px"><input id="pmQ" placeholder="Rechercher (titre, auteur, université)" style="flex:1 1 260px" aria-label="Rechercher un document"><select id="pmF" style="width:auto" aria-label="Filtrer par état"><option value="">Tous les états</option><option>Publié</option><option>Non publié</option><option>Retiré</option></select></div>
+<div id="pmList" class="pmlist"></div></div></details></div></div>
 <div class="band soft" id="pubFormBand"><div class="in two" style="align-items:start">
 <div><h2>Publier votre travail</h2><p class="mute">Remplissez la fiche de votre travail et joignez le PDF. L'équipe RJC MentorHub le relit avant publication, et vous suivez la décision ici.</p><div id="pubMine"></div></div>
 <div class="fcard">
@@ -1778,7 +1783,7 @@ function renderMem(){const tb=$('#memRows');if(!members.length){tb.innerHTML='<t
  admBadge();const ask=m=>admAsk(m,m._id);tb.innerHTML=members.filter(ask).concat(members.filter(m=>!ask(m))).map(m=>{const a=!!roles[m._id]?.admin,k=ask(m);return`<tr><td><b>${esc(m.nom)}</b>${m._id===uid?' <span class="small mute">(vous)</span>':''}</td><td>${esc(m.email)}<br>${esc(m.tel)}</td><td>${esc(m.filiere)}<br><span class="small mute">${esc(m.etab)} · ${esc(m.niveau)}</span></td><td>${esc(m.created?new Date(m.created).toLocaleDateString('fr-FR'):'')}</td><td><span class="pill">${a?'Admin':k?'Demande à être admin':esc(m.profil||'Étudiant')}</span> <button class="btn ghost sm" type="button" data-role="${esc(m._id)}" data-a="${a?1:0}">${a?'Retirer admin':k?'Confirmer admin':'Rendre admin'}</button>${k?` <button class="btn ghost sm" type="button" data-noadm="${esc(m._id)}">Refuser</button>`:''}<div class="row" style="gap:6px;margin-top:6px">${contactBtns(m,'')}<button class="btn ghost sm" type="button" data-msgto="${esc(m._id)}">Message</button></div></td></tr>`}).join('')}
 $('#memRows').onclick=async e=>{const b=e.target.closest('[data-role],[data-noadm]');if(!b)return;b.disabled=true;const id=b.dataset.noadm||b.dataset.role;try{if(b.dataset.noadm||b.dataset.a==='1'){const m=members.find(x=>x._id===id);if(m?.demandeAdmin){const{_id,...d}=m;await db.doc('members/'+id).set({...d,demandeAdmin:false})}if(b.dataset.noadm)return}await db.doc('roles/'+b.dataset.role).set({admin:b.dataset.a!=='1',by:uid,at:Date.now()})}catch{b.textContent='Échec'}};
 
-function setAdminUI(){$('#navdb').classList.toggle('hide',!isAdmin);$('#dbYes').classList.toggle('hide',!isAdmin);$('#dbNo').classList.toggle('hide',isAdmin);$('#libAdmin').classList.toggle('hide',!isAdmin);$('#bibAdmin').classList.toggle('hide',!isAdmin);renderPubAdmin();renderPubGate();$('#libAdminNote').classList.toggle('hide',!isAdmin);
+function setAdminUI(){$('#navdb').classList.toggle('hide',!isAdmin);$('#dbYes').classList.toggle('hide',!isAdmin);$('#dbNo').classList.toggle('hide',isAdmin);$('#libAdmin').classList.toggle('hide',!isAdmin);$('#bibAdmin').classList.toggle('hide',!isAdmin);renderPubAdmin();renderPubMgr();renderPubGate();$('#libAdminNote').classList.toggle('hide',!isAdmin);
 }
 
 /* ---- shared helpers (student space, mentors, library, lab) ---- */
@@ -1824,9 +1829,9 @@ function findSub(u,id){const d=(u===uid&&mySubs)?mySubs:subsAll[u];return (d?.it
 function subOpenBtn(i,u){return (i.fileUrl||i.lien||i.texte)?`<button class="btn navy sm" type="button" data-fv="${esc(u)}|${esc(i.id)}">Ouvrir</button>`:''}
 function openFile(i){if(!i)return;$('#fvTitle').textContent=i.titre||'';const body=$('#fvBody');body.innerHTML='';const fu=safeUrl(i.fileUrl),lu=safeUrl(i.lien),a=$('#fvOpen');
  if(fu.startsWith('fb:')){const t=document.createElement('p');t.className='fvtxt';t.textContent='Chargement…';body.append(t);fileObj(fu).then(f=>{if(t.isConnected){const x=document.createElement(/^image\//.test(f.type)?'img':'iframe');x.src=URL.createObjectURL(f);x.alt=x.title=i.titre||'Document';t.replaceWith(x)}}).catch(()=>{t.textContent='Ce fichier ne peut pas être ouvert pour le moment.'})}
- else if(fu){if(/^image\//.test(i.fileType||'')){const im=document.createElement('img');im.src=fu;im.alt=i.titre||'';body.append(im)}else{const f=document.createElement('iframe');f.src=fu;f.title=i.titre||'Document';body.append(f)}}
+ else if(fu){if(/^image\//.test(i.fileType||'')){const im=document.createElement('img');im.src=fu;im.alt=i.titre||'';body.append(im)}else{const f=document.createElement('iframe');f.src=i.siteOnly&&!/#/.test(fu)?fu+'#toolbar=0&navpanes=0':fu;f.title=i.titre||'Document';body.append(f)}}
  else{const p=document.createElement('div');p.className='fvtxt';p.textContent=i.texte||(lu?'Ce dépôt est un lien externe : ouvrez-le avec le bouton en haut à droite.\n\n'+lu:'');body.append(p)}
- const u=fu||lu;a.classList.toggle('hide',!u);if(u)a.href=u;$('#fv').classList.remove('hide');document.body.style.overflow='hidden';$('#fvX').focus()}
+ const u=i.siteOnly?'':(fu||lu);a.classList.toggle('hide',!u);if(u)a.href=u;$('#fv').classList.remove('hide');document.body.style.overflow='hidden';$('#fvX').focus()}
 function closeFv(){mkClose();$('#fv').classList.add('hide');$('#fvBody').innerHTML='';document.body.style.overflow=''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;const k=b.dataset.fv,j=k.indexOf('|');openFile(findSub(k.slice(0,j),k.slice(j+1)))});
 $('#fvX').onclick=closeFv;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fv').classList.contains('hide'))closeFv()});
@@ -2111,21 +2116,31 @@ const PUB_T=["Mémoire","Article","Thèse","Rapport de stage","Plan d'affaires",
 let pubs=[],pubType='',myPubSubs=null,myPubRev={},pubSubsAll={},pubRevAll={};
 $('#pb_type').innerHTML=PUB_T.map(t=>`<option>${esc(t)}</option>`).join('');
 const keepOpts=(sel,html)=>{const v=sel.value;sel.innerHTML=html;sel.value=[...sel.options].some(o=>o.value===v)?v:''};
-function pubCard(p,extra){return`<div class="card doc">${ICON}<div style="flex:1"><div class="row" style="gap:6px;margin-bottom:6px"><span class="pill">${esc(p.type)}</span>${p.annee?`<span class="pill">${esc(p.annee)}</span>`:''}</div><h3 style="margin:0 0 4px">${esc(p.titre)}</h3><div class="small mute">${esc(p.auteurs||'')}</div><div class="small mute">${esc([p.etab,p.filiere].filter(Boolean).join(' · '))}</div>${p.resume?`<p class="small" style="margin:8px 0">${esc(p.resume.slice(0,260))}${p.resume.length>260?'…':''}</p>`:''}${p.motscles?`<div class="row" style="gap:6px;margin-bottom:8px">${String(p.motscles).split(',').map(t=>t.trim()).filter(Boolean).slice(0,6).map(t=>`<span class="pill">#${esc(t)}</span>`).join('')}</div>`:''}${p.source?`<div class="small mute" style="margin-bottom:6px">Source publique : ${esc(p.source)}</div>`:''}<div class="row" style="gap:6px">${extra}${/^https:\/\//.test(p.lien||'')&&!p.fileUrl?`<a class="btn ghost sm" style="color:inherit" href="${esc(p.lien)}" target="_blank" rel="noopener">Texte intégral ↗</a>`:''}</div></div></div>`}
-function renderPubs(){const q=norm($('#pubQ').value),U=$('#pubU').value,Y=$('#pubY').value,S=$('#pubS').value;
- const unis=[...new Set(pubs.map(p=>p.etab).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
- keepOpts($('#pubU'),'<option value="">Toutes les universités</option>'+unis.map(u=>`<option value="${esc(u)}">${esc(u)} (${pubs.filter(p=>p.etab===u).length})</option>`).join(''));
- const yrs=[...new Set(pubs.map(p=>String(p.annee||'')).filter(Boolean))].sort().reverse();
- keepOpts($('#pubY'),'<option value="">Toutes les années</option>'+yrs.map(y=>`<option>${esc(y)}</option>`).join(''));
- $('#pubChips').innerHTML=['',...PUB_T].filter(t=>!t||pubs.some(p=>p.type===t)).map(t=>`<button type="button" aria-pressed="${t===pubType}" data-pt="${esc(t)}">${esc(t||'Tout')}${t?` (${pubs.filter(p=>p.type===t).length})`:''}</button>`).join('');
- let L=pubs.filter(p=>(!pubType||p.type===pubType)&&(!$('#pubU').value||p.etab===$('#pubU').value)&&(!$('#pubY').value||String(p.annee)===$('#pubY').value)&&norm([p.titre,p.auteurs,p.resume,p.motscles,p.etab,p.filiere,p.type].join(' ')).includes(q));
+function pubCard(p,extra){return`<div class="card doc">${ICON}<div style="flex:1"><div class="row" style="gap:6px;margin-bottom:6px"><span class="pill">${esc(p.type)}</span>${p.annee?`<span class="pill">${esc(p.annee)}</span>`:''}</div><h3 style="margin:0 0 4px">${esc(p.titre)}</h3><div class="small mute">${esc(p.auteurs||'')}</div><div class="small mute">${esc([p.etab,p.filiere].filter(Boolean).join(' · '))}</div>${p.resume?`<p class="small" style="margin:8px 0">${esc(p.resume.slice(0,260))}${p.resume.length>260?'…':''}</p>`:''}${p.motscles?`<div class="row" style="gap:6px;margin-bottom:8px">${String(p.motscles).split(',').map(t=>t.trim()).filter(Boolean).slice(0,6).map(t=>`<span class="pill">#${esc(t)}</span>`).join('')}</div>`:''}${p.source?`<div class="small mute" style="margin-bottom:6px">Source publique : ${esc(p.source)}</div>`:''}<div class="row" style="gap:6px">${extra}${p.lecture!=='site'&&/^https:\/\//.test(p.lien||'')&&!p.fileUrl?`<a class="btn ghost sm" style="color:inherit" href="${esc(p.lien)}" target="_blank" rel="noopener">Texte intégral ↗</a>`:''}${p.dl&&safeUrl(p.fileUrl)?`<a class="btn ghost sm" style="color:inherit" href="${esc(safeUrl(p.fileUrl))}" download>⬇ Télécharger</a>`:''}</div></div></div>`}
+const PF=[['type','Type de document'],['dom','Domaine'],['uni','Université'],['per','Période'],['acc','Accès']];
+const PDOM=[['Droit et sciences politiques',/droit|politi|juridi/],['Économie, gestion, finances',/econom|gestion|financ|comptab|administ|affaires|projet|inaghei|fsea/],['Agronomie et environnement',/agro|agric|rural|famv|environ|forest/],['Génie et technologie',/genie|ingen|informat|architect|civil|electr|mecan|technolog/],['Santé',/sante|medec|infirm|pharma|nutri|biolog/],['Éducation',/educat|pedagog|enseign/],['Psychologie et sciences sociales',/psych|sociol|anthrop|social|ethnol|communic|histoire|lettres|linguist/]];
+const pubSel={};PF.forEach(([k])=>pubSel[k]=new Set());
+function pubVals(p,k){if(k==='type')return[p.type||'Autre'];
+ if(k==='uni'){const e=String(p.etab||'').split(',')[0].trim();return[e||'Non précisée']}
+ if(k==='dom'){const t=norm([p.filiere,p.etab,p.motscles].join(' '));const r=PDOM.filter(([,re])=>re.test(t)).map(([n])=>n);return r.length?r:['Autres domaines']}
+ if(k==='per'){const y=parseInt(p.annee,10);return[!y?'Non datée':y>=2020?'2020 et après':y>=2010?'2010 à 2019':y>=2000?'2000 à 2009':'Avant 2000']}
+ if(k==='acc')return[p.fileUrl?'PDF sur la plateforme':p.lien?'Texte intégral en ligne':'Résumé seulement'];return[]}
+function pubMatch(p,skip){return PF.every(([k])=>k===skip||!pubSel[k].size||pubVals(p,k).some(v=>pubSel[k].has(v)))}
+function renderPubs(){const q=norm($('#pubQ').value),S=$('#pubS').value;
+ const base=pubs.filter(p=>norm([p.titre,p.auteurs,p.resume,p.motscles,p.etab,p.filiere,p.type,p.annee].join(' ')).includes(q));
+ const ORD={type:PUB_T,per:['2020 et après','2010 à 2019','2000 à 2009','Avant 2000','Non datée'],dom:PDOM.map(x=>x[0]).concat('Autres domaines')};
+ $('#pubF').innerHTML=PF.map(([k,l])=>{const cnt={};base.filter(p=>pubMatch(p,k)).forEach(p=>pubVals(p,k).forEach(v=>cnt[v]=(cnt[v]||0)+1));const all=[...new Set([...Object.keys(cnt),...pubSel[k]])];const o=ORD[k]||[];
+  all.sort((a,b)=>{const ia=o.indexOf(a),ib=o.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)||(k==='uni'?(cnt[b]||0)-(cnt[a]||0):0)||a.localeCompare(b,'fr')});
+  return all.length?`<fieldset class="bf"><legend>${esc(l)}</legend>${all.map(v=>`<label><input type="checkbox" data-pk="${k}" value="${esc(v)}" ${pubSel[k].has(v)?'checked':''}><span>${esc(v)}</span><em>${cnt[v]||0}</em></label>`).join('')}</fieldset>`:''}).join('');
+ let L=base.filter(p=>pubMatch(p));const nSel=PF.reduce((t,[k])=>t+pubSel[k].size,0);$('#pubReset').classList.toggle('hide',!nSel);
  L.sort(S==='az'?(a,b)=>String(a.titre).localeCompare(String(b.titre),'fr'):S==='year'?(a,b)=>String(b.annee||'').localeCompare(String(a.annee||''))||(b.publishedAt||0)-(a.publishedAt||0):(a,b)=>(b.publishedAt||0)-(a.publishedAt||0));
- $('#pubCount').textContent=pubs.length?`${L.length} publication(s) sur ${pubs.length}`:'';
- $('#pubList').innerHTML=L.length?L.map(p=>pubCard(p,`<button class="btn navy sm" type="button" data-pv="${esc(p._id)}">Lire</button>${isAdmin?`<button class="btn ghost sm" type="button" data-pdel="${esc(p._id)}">Retirer du site</button>`:''}`)).join(''):'<p class="mute">'+(pubs.length?'Aucune publication ne correspond à ces filtres.':'Aucune publication pour le moment. Soyez le premier à publier votre travail.')+'</p>'}
-$('#pubQ').oninput=renderPubs;$('#pubU').onchange=renderPubs;$('#pubY').onchange=renderPubs;$('#pubS').onchange=renderPubs;
-$('#pubChips').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;pubType=b.dataset.pt;renderPubs()};
+ $('#pubCount').textContent=pubs.length?`${L.length} publication(s) sur ${pubs.length}${nSel?` · ${nSel} filtre(s) actif(s)`:''}`:'';
+ $('#pubList').innerHTML=L.length?L.map(p=>pubCard(p,`<button class="btn navy sm" type="button" data-pv="${esc(p._id)}">Lire</button>`)).join(''):'<p class="mute">'+(pubs.length?'Aucune publication ne correspond à ces filtres.':'Aucune publication pour le moment. Soyez le premier à publier votre travail.')+'</p>'}
+$('#pubQ').oninput=renderPubs;$('#pubS').onchange=renderPubs;
+$('#pubF').addEventListener('change',e=>{const c=e.target.closest('[data-pk]');if(!c)return;c.checked?pubSel[c.dataset.pk].add(c.value):pubSel[c.dataset.pk].delete(c.value);renderPubs()});
+$('#pubReset').onclick=()=>{PF.forEach(([k])=>pubSel[k].clear());renderPubs()};
 $('#pubCta').onclick=()=>$('#pubFormBand').scrollIntoView({behavior:'smooth'});
-const pubView=p=>openFile({titre:p.titre,fileUrl:p.fileUrl,fileType:p.fileType||'application/pdf',lien:p.lien,texte:[p.titre,p.auteurs,[p.etab,p.filiere,p.annee].filter(Boolean).join(' · '),'',p.resume].filter(x=>x!=null).join('\n')});
+const pubView=p=>openFile({siteOnly:p.lecture==='site',titre:p.titre,fileUrl:p.fileUrl,fileType:p.fileType||'application/pdf',lien:p.lecture==='site'?'':p.lien,texte:[p.titre,p.auteurs,[p.etab,p.filiere,p.annee].filter(Boolean).join(' · '),'',p.resume].filter(x=>x!=null).join('\n')});
 $('#pubList').onclick=async e=>{let b;if(b=e.target.closest('[data-pv]')){const p=pubs.find(x=>x._id===b.dataset.pv);if(p)pubView(p)}
  else if(b=e.target.closest('[data-pdel]')){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer le retrait';return}const p=pubs.find(x=>x._id===b.dataset.pdel);try{await db.doc('pubs/'+b.dataset.pdel).delete();if(p?.uid)await setPubRev(p.uid,p._id,{statut:'Retiré',commentaire:''})}catch{b.textContent='Échec'}}};
 function renderPubGate(){const ok=isAdmin||(member&&member.profil!=='Visiteur');$('#fPub').classList.toggle('hide',!ok);$('#pubGate').classList.toggle('hide',ok);$('#pubAdminNote').classList.toggle('hide',!isAdmin);$('#pbBtn').textContent=isAdmin?'Publier sur le site':'Soumettre pour publication';
@@ -4051,9 +4066,9 @@ ready.then(()=>{
  setAdminUI();
  if(!db||!uid){accessKnown=true;route(true)}
  if(!db){$('#libList').innerHTML='<p class="mute">Les documents ne peuvent pas être chargés pour le moment.</p>';return}
- db.collection('pubs').onSnapshot(s=>{pubs=docs(s);renderPubs()},()=>{$('#pubList').innerHTML='<p class="mute">Publications indisponibles.</p>'});
+ db.collection('pubs').onSnapshot(s=>{pubs=docs(s);renderPubs();renderPubMgr()},()=>{$('#pubList').innerHTML='<p class="mute">Publications indisponibles.</p>'});
  db.collection('methodo').onSnapshot(s=>{clearTimeout(timer);libPub=docs(s);mergeLib()},()=>{clearTimeout(timer);$('#libList').innerHTML='<p class="mute">Documents indisponibles.</p>'});
- if(isAdmin){db.collection('methodoDrafts').onSnapshot(s=>{libHid=docs(s);mergeLib()},()=>{});db.collection('methodoFiles').onSnapshot(s=>{libFiles={};s.docs.forEach(d=>libFiles[d.id]=d.data());renderLib()},()=>{})}
+ if(isAdmin){db.collection('pubsHidden').onSnapshot(s=>{pubsHid=docs(s);renderPubMgr()},()=>{});db.collection('methodoDrafts').onSnapshot(s=>{libHid=docs(s);mergeLib()},()=>{});db.collection('methodoFiles').onSnapshot(s=>{libFiles={};s.docs.forEach(d=>libFiles[d.id]=d.data());renderLib()},()=>{})}
  db.collection('methodoDl').onSnapshot(s=>{libDl={};s.docs.forEach(d=>libDl[d.id]=d.data());renderLib()},()=>{});
  db.collection('mentors').onSnapshot(s=>{mentors=docs(s).sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr'));if(isAdmin&&!menInit){menInit=true;const mm=mentors.find(m=>m.uid&&m.uid===uid);if(mm)menSel=mm._id}renderOv();renderMen();renderMia()},()=>{});
  db.collection('library').onSnapshot(s=>{bib=docs(s);renderBib()},()=>{$('#bibList').innerHTML='<p class="mute">Bibliothèque indisponible.</p>'});
@@ -4099,6 +4114,31 @@ ready.then(()=>{
   db.collection('appSt').onSnapshot(s=>{appStAll={};s.docs.forEach(d=>appStAll[d.id]=d.data());if(viewAs)applyView()},()=>{});
  }
 });
+
+/* ---- gestion des publications (admin) ---- */
+let pubsHid=[];
+function pmAll(){return [...pubs.map(p=>({...p,_etat:'Publié'})),...pubsHid.map(p=>({...p,_etat:p.etat||'Non publié'}))]}
+function renderPubMgr(){$('#pubMgr').classList.toggle('hide',!isAdmin);if(!isAdmin)return;if($('#pmList').contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON')return;
+ const q=norm($('#pmQ').value.trim()),F=$('#pmF').value,A=pmAll();
+ const L=A.filter(p=>(!F||p._etat===F)&&(!q||norm([p.titre,p.auteurs,p.etab,p.filiere,p.annee].join(' ')).includes(q))).sort((a,b)=>String(a.titre).localeCompare(String(b.titre),'fr'));
+ $('#pmN').textContent=`${pubs.length} publiés · ${pubsHid.length} masqués`;
+ $('#pmList').innerHTML=L.length?L.slice(0,200).map(p=>{const k=esc(p._id),lec=p.lecture||(p.fileUrl?'site':'libre');return `<div class="pmrow" data-pm="${k}"><div><b>${esc(p.titre)}</b> <span class="pmst ${esc(p._etat)}">${esc(p._etat)}</span><div class="small mute">${esc([p.auteurs,p.etab,p.annee].filter(Boolean).join(' · '))}${p.fileUrl?' · fichier PDF':p.lien?' · lien externe':''}</div></div>
+ <div class="pmc"><select data-pme aria-label="État"><option${p._etat==='Publié'?' selected':''}>Publié</option><option${p._etat==='Non publié'?' selected':''}>Non publié</option><option${p._etat==='Retiré'?' selected':''}>Retiré</option></select>
+ <select data-pml aria-label="Lecture"><option value="site"${lec==='site'?' selected':''}>Lecture sur le site seulement</option><option value="libre"${lec==='libre'?' selected':''}>Lecture aussi ailleurs (lien)</option></select>
+ <label><input type="checkbox" data-pmd${p.dl?' checked':''}${p.fileUrl?'':' disabled title="Pas de fichier à télécharger"'}> Téléchargement</label>
+ <button type="button" class="btn sm navy" data-pmv>✓ Valider</button><button type="button" class="btn sm ghost" style="color:inherit" data-pmo>Lire</button></div></div>`}).join('')+(L.length>200?`<p class="small mute">${L.length-200} autres : affinez la recherche.</p>`:''):'<p class="mute">Aucun document ne correspond.</p>'}
+$('#pmQ').addEventListener('input',debounce(renderPubMgr,150));$('#pmF').addEventListener('change',renderPubMgr);
+$('#pmList').addEventListener('click',async e=>{const row=e.target.closest('[data-pm]');if(!row)return;const id=row.dataset.pm,p=pmAll().find(x=>x._id===id);if(!p)return;
+ if(e.target.closest('[data-pmo]')){pubView(p);return}
+ const b=e.target.closest('[data-pmv]');if(!b||!db)return;
+ const etat=row.querySelector('[data-pme]').value,lecture=row.querySelector('[data-pml]').value,dl=row.querySelector('[data-pmd]').checked&&!!p.fileUrl;
+ const d={...p,lecture,dl};delete d._id;delete d._etat;delete d.etat;
+ b.disabled=true;b.textContent='Enregistrement…';
+ try{if(etat==='Publié'){await db.doc('pubs/'+id).set({...d,publishedAt:d.publishedAt||Date.now()});if(p._etat!=='Publié')await db.doc('pubsHidden/'+id).delete()}
+  else{await db.doc('pubsHidden/'+id).set({...d,etat,changedAt:Date.now()});if(p._etat==='Publié')await db.doc('pubs/'+id).delete()}
+  if(p.uid&&etat!==p._etat&&etat!=='Non publié'){try{await setPubRev(p.uid,id,{statut:etat,commentaire:''})}catch{}}
+  b.textContent='✓ Enregistré'}catch{b.disabled=false;b.textContent='Échec, réessayer'}});
+
 /* ---- retour arrière : bouton visible + bouton Précédent du navigateur ---- */
 const RJB={stack:[],replay:false,user:false,moved:false};window.RJB=RJB;
 const RJB_SEL='[data-lt],[data-qt],[data-st],[data-t],[data-ro]';
