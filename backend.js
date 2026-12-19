@@ -18,7 +18,7 @@ const first = new Promise(r => { const off = auth.onAuthStateChanged(u => { off(
 
 const user = {
   id: async () => (await first)?.uid ?? null,
-  canEdit: async () => { const u = await first; return !!u && (await db.doc('roles/' + u.uid).get()).data()?.admin === true },
+  canEdit: async () => { const u = await first; return !!u && (r => r?.admin === true || r?.stagiaire === true)((await db.doc('roles/' + u.uid).get()).data()) }, // stagiaire : même interface, droits bornés par les règles Firebase
 };
 
 // shortcut: fichiers gardés en morceaux dans Firestore (1 Go gratuit en tout), passer à Cloud Storage quand l'espace manque
