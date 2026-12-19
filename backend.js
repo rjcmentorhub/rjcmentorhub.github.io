@@ -100,6 +100,9 @@ async function sample(msgs, { onText, json } = {}) {
   return { text };
 }
 
+// alerte e-mail à rjcmentorhub@gmail.com (script Google « Alertes e-mail RJC MentorHub », destinataire fixe, 40 par heure au plus)
+const ALERTE = 'https://script.google.com/macros/s/AKfycbzM5_TTC606NObjwMT9TFMYMk3U-A6AAHNhkaYwvVkQ0_1sUF59y3UDKYaFYWQWJEXTHw/exec';
+window.rjcNotify = o => fetch(ALERTE, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o) }).catch(() => {});
 const services = { user, db, assets, downloads };
 window.claude = { use: async k => k === 'sample' ? (await me && RECAPTCHA ? sample : null) : services[k] ?? null };
 
@@ -138,6 +141,7 @@ dlg.querySelector('form').onsubmit = async e => {
   try {
     await (creating ? auth.createUserWithEmailAndPassword(m, p) : auth.signInWithEmailAndPassword(m, p));
     if (creating) await sendVerif(auth.currentUser).catch(() => {});
+    if (creating) await rjcNotify({ kind: 'Nouveau compte créé (' + (dlg.querySelector('[name=lgProf]:checked')?.value || '?') + ')', nom: m, email: m, detail: 'La personne doit encore confirmer son adresse e-mail et remplir sa fiche.' });
     sessionStorage.setItem('rjcGo', '1');
     if (creating) sessionStorage.setItem('rjcProf', dlg.querySelector('[name=lgProf]:checked').value);
     dispatchEvent(new Event('rjc:login')); // index.html garde les formulaires commencés avant le rechargement
