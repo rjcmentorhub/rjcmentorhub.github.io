@@ -100,7 +100,7 @@ async function sample(msgs, { onText, json } = {}) {
   return { text };
 }
 
-// alerte e-mail à rjcmentorhub@gmail.com (script Google « Alertes e-mail RJC MentorHub », destinataire fixe, 40 par heure au plus)
+// alerte e-mail à l'équipe (script Google « Alertes e-mail RJC MentorHub », destinataire fixe, 40 par heure au plus)
 const ALERTE = 'https://script.google.com/macros/s/AKfycbzM5_TTC606NObjwMT9TFMYMk3U-A6AAHNhkaYwvVkQ0_1sUF59y3UDKYaFYWQWJEXTHw/exec';
 window.rjcNotify = o => fetch(ALERTE, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o) }).catch(() => {});
 const services = { user, db, assets, downloads };
