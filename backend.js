@@ -15,10 +15,17 @@ const auth = firebase.auth(), db = firebase.firestore();
 auth.languageCode = 'fr';
 db.settings({ ignoreUndefinedProperties: true, merge: true });
 const first = new Promise(r => { const off = auth.onAuthStateChanged(u => { off(); r(u) }) });
+// Un compte créé après la mise en ligne de la confirmation n'ouvre l'espace membre qu'une fois l'adresse e-mail confirmée.
+// shortcut: contrôle fait dans la page seulement (les règles Firebase ne vérifient pas email_verified, pour ne pas bloquer les anciens comptes) ; l'ajouter aux règles quand tous les comptes seront confirmés.
+const VERIF_DEPUIS = 1797667456013;
+const needsVerif = u => !!u && !u.emailVerified && Date.parse(u.metadata.creationTime) > VERIF_DEPUIS;
+const me = first.then(async u => { if (needsVerif(u)) await u.reload().catch(() => {}); return u && !needsVerif(auth.currentUser) ? u : null });
+// sans le lien de retour si le domaine n'est pas autorisé dans Firebase Auth
+const sendVerif = u => u.sendEmailVerification({ url: location.origin + location.pathname }).catch(() => u.sendEmailVerification());
 
 const user = {
-  id: async () => (await first)?.uid ?? null,
-  canEdit: async () => { const u = await first; return !!u && (r => r?.admin === true || r?.stagiaire === true)((await db.doc('roles/' + u.uid).get()).data()) }, // stagiaire : même interface, droits bornés par les règles Firebase
+  id: async () => (await me)?.uid ?? null,
+  canEdit: async () => { const u = await me; return !!u && (r => r?.admin === true || r?.stagiaire === true)((await db.doc('roles/' + u.uid).get()).data()) }, // stagiaire : même interface, droits bornés par les règles Firebase
 };
 
 // shortcut: fichiers gardés en morceaux dans Firestore (1 Go gratuit en tout), passer à Cloud Storage quand l'espace manque
@@ -94,7 +101,7 @@ async function sample(msgs, { onText, json } = {}) {
 }
 
 const services = { user, db, assets, downloads };
-window.claude = { use: async k => k === 'sample' ? (await first && RECAPTCHA ? sample : null) : services[k] ?? null };
+window.claude = { use: async k => k === 'sample' ? (await me && RECAPTCHA ? sample : null) : services[k] ?? null };
 
 /* ---- connexion ---- */
 const dlg = document.createElement('dialog');
@@ -130,6 +137,7 @@ dlg.querySelector('form').onsubmit = async e => {
   e.preventDefault(); const m = $('lgE').value.trim(), p = $('lgP').value; $('lgOk').disabled = true;
   try {
     await (creating ? auth.createUserWithEmailAndPassword(m, p) : auth.signInWithEmailAndPassword(m, p));
+    if (creating) await sendVerif(auth.currentUser).catch(() => {});
     sessionStorage.setItem('rjcGo', '1');
     if (creating) sessionStorage.setItem('rjcProf', dlg.querySelector('[name=lgProf]:checked').value);
     dispatchEvent(new Event('rjc:login')); // index.html garde les formulaires commencés avant le rechargement
@@ -147,5 +155,15 @@ first.then(u => {
   if (!u) return;
   b.textContent = 'Déconnexion'; b.removeAttribute('data-login');
   b.onclick = async () => { await auth.signOut(); location.hash = '#home'; location.reload() };
+  me.then(ok => {
+    if (ok) return;
+    const n = document.createElement('div'); n.className = 'note'; n.setAttribute('role', 'status');
+    n.style.cssText = 'margin:12px auto;max-width:900px;padding:14px 16px;border-radius:10px;background:#fff4d6;color:#3b2a00';
+    const esc = t => t.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+    n.innerHTML = `<b>Confirmez votre adresse e-mail.</b> Un e-mail de confirmation a été envoyé à ${esc(u.email || '')}. Cliquez sur le lien qu'il contient, puis revenez ici. Regardez aussi dans les spams.<div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sm" id="vfOk">J'ai confirmé</button><button type="button" class="btn ghost sm" id="vfRe">Renvoyer l'e-mail</button></div><p class="small" id="vfMsg" style="margin:8px 0 0"></p>`;
+    document.querySelector('main')?.prepend(n) || document.body.prepend(n);
+    n.querySelector('#vfOk').onclick = async () => { await u.reload().catch(() => {}); if (auth.currentUser?.emailVerified) location.reload(); else n.querySelector('#vfMsg').textContent = 'L\'adresse n\'est pas encore confirmée. Ouvrez le lien reçu par e-mail.' };
+    n.querySelector('#vfRe').onclick = async e => { e.target.disabled = true; try { await sendVerif(u); n.querySelector('#vfMsg').textContent = 'E-mail renvoyé à ' + u.email + '.' } catch (x) { n.querySelector('#vfMsg').textContent = ERR[x?.code] || 'Envoi impossible, réessayez dans quelques minutes.' } e.target.disabled = false };
+  });
 });
 })();
