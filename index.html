@@ -1119,6 +1119,14 @@ Ne rien faire : 80 80 80</textarea></div>
 <div id="stuOff" class="note"><a href="#" data-login>Connectez-vous</a> pour ouvrir votre espace : dépôts, formation, fiches de lecture, références et tâches.</div>
 <div id="stuReg" class="note hide" style="margin-bottom:16px">Pour déposer vos travaux et être suivi(e) par un mentor, <a href="#registration">inscrivez-vous d'abord</a>. Vos fiches, références et tâches fonctionnent déjà.</div>
 <details class="how"><summary>Comment ça marche ?</summary><ol><li>Envoyez une <b>demande d'accompagnement</b> (Accueil) : l'équipe l'accepte, la met en cours ou vous relance. La réponse arrive dans <b>Notifications</b> et dans <b>Mes demandes</b>.</li><li>Un <b>mentor</b> vous est attribué : il apparaît dans l'Aperçu.</li><li>Dans <b>Mes dépôts</b>, envoyez vos travaux. Votre mentor les ouvre et répond : validé, en lecture, à corriger ou refusé, avec un commentaire.</li><li>La cloche 🔔 en haut de la page signale chaque nouvelle réponse.</li><li>Formation, fiches, références, tâches et outils (statistiques, IA…) sont à votre disposition à tout moment.</li></ol></details>
+<div id="stuRes" role="tablist" aria-label="Ressources" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px"><span class="small mute" style="align-self:center;text-transform:uppercase;letter-spacing:.06em;margin-right:4px">Ressources</span>
+<button type="button" role="tab" class="btn ghost sm" data-st="x-learn" aria-selected="false">Auto-formation</button>
+<button type="button" role="tab" class="btn ghost sm" data-st="x-methodology" aria-selected="false">Méthodologie</button>
+<button type="button" role="tab" class="btn ghost sm" data-st="x-library" aria-selected="false">Bibliothèque</button>
+<button type="button" role="tab" class="btn ghost sm" data-st="x-stats" aria-selected="false">Statistiques</button>
+<button type="button" role="tab" class="btn ghost sm" data-st="x-laboratory" aria-selected="false">Laboratoire</button>
+<button type="button" role="tab" class="btn ghost sm" data-st="x-ai" aria-selected="false">Assistant IA</button>
+</div>
 <div id="stuPrev" class="row hide" style="margin-bottom:12px;gap:8px"><label for="pvSel" style="margin:0">Voir l'espace de :</label><select id="pvSel" style="max-width:320px"></select></div>
 <div id="pvNote" class="note hide" style="margin-bottom:14px"></div>
 <div id="stuOn" class="dash hide">
@@ -1134,13 +1142,6 @@ Ne rien faire : 80 80 80</textarea></div>
 <button type="button" role="tab" data-st="dem" aria-selected="false">Mes demandes</button>
 <button type="button" role="tab" data-st="mia" aria-selected="false" class="hide">🤖 Mon IA de mentor</button>
 <button type="button" role="tab" data-st="sdoc" aria-selected="false">📁 Documents de mon encadreur</button>
-<div class="sep" aria-hidden="true">Ressources</div>
-<button type="button" role="tab" data-st="x-learn" aria-selected="false">Auto-formation</button>
-<button type="button" role="tab" data-st="x-methodology" aria-selected="false">Méthodologie</button>
-<button type="button" role="tab" data-st="x-library" aria-selected="false">Bibliothèque</button>
-<button type="button" role="tab" data-st="x-stats" aria-selected="false">Statistiques</button>
-<button type="button" role="tab" data-st="x-laboratory" aria-selected="false">Laboratoire</button>
-<button type="button" role="tab" data-st="x-ai" aria-selected="false">Assistant IA</button>
 </div>
 <div class="dmain">
 
@@ -1854,8 +1855,8 @@ $('#fvX').onclick=closeFv;document.addEventListener('keydown',e=>{if(e.key==='Es
 /* ---- student space ---- */
 let mySubs=null,myRev={},myMentor='',refs=[],fiches=[],tasks=[],sessProg={},mentors=[];
 function giveBack(){if(!borrowed)return;$('#p-'+borrowed).append(...$('#st-emb').children);borrowed=null}
-function showStu(t){giveBack();const emb=t.startsWith('x-');for(const b of $$('#stuTabs button'))b.setAttribute('aria-selected',b.dataset.st===t);for(const p of $$('.stp'))p.classList.toggle('on',p.id===(emb?'st-emb':'st-'+t));if(emb){borrowed=t==='x-stats'?'laboratory':t.slice(2);$('#st-emb').append(...$('#p-'+borrowed).children);if(t==='x-stats')$('#labTabs [data-lt="st"]').click()}}
-$('#stuTabs').onclick=e=>{const b=e.target.closest('[data-st]');if(b){showStu(b.dataset.st);if(b.dataset.st==='not')markSeen();if(b.dataset.st==='msg')renderMsgStu()}};
+function showStu(t){giveBack();const emb=t.startsWith('x-');for(const b of $$('#stuTabs button,#stuRes button'))b.setAttribute('aria-selected',b.dataset.st===t);for(const p of $$('.stp'))p.classList.toggle('on',p.id===(emb?'st-emb':'st-'+t));if(emb){borrowed=t==='x-stats'?'laboratory':t.slice(2);$('#st-emb').append(...$('#p-'+borrowed).children);if(t==='x-stats')$('#labTabs [data-lt="st"]').click()}}
+$('#stuRes').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;if($('#stuOn').classList.contains('hide')){const k=b.dataset.st.slice(2);location.hash='#'+(k==='stats'?'laboratory':k)}else showStu(b.dataset.st)};$('#stuTabs').onclick=e=>{const b=e.target.closest('[data-st]');if(b){showStu(b.dataset.st);if(b.dataset.st==='not')markSeen();if(b.dataset.st==='msg')renderMsgStu()}};
 $('#st-ov').addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-go2]');if(b)showStu(b.dataset.go||b.dataset.go2)});
 function renderOv(){if(!uid)return;
  const items=mySubs?.items||[],open=tasks.filter(t=>t.statut!=='done').length,sv=SESSIONS.filter(s=>sessProg[s[0]]?.vu).length;
@@ -4233,7 +4234,7 @@ $('#accSave').onclick=async()=>{if(!db)return;const open={},off={};$$('#accList 
 function applyOff(){let el=document.getElementById('siteOffCss');if(!el){el=document.createElement('style');el.id='siteOffCss';document.head.append(el)}
  if(isAdmin){el.textContent='';return}const sel=[];
  for(const key of Object.keys(siteOff)){if(!siteOff[key])continue;const i=key.indexOf(':'),g=key.slice(0,i),k=key.slice(i+1).replace(/["\\]/g,'');
-  if(g==='p')sel.push(`#nav a[href="#${k}"]`,`#subLinks a[href="#${k}"]`,`#stuTabs [data-st="x-${k}"]`,`a.tool[href="#${k}"]`);
+  if(g==='p')sel.push(`#nav a[href="#${k}"]`,`#subLinks a[href="#${k}"]`,`#stuTabs [data-st="x-${k}"]`,`#stuRes [data-st="x-${k}"]`,`a.tool[href="#${k}"]`);
   else if(g==='lt')sel.push(`#labTabs [data-lt="${k}"]`,`[data-go-lt="${k}"]`);
   else if(g==='qt')sel.push(`#qdTabs [data-qt="${k}"]`);
   else if(g==='st')sel.push(`#stuTabs [data-st="${k}"]`);
