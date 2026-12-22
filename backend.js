@@ -21,7 +21,8 @@ const VERIF_DEPUIS = 1797667456013;
 const needsVerif = u => !!u && !u.emailVerified && Date.parse(u.metadata.creationTime) > VERIF_DEPUIS;
 const me = first.then(async u => {
   if (needsVerif(u)) await u.reload().catch(() => {});
-  if (!u || needsVerif(auth.currentUser)) return null;
+  if (!u) return null;
+  if (needsVerif(auth.currentUser)) { window.rjcAttente = u.email || ''; return null } // compte créé, adresse pas encore confirmée
   // la session garde l'ancien état jusqu'à une heure : la renouveler pour que les règles Firebase voient l'adresse confirmée
   if (auth.currentUser.emailVerified) try { if (!(await u.getIdTokenResult()).claims.email_verified) await u.getIdToken(true) } catch {}
   return u;
@@ -109,6 +110,14 @@ async function sample(msgs, { onText, json } = {}) {
 // alerte e-mail à l'équipe (script Google « Alertes e-mail RJC MentorHub », destinataire fixe, 40 par heure au plus)
 const ALERTE = 'https://script.google.com/macros/s/AKfycbzM5_TTC606NObjwMT9TFMYMk3U-A6AAHNhkaYwvVkQ0_1sUF59y3UDKYaFYWQWJEXTHw/exec';
 window.rjcNotify = o => fetch(ALERTE, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o) }).catch(() => {});
+// e-mail à la personne : le script relit lui-même sa dernière notification (notif/<uid>) avec la session de l'expéditeur, donc seuls l'équipe et son mentor peuvent écrire
+window.rjcMail = async uid => {
+  try {
+    const u = auth.currentUser; if (!u || u.uid === uid) return false;
+    const r = await fetch(ALERTE, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'notif', uid, idToken: await u.getIdToken() }) });
+    return (await r.json()).ok === true;
+  } catch { return false }
+};
 const services = { user, db, assets, downloads };
 window.claude = { use: async k => k === 'sample' ? (await me && RECAPTCHA ? sample : null) : services[k] ?? null };
 
@@ -164,7 +173,7 @@ first.then(u => {
   const b = document.getElementById('authBtn'); b.classList.remove('hide');
   if (!u) return;
   b.textContent = 'Déconnexion'; b.removeAttribute('data-login');
-  b.onclick = async () => { await auth.signOut(); location.hash = '#home'; location.reload() };
+  b.onclick = async () => { if (await me) for (const k of ['fApply', 'fReg']) localStorage.removeItem('rjcDraft:' + k); await auth.signOut(); location.hash = '#home'; location.reload() };
   me.then(ok => {
     if (ok) return;
     const n = document.createElement('div'); n.className = 'note'; n.setAttribute('role', 'status');
