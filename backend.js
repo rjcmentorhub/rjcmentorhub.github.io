@@ -89,7 +89,7 @@ async function loadAI() {
 async function sample(msgs, { onText, json, md, wait: w } = {}) {
   let text = '';
   const contents = msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [...(m.file ? [{ inlineData: m.file }] : []), { text: m.content }] }));
-  const wait = w || msgs.some(m => m.file || m.content.length > 20000) ? 45000 : 12000;
+  const wait = w || (msgs.some(m => m.file || m.content.length > 20000) ? 45000 : 12000);
   for (const [i, name] of AI_MODELS.entries()) {
     const stop = new AbortController(); let timer; // limite l'attente du premier mot, pas la durée de la réponse
     text = '';
