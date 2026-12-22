@@ -16,10 +16,16 @@ auth.languageCode = 'fr';
 db.settings({ ignoreUndefinedProperties: true, merge: true });
 const first = new Promise(r => { const off = auth.onAuthStateChanged(u => { off(); r(u) }) });
 // Un compte créé après la mise en ligne de la confirmation n'ouvre l'espace membre qu'une fois l'adresse e-mail confirmée.
-// shortcut: contrôle fait dans la page seulement (les règles Firebase ne vérifient pas email_verified, pour ne pas bloquer les anciens comptes) ; l'ajouter aux règles quand tous les comptes seront confirmés.
+// Les règles Firebase (firestore.rules) exigent aussi l'adresse confirmée ; les anciens comptes passent s'ils ont déjà leur fiche membre.
 const VERIF_DEPUIS = 1797667456013;
 const needsVerif = u => !!u && !u.emailVerified && Date.parse(u.metadata.creationTime) > VERIF_DEPUIS;
-const me = first.then(async u => { if (needsVerif(u)) await u.reload().catch(() => {}); return u && !needsVerif(auth.currentUser) ? u : null });
+const me = first.then(async u => {
+  if (needsVerif(u)) await u.reload().catch(() => {});
+  if (!u || needsVerif(auth.currentUser)) return null;
+  // la session garde l'ancien état jusqu'à une heure : la renouveler pour que les règles Firebase voient l'adresse confirmée
+  if (auth.currentUser.emailVerified) try { if (!(await u.getIdTokenResult()).claims.email_verified) await u.getIdToken(true) } catch {}
+  return u;
+});
 // sans le lien de retour si le domaine n'est pas autorisé dans Firebase Auth
 const sendVerif = u => u.sendEmailVerification({ url: location.origin + location.pathname }).catch(() => u.sendEmailVerification());
 
@@ -30,12 +36,12 @@ const user = {
 
 // shortcut: fichiers gardés en morceaux dans Firestore (1 Go gratuit en tout), passer à Cloud Storage quand l'espace manque
 const assets = {
-  async upload(file, o = {}) { // o.for : uid de l'étudiant qui peut lire ce fichier (document envoyé par son encadreur)
+  async upload(file, o = {}) { // o.for : uid de l'étudiant qui peut lire ce fichier ; o.pub : fichier d'une publication, lisible par tous. Sinon privé.
     const type = typeOf(file.name);
     if (!type) throw { code: 'unsupported_type', message: 'Type de fichier refusé : envoyez un PDF, une image, un .docx ou un .txt.' };
     if (file.size > MAX) throw { code: 'unsupported_type', message: 'Fichier trop lourd : 10 Mo au maximum.' };
     const u = auth.currentUser, ref = db.collection('files').doc(), n = Math.ceil(file.size / PART);
-    await ref.set({ owner: u.uid, pub: await user.canEdit(), name: file.name, size: file.size, n, at: Date.now(), ...(o.for ? { for: String(o.for) } : {}) });
+    await ref.set({ owner: u.uid, pub: !!o.pub && !o.for && await user.canEdit(), name: file.name, size: file.size, n, at: Date.now(), ...(o.for ? { for: String(o.for) } : {}) });
     try {
       for (let i = 0; i < n; i++) {
         const b = new Uint8Array(await file.slice(i * PART, (i + 1) * PART).arrayBuffer());
