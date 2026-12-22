@@ -84,18 +84,18 @@ async function loadAI() {
   ac.initializeAppCheck(a, { provider: new ac.ReCaptchaEnterpriseProvider(RECAPTCHA), isTokenAutoRefreshEnabled: true });
   await au.getAuth(a).authStateReady();
   const g = ai.getAI(a, { backend: new ai.GoogleAIBackend() });
-  return (model, json) => ai.getGenerativeModel(g, { model, generationConfig: json ? { responseMimeType: 'application/json' } : undefined, systemInstruction: 'Écris en texte simple, sans Markdown : pas de **, ni #, ni tableau. Pour une liste, commence la ligne par un tiret.' });
+  return (model, json, md) => ai.getGenerativeModel(g, { model, generationConfig: json ? { responseMimeType: 'application/json' } : undefined, systemInstruction: md ? undefined : 'Écris en texte simple, sans Markdown : pas de **, ni #, ni tableau. Pour une liste, commence la ligne par un tiret.' });
 }
-async function sample(msgs, { onText, json } = {}) {
+async function sample(msgs, { onText, json, md, wait: w } = {}) {
   let text = '';
   const contents = msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [...(m.file ? [{ inlineData: m.file }] : []), { text: m.content }] }));
-  const wait = msgs.some(m => m.file || m.content.length > 20000) ? 45000 : 12000;
+  const wait = w || msgs.some(m => m.file || m.content.length > 20000) ? 45000 : 12000;
   for (const [i, name] of AI_MODELS.entries()) {
     const stop = new AbortController(); let timer; // limite l'attente du premier mot, pas la durée de la réponse
     text = '';
     try {
       const model = await (aiReady ??= loadAI().catch(e => { aiReady = null; throw e }));
-      const { stream } = await model(name, json).generateContentStream({ contents }, { signal: (timer = setTimeout(() => stop.abort(), i ? 60000 : wait), stop.signal) });
+      const { stream } = await model(name, json, md).generateContentStream({ contents }, { signal: (timer = setTimeout(() => stop.abort(), i ? Math.max(60000, wait) : wait), stop.signal) });
       for await (const c of stream) { clearTimeout(timer); text += c.text(); onText?.({ text }) }
       if (text) break;
     } catch (e) {
