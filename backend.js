@@ -111,7 +111,9 @@ async function sample(msgs, { onText, json } = {}) {
 const ALERTE = 'https://script.google.com/macros/s/AKfycbzM5_TTC606NObjwMT9TFMYMk3U-A6AAHNhkaYwvVkQ0_1sUF59y3UDKYaFYWQWJEXTHw/exec';
 window.rjcNotify = o => fetch(ALERTE, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o) }).catch(() => {});
 // e-mail à la personne : le script relit lui-même sa dernière notification (notif/<uid>) avec la session de l'expéditeur, donc seuls l'équipe et son mentor peuvent écrire
-window.rjcMail = async uid => {
+const MAIL_PERSONNES = false; // passer à true quand la version du script qui connaît l'action « notif » est en ligne
+window.rjcMail = async uid => { // true : parti ; false : échec ; null : pas d'envoi prévu
+  if (!MAIL_PERSONNES) return null;
   try {
     const u = auth.currentUser; if (!u || u.uid === uid) return false;
     const r = await fetch(ALERTE, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'notif', uid, idToken: await u.getIdToken() }) });
