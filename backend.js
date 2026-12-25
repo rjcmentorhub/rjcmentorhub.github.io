@@ -115,7 +115,7 @@ async function sample(msgs, { onText, json, md, wait: w } = {}) {
 
 // alerte e-mail à l'équipe (script Google « Alertes e-mail RJC MentorHub », destinataire fixe, 40 par heure au plus)
 const ALERTE = 'https://script.google.com/macros/s/AKfycbzM5_TTC606NObjwMT9TFMYMk3U-A6AAHNhkaYwvVkQ0_1sUF59y3UDKYaFYWQWJEXTHw/exec';
-window.rjcNotify = o => fetch(ALERTE, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o) }).catch(() => {});
+window.rjcNotify = o => fetch(ALERTE, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o) }).catch(() => {});
 // e-mail à la personne : le script relit lui-même sa dernière notification (notif/<uid>) avec la session de l'expéditeur, donc seuls l'équipe et son mentor peuvent écrire
 const MAIL_PERSONNES = false; // passer à true quand la version du script qui connaît l'action « notif » est en ligne
 window.rjcMail = async uid => { // true : parti ; false : échec ; null : pas d'envoi prévu

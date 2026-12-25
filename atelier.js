@@ -276,8 +276,8 @@ const DEP = M.dep || '', nid = () => Date.now().toString(36) + Math.random().toS
 let depS = null, depR = {}, mesBr = {}, brouillon = null, courant = null, C = null, fiches = null;
 const magasin = () => sd?.commentsStore, brut = h => { const d = new DOMParser().parseFromString(String(h || '').replace(/<\/(p|div|li)>|<br\s*\/?>/gi, '\n'), 'text/html'); return d.body.textContent.trim() }, enHtml = t => t.split(/\r?\n/).map(l => { const p = document.createElement('p'); p.textContent = l; return p.outerHTML }).join('');
 const BR = DEP || 't_' + D;
-// le plus récent : gardé par l'encadreur, préparé au dépôt, ou ancien commentaire jamais vérifié (comme brDe dans index.html)
-const brDe = () => { if (etudiant) return null; const V = depS?.notes?.length ? { bilan: depS.ai || '', notes: depS.notes, at: depS.aiAt || 0 } : null, b = [mesBr[BR], depS?.iaB, V].filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; return b && !b.fait && b.at > (depR.soumis || 0) ? b : null };
+// celui de l'encadreur d'abord (corrigé ou jeté), sinon le plus récent : préparé au dépôt, ou ancien commentaire jamais vérifié (comme brDe dans index.html)
+const brDe = () => { if (etudiant) return null; const V = depS?.notes?.length ? { bilan: depS.ai || '', notes: depS.notes, at: depS.aiAt || 0 } : null, b = mesBr[BR] || [depS?.iaB, V].filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; return b && !b.fait && b.at > (depR.soumis || 0) ? b : null };
 // où se trouve chaque commentaire, et le texte pour retrouver un extrait ; refait seulement si le document a changé
 let lieux = { doc: null };
 function carteDoc() { const doc = pe?.editor?.state.doc; if (!doc || lieux.doc === doc) return lieux; const A = new Map(), T = [], P = []; lieux = { doc, A, T, P, Q: new Map(), X: null };
@@ -322,7 +322,8 @@ let bientotCom = null; const majCom = () => { bientotCom ??= setTimeout(() => { 
 async function suisCommentaires() { contexte(); $('assM').hidden = etudiant; ydoc.on('update', majCom); sd.on('comments-update', majCom);
   const o = []; if (!etudiant) { o.push(new Promise(y => db.doc('data/users/' + moi + '/iaBr').onSnapshot(s => { mesBr = s.data()?.m || {}; majCom(); y() }, y))); }
   if (DEP) o.push(new Promise(y => db.doc('subs/' + U).onSnapshot(s => { depS = (s.data()?.items || []).find(x => x.id === DEP) || null; majCom(); y() }, y)), new Promise(y => db.doc('review/' + U).onSnapshot(s => { depR = s.data()?.[DEP] || {}; majCom(); y() }, y)));
-  await Promise.all(o); if (signe && depR.annots?.some(n => n.by === moi && n.nom !== signe)) depEcrit(d => ({ annots: (d.annots || []).map(n => n.by === moi ? { ...n, nom: signe } : n) })).catch(() => {});
+  await Promise.all(o); if (etudiant && depS?.aiWant && !depS.iaB) { const c = el('iframe'); c.hidden = true; c.title = ''; c.src = 'index.html#student'; document.body.append(c) } // la lecture du dépôt continue pendant que l'étudiant écrit
+  if (signe && depR.annots?.some(n => n.by === moi && n.nom !== signe)) depEcrit(d => ({ annots: (d.annots || []).map(n => n.by === moi ? { ...n, nom: signe } : n) })).catch(() => {});
   dessineCom(); if (innerWidth >= 1100 && !cote && listeCom().some(n => !n.fait)) panneau('com') } // la liste est là dès l'ouverture quand il y a quelque chose à lire
 $('bLis').onclick = () => { panneau(cote === 'com' ? null : 'com') };
 /* Commenter : le texte choisi, sinon le mot où se trouve le curseur */
