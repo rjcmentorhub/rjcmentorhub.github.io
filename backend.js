@@ -28,6 +28,11 @@ const me = first.then(async u => {
   if (auth.currentUser.emailVerified) try { if (!(await u.getIdTokenResult()).claims.email_verified) await u.getIdToken(true) } catch {}
   return u;
 });
+// Firebase partage la connexion entre les onglets : si un autre compte se connecte ailleurs, cette page garde l'ancien affichage mais n'a plus ses droits.
+first.then(u => { if (u) auth.onAuthStateChanged(n => setTimeout(() => {
+  const c = auth.currentUser; window.rjcAutre = c?.uid === u.uid ? null : { mail: c?.email || '', avant: u.email || '' };
+  window.dispatchEvent(new Event('rjcCompte'));
+}, 1200)) });
 // sans le lien de retour si le domaine n'est pas autorisé dans Firebase Auth
 const sendVerif = u => u.sendEmailVerification({ url: location.origin + location.pathname }).catch(() => u.sendEmailVerification());
 
