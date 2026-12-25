@@ -19,7 +19,7 @@ const CSS = `
 .lv-mk.fait{opacity:.35}.lv-mk.essai{background:rgba(255,184,77,.5);pointer-events:none}
 #lv.pose .lv-i{cursor:crosshair}#lv.pose .lv-book,#lv.pose .lv-col{touch-action:none}#lv.pose .lv-mk:not(.essai){pointer-events:none}
 @media(max-width:760px){.lv-corps{flex-direction:column}.lv-p{width:auto;height:46%;border-left:0;border-top:1px solid var(--line)}#lv.pose .lv-p{height:auto}#lv.pose .lv-p .ls{display:none}}`;
-const ROLE = { ia: 'Assistant IA', etudiant: 'Étudiant', encadreur: 'Encadreur' };
+const ROLE = { ia: 'Commentaire automatique', etudiant: 'Étudiant', encadreur: 'Encadreur' };
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e };
 const bout = (x, f) => { const b = el('button', '', x); b.type = 'button'; b.onclick = e => { e.stopPropagation(); f(b) }; return b };
 
@@ -67,10 +67,10 @@ function monte(L, C) {
   function compose(n, marks) { fermeBrouillon(); ouvre(true); const box = el('div', 'lv-c on ' + C.moi); if (n.q) box.append(el('q', '', court(n.q))); else box.append(el('div', 't', 'Page ' + n.p));
     const f = saisie(async c => { const id = await C.ajoute({ ...n, c }); fermeBrouillon(); cur = id; await maj(); choisit(id) }, fermeBrouillon, 'Votre commentaire'); box.append(f); brouillon = { box, marks }; ls.prepend(box); ls.scrollTop = 0; f.querySelector('textarea').focus() }
   const court = q => q.length > 180 ? q.slice(0, 180) + '…' : q;
-  const qui = n => { const t = el('div', 't'); t.append(el('b', '', n.mien ? 'Vous' : n.nom || ROLE[n.role]), el('span', '', [n.mien || !n.nom ? '' : ROLE[n.role], n.at ? fmtD(n.at) : ''].filter(Boolean).join(' · '))); return t };
+  const qui = n => { const t = el('div', 't'); t.append(el('b', '', n.mien ? 'Vous' : n.nom || ROLE[n.role]), el('span', '', [n.mien || !n.nom || n.br ? '' : ROLE[n.role], n.at ? fmtD(n.at) : ''].filter(Boolean).join(' · '))); return t };
   function carte(n) { const d = el('div', 'lv-c ' + n.role + (n.fait ? ' fait' : '') + (n.id === cur ? ' on' : '')), t = qui(n); d.dataset.id = n.id; d.tabIndex = 0; const num = el('span', 'lv-n', n.k); t.prepend(num); t.append(el('span', '', n.l ? 'p. ' + n.l.p : 'passage non retrouvé')); if (n.fait) t.append(el('b', '', '✓ Traité')); d.append(t); if (n.q) d.append(el('q', '', court(n.q))); d.append(el('p', '', n.c));
     for (const r of n.R) { const x = el('div', 'lv-re'); x.append(qui(r), el('p', '', r.c)); if (C.ecrire && r.mien) x.append(efface(r)); d.append(x) }
-    if (C.ecrire) { const a = el('div', 'a'); a.append(bout('Répondre', () => { rep = n.id; liste(); ls.querySelector('.lv-c textarea')?.focus() }));
+    if (C.ecrire && !n.br) { const a = el('div', 'a'); a.append(bout('Répondre', () => { rep = n.id; liste(); ls.querySelector('.lv-c textarea')?.focus() }));
       if (!n.fait || n.faitMien) a.append(bout(n.fait ? 'Rouvrir' : 'Marquer comme traité', async b => { b.disabled = true; try { await C.traite(n.id, !n.fait); await maj() } catch { b.textContent = 'Échec' } }));
       if (n.mien && !n.R.length) a.append(...efface(n).children); d.append(a);
       if (rep === n.id) d.append(saisie(async c => { await C.ajoute({ re: n.id, c }); rep = null; await maj() }, () => { rep = null; liste() }, 'Votre réponse')) }
