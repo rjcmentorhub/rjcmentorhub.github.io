@@ -12,7 +12,8 @@ const CSS = `
 .lv-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--k);color:#fff;font:700 12px Outfit,sans-serif}
 .lv-c q{display:block;margin:6px 0 0;font-size:13px;color:var(--mute);border-left:3px solid var(--k);padding-left:8px;quotes:none}.lv-c p{margin:6px 0 0;white-space:pre-wrap}
 .lv-c.br{border-style:dashed}.lv-br{border:1.5px solid var(--acc);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px}.lv-br p{margin:4px 0 8px;font-size:14px;color:var(--mute)}.lv-br .btn{margin-top:8px}.lv-br select{width:100%}
-.lv-re{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.lv-re{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.lv-c .a button.lv-rp{flex:1 0 100%;text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:2px 0 4px;font-weight:500;color:var(--mute);background:var(--card)}
+.lv-c .t .neuf{background:var(--acc2);color:#fff;border-radius:9px;padding:1px 8px;font-size:12px;line-height:18px}.lv-c details,.lv-ret{font-size:13px;color:var(--mute);margin-top:6px}.lv-c summary,.lv-ret summary{cursor:pointer;padding:4px 0}.lv-ret{margin:4px 0 12px}
 .lv-c .a{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px}.lv-c .a button{border:0;background:none;padding:6px 0;font:600 13px Outfit,sans-serif;color:var(--acc2);cursor:pointer}
 .ia{--k:#5b6684;--f:rgba(91,102,132,.22)}.etudiant{--k:#1f6fb2;--f:rgba(31,111,178,.22)}.encadreur{--k:#c8402b;--f:rgba(255,184,77,.42)}
 .lv-mk{position:absolute;padding:0;border:0;background:var(--f);cursor:pointer;z-index:2;border-radius:2px;mix-blend-mode:multiply}.lv-mk.on{box-shadow:0 0 0 2px var(--k)}.lv-mk.zone{border:2px solid var(--k)}
@@ -24,6 +25,18 @@ const ROLE = { ia: 'Brouillon', etudiant: 'Étudiant', encadreur: 'Encadreur' };
 const css = () => { if (!document.getElementById('lvcCss')) { const s = el('style', '', CSS); s.id = 'lvcCss'; document.head.append(s) } };
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e };
 const bout = (x, f) => { const b = el('button', '', x); b.type = 'button'; b.onclick = e => { e.stopPropagation(); f(b) }; return b };
+
+/* ---- fils : chaque commentaire avec ses réponses. Rien ne disparaît : un commentaire retiré garde sa place tant qu'il a des réponses,
+   une réponse dont le commentaire manque reste visible, et chacun peut remettre ce qu'il a retiré (retires). */
+const dateF = t => t ? fmtD(t) : '';
+function fils(tout) { const ids = new Map(tout.map(n => [n.id, n])), par = new Map(), V = [], retires = tout.filter(n => n.sup && n.mien); 
+  for (const n of tout) if (n.re && !n.sup) { if (!ids.has(n.re)) { const r = { id: 'x:' + n.re, role: n.role, nom: 'Commentaire d\'origine absent', vide: true, at: n.at, c: '' }; ids.set(n.re, r); V.push(r) } const k = ids.get(n.re).id; par.set(k, [...(par.get(k) || []), n]) }
+  for (const n of tout) if (!n.re) { if (!n.sup) V.push({ ...n }); else if (par.has(n.id)) V.push({ ...n, mien: false, vide: true, c: 'Commentaire retiré le ' + dateF(n.sup) + '.' }) }
+  for (const n of V) n.R = (par.get(n.id) || []).sort((a, b) => a.at - b.at); V.retires = retires; return V }
+
+// toutes les décisions restent, avec leur date ; la dernière est aussi dans statut et commentaire
+const histo = (d, x) => [...(d.hist || (d.statut || d.commentaire ? [{ statut: d.statut || '', commentaire: d.commentaire || '', at: d.at || 0, nom: '' }] : [])), x].slice(-60);
+const avantHisto = d => { const L = (d.hist || []).slice(0, -1).reverse(); if (!L.length) return []; const x = el('details'); x.append(el('summary', '', 'Décisions précédentes (' + L.length + ')')); for (const h of L) x.append(el('p', '', [h.at ? fmtD(h.at) : '', h.statut, h.nom].filter(Boolean).join(' · ') + (h.commentaire ? '\n' + h.commentaire : ''))); return [x] };
 
 /* ---- fiches : la liste des commentaires, la même dans le lecteur et dans le document de travail (atelier.js) ----
    C.brouillon (encadreur seulement) : {de() → {notes, bilan} ou null, statut(), statuts, nom(), change(k, texte ou null), bilan(texte), sauve(statut)} ;
@@ -37,19 +50,23 @@ function saisie(envoi, annule, ph, texte = '') { const f = el('form'), t = el('t
   f.addEventListener('focusout', x => { if (!f.contains(x.relatedTarget)) setTimeout(() => { if (!f.contains(document.activeElement)) envoie(true) }, 200) });
   f._envoie = () => envoie(true); f._laisse = () => { parti = true }; return f }
 function fiches(ls, C, H) { let rep = null, mod = null, champ = null, N = [], cur = null, tete = null; const refait = () => dessine(N, cur, tete);
-  const qui = n => { const t = el('div', 't'); t.append(el('b', '', n.mien ? 'Vous' : n.nom || ROLE[n.role]), el('span', '', [n.mien || !n.nom || n.br ? '' : ROLE[n.role], n.at ? fmtD(n.at) : ''].filter(Boolean).join(' · '))); return t };
+  const qui = n => { const t = el('div', 't'); t.append(el('b', '', n.mien ? 'Vous' : n.nom || ROLE[n.role]), el('span', '', [n.mien || !n.nom || n.br ? '' : ROLE[n.role], n.at ? fmtD(n.at) : '', n.mod ? 'modifié le ' + dateF(n.mod) : ''].filter(Boolean).join(' · '))); if (C.lu != null && !n.mien && !n.br && !n.vide && n.role !== C.moi && n.at > C.lu) t.append(el('b', 'neuf', 'Nouveau')); return t };
+  const avant = n => { if (!n.av?.length) return []; const d = el('details'); d.onclick = e => e.stopPropagation(); d.append(el('summary', '', 'Texte d\'avant'), ...n.av.map(x => el('p', '', x.c))); return [d] };
   const change = (n, f) => saisie(async c => { await f(c); mod = null; await H.maj() }, () => { mod = null; refait() }, 'Votre commentaire', n.c);
   const outils = n => { const a = el('div', 'a'); if (C.modifie) a.append(bout('Modifier', () => { mod = n.id; rep = null; refait(); ls.querySelector('[data-id] textarea')?.focus() })); a.append(...efface(n)); return a };
-  function carte(n) { const d = el('div', 'lv-c ' + n.role + (n.br ? ' br' : '') + (n.fait ? ' fait' : '') + (n.id === cur ? ' on' : '')), t = qui(n); d.dataset.id = n.id; d.tabIndex = 0; const num = el('span', 'lv-n', n.k); t.prepend(num); t.append(el('span', '', n.l ? (n.l.p ? 'p. ' + n.l.p : '') : 'passage non retrouvé')); if (n.fait) t.append(el('b', '', '✓ Traité')); d.append(t); if (n.q) d.append(el('q', '', court(n.q)));
-    if (mod === n.id) d.append(change(n, c => n.br ? C.brouillon.change(n.kb, c) : C.modifie(n.id, c))); else d.append(el('p', '', n.c));
-    for (const r of n.R) { const x = el('div', 'lv-re'); x.append(qui(r)); if (mod === r.id) x.append(change(r, c => C.modifie(r.id, c))); else { x.append(el('p', '', r.c)); if (C.ecrire && r.mien) x.append(outils(r)) } d.append(x) }
+  function carte(n) { const d = el('div', 'lv-c ' + n.role + (n.br ? ' br' : '') + (n.fait ? ' fait' : '') + (n.id === cur ? ' on' : '')), t = qui(n); d.dataset.id = n.id; d.tabIndex = 0; const num = el('span', 'lv-n', n.k); t.prepend(num); t.append(el('span', '', n.l ? (n.l.p ? 'p. ' + n.l.p : '') : C.sansTexte?.() ? '' : 'passage non retrouvé')); if (n.fait) t.append(el('b', '', '✓ Traité' + (n.faitLe ? ' le ' + dateF(n.faitLe) : '') + (n.faitPar ? ' par ' + n.faitPar : ''))); d.append(t); if (n.q) d.append(el('q', '', court(n.q)));
+    if (mod === n.id) d.append(change(n, c => n.br ? C.brouillon.change(n.kb, c) : C.modifie(n.id, c))); else d.append(el('p', '', n.c), ...avant(n));
+    for (const r of n.R) { const x = el('div', 'lv-re'); x.append(qui(r)); if (mod === r.id) x.append(change(r, c => C.modifie(r.id, c))); else { x.append(el('p', '', r.c), ...avant(r)); if (C.ecrire && r.mien) x.append(outils(r)) } d.append(x) }
     if (n.br && C.brouillon && mod !== n.id) { const a = el('div', 'a'); a.append(bout('Modifier', () => { mod = n.id; refait(); ls.querySelector('[data-id] textarea')?.focus() }), bout('Retirer', async b => { b.disabled = true; try { await C.brouillon.change(n.kb, null); await H.maj() } catch { b.textContent = 'Échec' } })); d.append(a) }
-    if (C.ecrire && !n.br && mod !== n.id) { const a = el('div', 'a'); a.append(bout('Répondre', () => { rep = n.id; mod = null; refait(); ls.querySelector('[data-id] textarea')?.focus() }));
-      if (!n.fait || n.faitMien) a.append(bout(n.fait ? 'Rouvrir' : 'Marquer comme traité', async b => { b.disabled = true; try { await C.traite(n.id, !n.fait); await H.maj() } catch { b.textContent = 'Échec' } }));
+    if (C.ecrire && !n.br && mod !== n.id && !n.id.startsWith('x:')) { const a = el('div', 'a'), rp = bout('Répondre…', () => { rep = n.id; mod = null; refait(); ls.querySelector('[data-id] textarea')?.focus() }); rp.className = 'lv-rp'; if (rep !== n.id) a.append(rp);
+      if (!n.vide) if (!n.fait || n.faitMien) a.append(bout(n.fait ? 'Rouvrir' : 'Marquer comme traité', async b => { b.disabled = true; try { await C.traite(n.id, !n.fait); await H.maj() } catch { b.textContent = 'Échec' } }));
       if (n.mien && !n.R.length) a.append(...outils(n).children); d.append(a);
       if (rep === n.id) d.append(saisie(async c => { await C.ajoute({ re: n.id, c }); rep = null; await H.maj() }, () => { rep = null; refait() }, 'Votre réponse')) }
     d.onclick = () => H.choisit(n.id); d.onkeydown = e => { if (e.key === 'Enter' && e.target === d) H.choisit(n.id) }; return d }
   function efface(n) { return [bout('Supprimer', async b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmer la suppression'; return } b.disabled = true; try { await C.retire(n.id); await H.maj() } catch { b.textContent = 'Échec' } })] }
+  let retOuvert = false;
+  function retires() { const T = N.retires || []; if (!T.length || !C.remet) return []; const d = el('details', 'lv-ret'); d.open = retOuvert; d.ontoggle = () => { retOuvert = d.open }; d.append(el('summary', '', 'Retirés par vous (' + T.length + ')'));
+    for (const n of T) { const x = el('div', 'lv-re'); x.append(el('div', '', 'Retiré le ' + dateF(n.sup)), el('p', '', n.c), bout('Remettre', async b => { b.disabled = true; try { await C.remet(n.id); await H.maj() } catch { b.textContent = 'Échec' } })); x.lastChild.className = 'btn ghost sm'; d.append(x) } return [d] }
   function bandeau() { const X = C.brouillon, b = X?.de(); if (!b) return []; const d = el('div', 'lv-br'), n = b.notes.length, t = el('textarea'), s = el('select'), a = el('button', 'btn sm', 'Sauvegarder et envoyer à l\'étudiant'), e = el('div', 'err');
     d.append(el('b', '', n ? n + (n > 1 ? ' commentaires préparés' : ' commentaire préparé') : 'Appréciation préparée'), el('p', '', 'Vous seul les voyez. Relisez-les, puis cliquez sur Sauvegarder : l\'étudiant les reçoit à ce moment-là, signés « ' + X.nom() + ' ».'));
     t.value = b.bilan || ''; t.maxLength = 4000; t.setAttribute('aria-label', 'Appréciation générale'); t.placeholder = 'Appréciation générale'; t.onchange = () => X.bilan(t.value.trim()).catch(() => { e.textContent = 'Modification non gardée, réessayez.' });
@@ -59,7 +76,7 @@ function fiches(ls, C, H) { let rep = null, mod = null, champ = null, N = [], cu
   function dessine(L, c, box) { N = L; cur = c; tete = box; const h = ls.scrollTop, A = document.activeElement, vieux = ls.querySelector('[data-id] form'), T0 = vieux?.querySelector('textarea'), cle = rep ? 'r' + rep : mod ? 'm' + mod : null, meme = vieux && cle === champ, actif = T0 && T0 === A, k = actif && [T0.selectionStart, T0.selectionEnd]; champ = cle;
     if (vieux) meme ? vieux._laisse() : vieux._envoie(); // même champ redessiné : on garde ce qui est écrit ; autre champ : on l'enregistre
     if (C.brouillon?.de() && A?.closest?.('.lv-br') && ls.contains(A)) return; // on ne coupe pas une appréciation en cours d'écriture
-    const dansBox = box?.contains(A) ? A : null; ls.replaceChildren(...(box ? [box] : []), ...bandeau(), ...N.map(carte)); dansBox?.focus();
+    const dansBox = box?.contains(A) ? A : null; ls.replaceChildren(...(box ? [box] : []), ...bandeau(), ...N.map(carte), ...retires()); dansBox?.focus();
     if (meme) { const t = ls.querySelector('[data-id] textarea'); if (t) { t.value = T0.value; if (actif) { t.focus({ preventScroll: true }); t.setSelectionRange(...k) } } } ls.scrollTop = h }
   return { dessine, echap() { if (rep || mod) { rep = mod = null; refait(); return true } return false } } }
 
@@ -107,8 +124,7 @@ function monte(L, C) {
   function liste() { F.dessine(N, cur, brouillon?.box); if (!N.length && !brouillon) ls.append(el('p', 'mute small', C.ecrire ? 'Aucun commentaire. Appuyez sur « Commenter un passage », puis choisissez le passage sur la page.' : 'Aucun commentaire.'));
     B.textContent = '💬 ' + (etroit() ? N.length || '' : 'Commentaires' + (N.length ? ' (' + N.length + ')' : '')); B.setAttribute('aria-label', 'Commentaires : ' + N.length) }
   function choisit(id, page) { cur = id; const n = N.find(x => x.id === id); if (!n) return; ouvre(true); for (const c of ls.querySelectorAll('.lv-c')) c.classList.toggle('on', c.dataset.id === id); const c = [...ls.querySelectorAll('.lv-c')].find(x => x.dataset.id === id); if (page) c?.scrollIntoView({ block: 'nearest' }); else if (n.l) { L.aller(n.l.p); setTimeout(() => { for (const [p, i] of L.feuilles()) if (p === n.l.p) i.querySelector('.lv-mk.on')?.scrollIntoView({ block: 'center', inline: 'nearest' }) }, 900) } redessine() }
-  async function maj() { const moi = ++tour, tout = C.liste(), M = tout.filter(n => !n.re).map(n => ({ ...n })); await Promise.all(M.map(async n => { n.l = await situe(n).catch(() => null) })); if (mort || moi !== tour) return;
-    for (const n of M) n.R = tout.filter(r => r.re === n.id).sort((a, b) => a.at - b.at);
+  async function maj() { const moi = ++tour, tout = C.liste(), M = fils(tout); await Promise.all(M.map(async n => { n.l = await situe(n).catch(() => null) })); if (mort || moi !== tour) return;
     N = M.sort((a, b) => (a.l?.p ?? 1e9) - (b.l?.p ?? 1e9) || (a.l?.R[0]?.y ?? 0) - (b.l?.R[0]?.y ?? 0) || (a.at || 0) - (b.at || 0)); N.forEach((n, i) => n.k = i + 1); liste(); redessine(); C.vu?.() }
 
   /* ---- choisir un passage ---- */
@@ -126,5 +142,5 @@ function monte(L, C) {
 
   entete(); liste(); ouvre(!etroit()); maj();
   return { page: dessine, maj, fin() { mort = true }, echap() { if (pose) { finPose(); return true } if (brouillon) { if (brouillon.box.querySelector('textarea').value.trim()) return true; fermeBrouillon(); return true } return F.echap() } } }
-return { monte, fiches, saisie, css };
+return { monte, fiches, fils, histo, avantHisto, saisie, css };
 })();

@@ -36,7 +36,7 @@ button.p{cursor:pointer}button.p:hover{background:var(--doux)}
 #bulle .s{display:block;width:100%;text-align:left;padding:8px;border:0;border-radius:8px;background:transparent;color:inherit;font:600 16px Outfit,sans-serif;cursor:pointer}#bulle .s:hover,#bulle .s:focus-visible{background:var(--doux)}
 #bulle .r{display:flex;gap:6px;margin-top:6px;padding-top:8px;border-top:1px solid var(--ligne)}#bulle .r .b{flex:1;font-size:13.5px;min-height:36px}
 .vise{animation:vise .6s ease-in-out 4}@keyframes vise{50%{box-shadow:0 0 0 7px rgba(232,85,62,.45)}}
-.google #outils,.google #bCom,.google #bLis,.google #bLiv,.google #bOrt,.google #bAcc,.google #bRem,.google #bVer,.google footer{display:none}.google #doc{padding:0;height:100%}.google #zone{overflow:hidden}#doc iframe{border:0;width:100%;height:100%}
+.google #outils,.google #bCom,.google #bLiv,.google #assM,.google #bOrt,.google #bAcc,.google #bRem,.google #bVer,.google footer{display:none}.google #doc{padding:0;height:100%}.google #zone{overflow:hidden}#doc iframe{border:0;width:100%;height:100%}
 #avis input{min-height:38px;padding:6px 10px;border:1.5px solid var(--ligne);border-radius:9px;font:15px Outfit,sans-serif;min-width:230px}
 #cote{width:370px;flex:none;display:flex;flex-direction:column;min-height:0;background:#fff;border-left:1px solid var(--ligne)}
 #cote .tete{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 6px}#cote h2{font-size:18px;margin:0}
