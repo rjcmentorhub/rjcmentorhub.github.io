@@ -11,6 +11,7 @@ const CSS = `
 .lv-c .t{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.lv-c .t b{color:var(--ink);font-size:14px}
 .lv-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--k);color:#fff;font:700 12px Outfit,sans-serif}
 .lv-c q{display:block;margin:6px 0 0;font-size:13px;color:var(--mute);border-left:3px solid var(--k);padding-left:8px;quotes:none}.lv-c p{margin:6px 0 0;white-space:pre-wrap}
+.lv-c.br{border-style:dashed}.lv-br{border:1.5px solid var(--acc);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px}.lv-br p{margin:4px 0 8px;font-size:14px;color:var(--mute)}.lv-br .btn{margin-top:8px}.lv-br select{width:100%}
 .lv-re{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
 .lv-c .a{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px}.lv-c .a button{border:0;background:none;padding:6px 0;font:600 13px Outfit,sans-serif;color:var(--acc2);cursor:pointer}
 .ia{--k:#5b6684;--f:rgba(91,102,132,.22)}.etudiant{--k:#1f6fb2;--f:rgba(31,111,178,.22)}.encadreur{--k:#c8402b;--f:rgba(255,184,77,.42)}
@@ -20,14 +21,53 @@ const CSS = `
 #lv.pose .lv-i{cursor:crosshair}#lv.pose .lv-book,#lv.pose .lv-col{touch-action:none}#lv.pose .lv-mk:not(.essai){pointer-events:none}
 @media(max-width:760px){.lv-corps{flex-direction:column}.lv-p{width:auto;height:46%;border-left:0;border-top:1px solid var(--line)}#lv.pose .lv-p{height:auto}#lv.pose .lv-p .ls{display:none}}`;
 const ROLE = { ia: 'Brouillon', etudiant: 'Étudiant', encadreur: 'Encadreur' };
+const css = () => { if (!document.getElementById('lvcCss')) { const s = el('style', '', CSS); s.id = 'lvcCss'; document.head.append(s) } };
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e };
 const bout = (x, f) => { const b = el('button', '', x); b.type = 'button'; b.onclick = e => { e.stopPropagation(); f(b) }; return b };
 
+/* ---- fiches : la liste des commentaires, la même dans le lecteur et dans le document de travail (atelier.js) ----
+   C.brouillon (encadreur seulement) : {de() → {notes, bilan} ou null, statut(), statuts, nom(), change(k, texte ou null), bilan(texte), sauve(statut)} ;
+   ces commentaires préparés ne partent chez l'étudiant que par le bouton Sauvegarder. */
+const court = q => q.length > 180 ? q.slice(0, 180) + '…' : q;
+// s'enregistre avec le bouton, ou tout seul dès qu'on quitte le champ
+function saisie(envoi, annule, ph, texte = '') { const f = el('form'), t = el('textarea'), e = el('div', 'err'), r = el('div', 'row'), a = el('button', 'btn sm', 'Enregistrer'), z = el('button', 'btn ghost sm', 'Annuler'); let parti = false;
+  t.maxLength = 2000; t.placeholder = ph; t.value = texte; t.setAttribute('aria-label', ph); z.type = 'button'; z.onclick = x => { x.stopPropagation(); parti = true; annule() }; r.style.gap = '8px'; r.style.flexWrap = 'nowrap'; r.append(a, z); f.append(t, e, r); f.onclick = x => x.stopPropagation();
+  const envoie = async seul => { const c = t.value.trim(); if (parti) return; if (!c) { if (!seul) t.focus(); return } if (seul && c === texte.trim()) return; parti = a.disabled = true; e.textContent = seul ? 'Enregistrement…' : ''; try { await envoi(c, seul) } catch (k) { console.warn('Commentaire', k); parti = a.disabled = false; e.textContent = k?.m || (k?.code === 'permission-denied' ? 'Votre accès ne permet pas de commenter ce document.' : 'Enregistrement impossible, réessayez.') } };
+  f.onsubmit = x => { x.preventDefault(); envoie(false) };
+  f.addEventListener('focusout', x => { if (!f.contains(x.relatedTarget)) setTimeout(() => { if (!f.contains(document.activeElement)) envoie(true) }, 200) });
+  f._envoie = () => envoie(true); f._laisse = () => { parti = true }; return f }
+function fiches(ls, C, H) { let rep = null, mod = null, champ = null, N = [], cur = null, tete = null; const refait = () => dessine(N, cur, tete);
+  const qui = n => { const t = el('div', 't'); t.append(el('b', '', n.mien ? 'Vous' : n.nom || ROLE[n.role]), el('span', '', [n.mien || !n.nom || n.br ? '' : ROLE[n.role], n.at ? fmtD(n.at) : ''].filter(Boolean).join(' · '))); return t };
+  const change = (n, f) => saisie(async c => { await f(c); mod = null; await H.maj() }, () => { mod = null; refait() }, 'Votre commentaire', n.c);
+  const outils = n => { const a = el('div', 'a'); if (C.modifie) a.append(bout('Modifier', () => { mod = n.id; rep = null; refait(); ls.querySelector('[data-id] textarea')?.focus() })); a.append(...efface(n)); return a };
+  function carte(n) { const d = el('div', 'lv-c ' + n.role + (n.br ? ' br' : '') + (n.fait ? ' fait' : '') + (n.id === cur ? ' on' : '')), t = qui(n); d.dataset.id = n.id; d.tabIndex = 0; const num = el('span', 'lv-n', n.k); t.prepend(num); t.append(el('span', '', n.l ? (n.l.p ? 'p. ' + n.l.p : '') : 'passage non retrouvé')); if (n.fait) t.append(el('b', '', '✓ Traité')); d.append(t); if (n.q) d.append(el('q', '', court(n.q)));
+    if (mod === n.id) d.append(change(n, c => n.br ? C.brouillon.change(n.kb, c) : C.modifie(n.id, c))); else d.append(el('p', '', n.c));
+    for (const r of n.R) { const x = el('div', 'lv-re'); x.append(qui(r)); if (mod === r.id) x.append(change(r, c => C.modifie(r.id, c))); else { x.append(el('p', '', r.c)); if (C.ecrire && r.mien) x.append(outils(r)) } d.append(x) }
+    if (n.br && C.brouillon && mod !== n.id) { const a = el('div', 'a'); a.append(bout('Modifier', () => { mod = n.id; refait(); ls.querySelector('[data-id] textarea')?.focus() }), bout('Retirer', async b => { b.disabled = true; try { await C.brouillon.change(n.kb, null); await H.maj() } catch { b.textContent = 'Échec' } })); d.append(a) }
+    if (C.ecrire && !n.br && mod !== n.id) { const a = el('div', 'a'); a.append(bout('Répondre', () => { rep = n.id; mod = null; refait(); ls.querySelector('[data-id] textarea')?.focus() }));
+      if (!n.fait || n.faitMien) a.append(bout(n.fait ? 'Rouvrir' : 'Marquer comme traité', async b => { b.disabled = true; try { await C.traite(n.id, !n.fait); await H.maj() } catch { b.textContent = 'Échec' } }));
+      if (n.mien && !n.R.length) a.append(...outils(n).children); d.append(a);
+      if (rep === n.id) d.append(saisie(async c => { await C.ajoute({ re: n.id, c }); rep = null; await H.maj() }, () => { rep = null; refait() }, 'Votre réponse')) }
+    d.onclick = () => H.choisit(n.id); d.onkeydown = e => { if (e.key === 'Enter' && e.target === d) H.choisit(n.id) }; return d }
+  function efface(n) { return [bout('Supprimer', async b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmer la suppression'; return } b.disabled = true; try { await C.retire(n.id); await H.maj() } catch { b.textContent = 'Échec' } })] }
+  function bandeau() { const X = C.brouillon, b = X?.de(); if (!b) return []; const d = el('div', 'lv-br'), n = b.notes.length, t = el('textarea'), s = el('select'), a = el('button', 'btn sm', 'Sauvegarder et envoyer à l\'étudiant'), e = el('div', 'err');
+    d.append(el('b', '', n ? n + (n > 1 ? ' commentaires préparés' : ' commentaire préparé') : 'Appréciation préparée'), el('p', '', 'Vous seul les voyez. Relisez-les, puis cliquez sur Sauvegarder : l\'étudiant les reçoit à ce moment-là, signés « ' + X.nom() + ' ».'));
+    t.value = b.bilan || ''; t.maxLength = 4000; t.setAttribute('aria-label', 'Appréciation générale'); t.placeholder = 'Appréciation générale'; t.onchange = () => X.bilan(t.value.trim()).catch(() => { e.textContent = 'Modification non gardée, réessayez.' });
+    s.setAttribute('aria-label', 'Décision'); for (const x of X.statuts) { const o = el('option', '', x); o.selected = x === X.statut(); s.append(o) }
+    a.type = 'button'; a.onclick = async () => { if (ls.querySelector('[data-id] textarea')) { e.textContent = 'Enregistrez ou annulez d\'abord le commentaire en cours.'; return } a.disabled = true; a.textContent = 'Sauvegarde…'; try { await X.sauve(s.value, t.value.trim()); await H.maj() } catch (k) { console.warn('Brouillon', k); a.disabled = false; a.textContent = 'Sauvegarder et envoyer à l\'étudiant'; e.textContent = k?.m || 'Sauvegarde impossible, réessayez.' } };
+    d.append(t, s, a, e); return [d] }
+  function dessine(L, c, box) { N = L; cur = c; tete = box; const h = ls.scrollTop, A = document.activeElement, vieux = ls.querySelector('[data-id] form'), T0 = vieux?.querySelector('textarea'), cle = rep ? 'r' + rep : mod ? 'm' + mod : null, meme = vieux && cle === champ, actif = T0 && T0 === A, k = actif && [T0.selectionStart, T0.selectionEnd]; champ = cle;
+    if (vieux) meme ? vieux._laisse() : vieux._envoie(); // même champ redessiné : on garde ce qui est écrit ; autre champ : on l'enregistre
+    if (C.brouillon?.de() && A?.closest?.('.lv-br') && ls.contains(A)) return; // on ne coupe pas une appréciation en cours d'écriture
+    const dansBox = box?.contains(A) ? A : null; ls.replaceChildren(...(box ? [box] : []), ...bandeau(), ...N.map(carte)); dansBox?.focus();
+    if (meme) { const t = ls.querySelector('[data-id] textarea'); if (t) { t.value = T0.value; if (actif) { t.focus({ preventScroll: true }); t.setSelectionRange(...k) } } } ls.scrollTop = h }
+  return { dessine, echap() { if (rep || mod) { rep = mod = null; refait(); return true } return false } } }
+
 function monte(L, C) {
-  if (!document.getElementById('lvcCss')) { const s = el('style', '', CSS); s.id = 'lvcCss'; document.head.append(s) }
+  css();
   const P = el('aside', 'lv-p'), hd = el('div', 'hd'), ls = el('div', 'ls'), src = L.src, B = L.bouton; P.setAttribute('aria-label', 'Commentaires'); P.append(hd, ls); L.corps.append(P);
-  let N = [], cur = null, pose = false, brouillon = null, rep = null, mort = false, tour = 0, IX = null;
-  const etroit = () => innerWidth <= 760;
+  let N = [], cur = null, pose = false, brouillon = null, mort = false, tour = 0, IX = null;
+  const etroit = () => innerWidth <= 760, F = fiches(ls, C, { choisit, maj });
   const ouvre = o => { P.hidden = !o; B.setAttribute('aria-expanded', o) };
   B.classList.remove('hide'); B.onclick = () => { if (!P.hidden && pose) finPose(); ouvre(P.hidden) };
 
@@ -61,23 +101,10 @@ function monte(L, C) {
     if (pose) { hd.append(el('b', '', etroit() ? 'Passez le doigt sur le passage à commenter.' : 'Passez la souris, bouton appuyé, sur le passage à commenter.')); const b = el('button', 'btn ghost sm', 'Annuler'); b.type = 'button'; b.onclick = finPose; hd.append(b) }
     else { const b = el('button', 'btn sm', '✎ Commenter un passage'); b.type = 'button'; b.onclick = () => { fermeBrouillon(); pose = true; L.el.classList.add('pose'); entete() }; hd.append(b) } }
   function finPose() { pose = false; L.el.classList.remove('pose'); trait = null; for (const [, i] of L.feuilles()) for (const m of i.querySelectorAll('.essai')) m.remove(); entete() }
-  function saisie(envoi, annule, ph) { const f = el('form'), t = el('textarea'), e = el('div', 'err'), r = el('div', 'row'), a = el('button', 'btn sm', 'Enregistrer'), z = el('button', 'btn ghost sm', 'Annuler'); t.maxLength = 2000; t.placeholder = ph; t.setAttribute('aria-label', ph); z.type = 'button'; z.onclick = x => { x.stopPropagation(); annule() }; r.style.gap = '8px'; r.style.flexWrap = 'nowrap'; r.append(a, z); f.append(t, e, r); f.onclick = x => x.stopPropagation();
-    f.onsubmit = async x => { x.preventDefault(); const c = t.value.trim(); if (!c) { t.focus(); return } a.disabled = true; e.textContent = ''; try { await envoi(c) } catch (k) { console.warn('Commentaire', k); a.disabled = false; e.textContent = k?.m || (k?.code === 'permission-denied' ? 'Votre accès ne permet pas de commenter ce document.' : 'Enregistrement impossible, réessayez.') } }; return f }
   function fermeBrouillon() { if (brouillon) { brouillon.box.remove(); brouillon.marks.forEach(m => m.remove()); brouillon = null } }
   function compose(n, marks) { fermeBrouillon(); ouvre(true); const box = el('div', 'lv-c on ' + C.moi); if (n.q) box.append(el('q', '', court(n.q))); else box.append(el('div', 't', 'Page ' + n.p));
-    const f = saisie(async c => { const id = await C.ajoute({ ...n, c }); fermeBrouillon(); cur = id; await maj(); choisit(id) }, fermeBrouillon, 'Votre commentaire'); box.append(f); brouillon = { box, marks }; ls.prepend(box); ls.scrollTop = 0; f.querySelector('textarea').focus() }
-  const court = q => q.length > 180 ? q.slice(0, 180) + '…' : q;
-  const qui = n => { const t = el('div', 't'); t.append(el('b', '', n.mien ? 'Vous' : n.nom || ROLE[n.role]), el('span', '', [n.mien || !n.nom || n.br ? '' : ROLE[n.role], n.at ? fmtD(n.at) : ''].filter(Boolean).join(' · '))); return t };
-  function carte(n) { const d = el('div', 'lv-c ' + n.role + (n.fait ? ' fait' : '') + (n.id === cur ? ' on' : '')), t = qui(n); d.dataset.id = n.id; d.tabIndex = 0; const num = el('span', 'lv-n', n.k); t.prepend(num); t.append(el('span', '', n.l ? 'p. ' + n.l.p : 'passage non retrouvé')); if (n.fait) t.append(el('b', '', '✓ Traité')); d.append(t); if (n.q) d.append(el('q', '', court(n.q))); d.append(el('p', '', n.c));
-    for (const r of n.R) { const x = el('div', 'lv-re'); x.append(qui(r), el('p', '', r.c)); if (C.ecrire && r.mien) x.append(efface(r)); d.append(x) }
-    if (C.ecrire && !n.br) { const a = el('div', 'a'); a.append(bout('Répondre', () => { rep = n.id; liste(); ls.querySelector('.lv-c textarea')?.focus() }));
-      if (!n.fait || n.faitMien) a.append(bout(n.fait ? 'Rouvrir' : 'Marquer comme traité', async b => { b.disabled = true; try { await C.traite(n.id, !n.fait); await maj() } catch { b.textContent = 'Échec' } }));
-      if (n.mien && !n.R.length) a.append(...efface(n).children); d.append(a);
-      if (rep === n.id) d.append(saisie(async c => { await C.ajoute({ re: n.id, c }); rep = null; await maj() }, () => { rep = null; liste() }, 'Votre réponse')) }
-    d.onclick = () => choisit(n.id); d.onkeydown = e => { if (e.key === 'Enter' && e.target === d) choisit(n.id) }; return d }
-  function efface(n) { const a = el('div', 'a'); a.append(bout('Supprimer', async b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmer la suppression'; return } b.disabled = true; try { await C.retire(n.id); await maj() } catch { b.textContent = 'Échec' } })); return a }
-  function liste() { const h = ls.scrollTop, ecrit = ls.querySelector('[data-id] textarea')?.value; ls.replaceChildren(...(brouillon ? [brouillon.box] : []), ...N.map(carte)); if (!N.length && !brouillon) ls.append(el('p', 'mute small', C.ecrire ? 'Aucun commentaire. Appuyez sur « Commenter un passage », puis choisissez le passage sur la page.' : 'Aucun commentaire.'));
-    if (ecrit) { const t = ls.querySelector('[data-id] textarea'); if (t) t.value = ecrit } ls.scrollTop = h;
+    const f = saisie(async (c, seul) => { const id = await C.ajoute({ ...n, c }); fermeBrouillon(); cur = id; await maj(); if (!seul) choisit(id) }, fermeBrouillon, 'Votre commentaire'); box.append(f); brouillon = { box, marks }; ls.prepend(box); ls.scrollTop = 0; f.querySelector('textarea').focus() }
+  function liste() { F.dessine(N, cur, brouillon?.box); if (!N.length && !brouillon) ls.append(el('p', 'mute small', C.ecrire ? 'Aucun commentaire. Appuyez sur « Commenter un passage », puis choisissez le passage sur la page.' : 'Aucun commentaire.'));
     B.textContent = '💬 ' + (etroit() ? N.length || '' : 'Commentaires' + (N.length ? ' (' + N.length + ')' : '')); B.setAttribute('aria-label', 'Commentaires : ' + N.length) }
   function choisit(id, page) { cur = id; const n = N.find(x => x.id === id); if (!n) return; ouvre(true); for (const c of ls.querySelectorAll('.lv-c')) c.classList.toggle('on', c.dataset.id === id); const c = [...ls.querySelectorAll('.lv-c')].find(x => x.dataset.id === id); if (page) c?.scrollIntoView({ block: 'nearest' }); else if (n.l) { L.aller(n.l.p); setTimeout(() => { for (const [p, i] of L.feuilles()) if (p === n.l.p) i.querySelector('.lv-mk.on')?.scrollIntoView({ block: 'center', inline: 'nearest' }) }, 900) } redessine() }
   async function maj() { const moi = ++tour, tout = C.liste(), M = tout.filter(n => !n.re).map(n => ({ ...n })); await Promise.all(M.map(async n => { n.l = await situe(n).catch(() => null) })); if (mort || moi !== tour) return;
@@ -98,6 +125,6 @@ function monte(L, C) {
   L.S.addEventListener('pointerdown', bas, true); L.S.addEventListener('pointermove', bouge, true); L.S.addEventListener('pointerup', haut, true); L.S.addEventListener('pointercancel', haut, true);
 
   entete(); liste(); ouvre(!etroit()); maj();
-  return { page: dessine, maj, fin() { mort = true }, echap() { if (pose) { finPose(); return true } if (brouillon) { if (brouillon.box.querySelector('textarea').value.trim()) return true; fermeBrouillon(); return true } if (rep) { rep = null; liste(); return true } return false } } }
-return { monte };
+  return { page: dessine, maj, fin() { mort = true }, echap() { if (pose) { finPose(); return true } if (brouillon) { if (brouillon.box.querySelector('textarea').value.trim()) return true; fermeBrouillon(); return true } return F.echap() } } }
+return { monte, fiches, saisie, css };
 })();

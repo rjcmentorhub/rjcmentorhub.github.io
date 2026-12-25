@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MvwLBnJQ2uCT1kjE7QkBcFb4fxJmKZlKV8YzJVyojRc=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com; frame-src https://rjc-mentorhub.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/jszip@3.10.2/ https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/ 'sha256-MvwLBnJQ2uCT1kjE7QkBcFb4fxJmKZlKV8YzJVyojRc=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; connect-src 'self' data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com; frame-src https://rjc-mentorhub.firebaseapp.com https://docs.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <script>if(self!==top){document.documentElement.style.display='none';try{top.location=self.location.href}catch{}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="moteur-word.css?v=1.47.7">
-<link rel="stylesheet" href="atelier.css?v=20261225g">
+<link rel="stylesheet" href="atelier.css?v=20261225j">
 </head>
 <body>
 <header id="haut">
@@ -20,18 +20,25 @@
 <div id="gens" aria-label="Personnes sur ce document"></div>
 <div id="actions">
 <button type="button" class="b plein" id="bCom" disabled title="Commenter le texte sélectionné">Commenter</button>
-<button type="button" class="b" id="bOrt" disabled title="Aller à la faute suivante">Orthographe</button>
-<button type="button" class="b" id="bAcc" disabled aria-expanded="false" title="Insérer une lettre accentuée ou un signe">é à ç</button>
-<button type="button" class="b" id="bTel" disabled>Télécharger</button>
-<button type="button" class="b" id="bRem" disabled>Remplacer le fichier</button>
-<button type="button" class="b" id="bVer" disabled aria-expanded="false">Versions</button>
+<button type="button" class="b" id="bLis" disabled aria-expanded="false" aria-controls="cote">Commentaires</button>
+<button type="button" class="b" id="bOrt" disabled aria-expanded="false" aria-controls="cote" title="Voir les fautes et aller à la suivante (F7)">Orthographe</button>
+<button type="button" class="b" id="bLiv" disabled title="Lire ce document en livre : 1 page, 2 pages ou défiler">Lire en livre</button>
+<button type="button" class="b" id="bPlus" disabled aria-expanded="false" aria-controls="plus">Plus</button>
+<div id="plus" hidden>
+<button type="button" id="bAcc" aria-expanded="false">Accents et signes : é à ç</button>
+<button type="button" id="bTel">Télécharger en Word</button>
+<button type="button" id="bRem">Remplacer le fichier</button>
+<button type="button" id="bVer" aria-expanded="false">Versions</button>
+<button type="button" id="bGoo">Google Docs</button>
+</div>
 <input type="file" id="fRem" accept=".docx" hidden>
 </div>
 </header>
 <div id="avis" role="status" hidden></div>
 <div id="outils"></div>
 <div id="accents" role="toolbar" aria-label="Accents et signes" hidden></div>
-<main id="zone"><div id="doc"></div><div id="attente"><b>Ouverture du document…</b><span id="attTxt"></span></div></main>
+<div id="corps"><main id="zone"><div id="doc"></div><div id="attente"><b>Ouverture du document…</b><i class="att"></i><span id="attTxt"></span></div></main>
+<aside id="cote" hidden><div class="tete"><h2 id="coteT"></h2><button type="button" class="b" id="coteX">Fermer</button></div><p id="coteP"></p><div id="coteL"></div></aside></div>
 <div id="bulle" role="dialog" aria-label="Correction" hidden></div>
 <aside id="pVer" hidden aria-label="Versions"></aside>
 <footer>Éditeur <a href="atelier-src/README.md" target="_blank" rel="noopener">SuperDoc, licence AGPL-3.0</a> · Correcteur <a href="atelier-src/README.md" target="_blank" rel="noopener">Grammalecte, licence GPL-3.0</a></footer>
@@ -39,7 +46,11 @@
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" integrity="sha384-1D+psA9+eBh0sZb1dZzMtrc8jF+cpBwReO4zJHZjsV8DapiJu8UfYWk9i47mMDeo" crossorigin="anonymous"></script>
 <script src="backend.js?v=20261225i"></script>
+<script src="livre-base.js?v=20261225j"></script>
+<script src="livre-doc.js?v=20261225j"></script>
+<script src="livre-com.js?v=20261225j"></script>
+<script src="livre.js?v=20261225j"></script>
 <script src="moteur-word.js?v=1.47.7"></script>
-<script src="atelier.js?v=20261225g"></script>
+<script src="atelier.js?v=20261225j"></script>
 </body>
 </html>

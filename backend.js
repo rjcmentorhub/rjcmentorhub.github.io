@@ -126,6 +126,9 @@ window.rjcMail = async uid => { // true : parti ; false : échec ; null : pas d'
     return (await r.json()).ok === true;
   } catch { return false }
 };
+// documents de travail dans Google Docs (script « Documents Google RJC MentorHub ») : le script revérifie le droit de la personne dans la base avant chaque action
+const GDOCS = '';
+window.rjcGoogle = GDOCS ? async (action, u, d, plus) => { const r = await fetch(GDOCS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, u, d, idToken: await auth.currentUser.getIdToken(), ...plus }) }); return r.json() } : null;
 const services = { user, db, assets, downloads };
 window.claude = { use: async k => k === 'sample' ? (await me && RECAPTCHA ? sample : null) : services[k] ?? null };
 
