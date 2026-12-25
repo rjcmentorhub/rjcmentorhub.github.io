@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="moteur-word.css?v=1.47.7">
-<link rel="stylesheet" href="atelier.css?v=20261225f">
+<link rel="stylesheet" href="atelier.css?v=20261225g">
 </head>
 <body>
 <header id="haut">
@@ -19,6 +19,9 @@
 <div id="ident"><input id="titre" aria-label="Titre du document" maxlength="150" disabled><span id="etat" role="status">Ouverture…</span></div>
 <div id="gens" aria-label="Personnes sur ce document"></div>
 <div id="actions">
+<button type="button" class="b plein" id="bCom" disabled title="Commenter le texte sélectionné">Commenter</button>
+<button type="button" class="b" id="bOrt" disabled title="Aller à la faute suivante">Orthographe</button>
+<button type="button" class="b" id="bAcc" disabled aria-expanded="false" title="Insérer une lettre accentuée ou un signe">é à ç</button>
 <button type="button" class="b" id="bTel" disabled>Télécharger</button>
 <button type="button" class="b" id="bRem" disabled>Remplacer le fichier</button>
 <button type="button" class="b" id="bVer" disabled aria-expanded="false">Versions</button>
@@ -27,14 +30,16 @@
 </header>
 <div id="avis" role="status" hidden></div>
 <div id="outils"></div>
+<div id="accents" role="toolbar" aria-label="Accents et signes" hidden></div>
 <main id="zone"><div id="doc"></div><div id="attente"><b>Ouverture du document…</b><span id="attTxt"></span></div></main>
+<div id="bulle" role="dialog" aria-label="Correction" hidden></div>
 <aside id="pVer" hidden aria-label="Versions"></aside>
-<footer>Éditeur <a href="atelier-src/README.md" target="_blank" rel="noopener">SuperDoc, licence AGPL-3.0</a></footer>
+<footer>Éditeur <a href="atelier-src/README.md" target="_blank" rel="noopener">SuperDoc, licence AGPL-3.0</a> · Correcteur <a href="atelier-src/README.md" target="_blank" rel="noopener">Grammalecte, licence GPL-3.0</a></footer>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" integrity="sha384-+qAK62g9QN3/svEPVxD7iHwif8nebCQV1sf/iTpd2MAi6+M44jT/dtvLhVKmWuwg" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" integrity="sha384-1D+psA9+eBh0sZb1dZzMtrc8jF+cpBwReO4zJHZjsV8DapiJu8UfYWk9i47mMDeo" crossorigin="anonymous"></script>
 <script src="backend.js?v=20261225f"></script>
 <script src="moteur-word.js?v=1.47.7"></script>
-<script src="atelier.js?v=20261225f"></script>
+<script src="atelier.js?v=20261225g"></script>
 </body>
 </html>
