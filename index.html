@@ -1097,6 +1097,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="lp" id="lab-c"><div class="two" style="align-items:start">
 <div class="card"><h3>Générer une citation APA 7</h3>
 <div style="display:grid;gap:14px" id="lcForm">
+<div><label for="lc_lg">Langue du document</label><select id="lc_lg" data-citl><option value="fr">Document en français</option><option value="en">Document en anglais</option></select></div>
 <div class="grid"><div><label for="lc_type">Type</label><select id="lc_type"></select></div><div><label for="lc_an">Année</label><input id="lc_an"></div></div>
 <div><label for="lc_aut">Auteurs</label><input id="lc_aut" placeholder="Nom, I.; Nom, I."></div>
 <div><label for="lc_tit">Titre</label><input id="lc_tit"></div>
@@ -1105,7 +1106,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div><label for="lc_doi">DOI ou URL</label><input id="lc_doi"></div>
 </div></div>
 <div><div class="out cite" id="lcOut" aria-live="polite"></div><div class="row" style="margin-top:12px"><button class="btn ghost sm" type="button" id="lcCopy">Copier</button><button class="btn sm" type="button" id="lcAdd">Ajouter à mes références</button><span class="small mute" id="lcMsg"></span></div>
-<p class="small mute" style="margin-top:12px">Dans le texte : (Nom, année) ou Nom (année). Pour une citation directe, ajoutez la page : (Nom, année, p. 45).</p></div>
+<p class="small" style="margin-top:12px" id="lcTx" aria-live="polite"></p><p class="small mute" id="lcAide"></p></div>
 </div></div>
 </div></div>
 </div></div>
@@ -1249,7 +1250,7 @@ Ne rien faire : 80 80 80</textarea></div>
 
 <div class="stp" id="st-ref">
 <p class="mute small" style="margin-top:0">Votre gestionnaire de références, comme Zotero : classez vos sources, générez les citations APA 7, copiez la bibliographie dans Word, et échangez avec Zotero grâce aux fichiers .ris.</p>
-<div class="row" style="margin-bottom:12px"><input id="refQ" placeholder="Rechercher (auteur, titre, mot-clé)" style="max-width:300px" aria-label="Rechercher une référence"><select id="refF" style="max-width:180px" aria-label="Statut de lecture"></select><button class="btn sm" type="button" id="refNew">Ajouter</button><button class="btn ghost sm" type="button" id="refBib">Copier la bibliographie</button><button class="btn ghost sm" type="button" id="refRis">Exporter pour Zotero</button><label class="btn ghost sm" for="refImp" style="margin:0">Importer un .ris</label><input type="file" id="refImp" accept=".ris,text/plain,application/x-research-info-systems" class="hide"></div>
+<div class="row" style="margin-bottom:12px"><input id="refQ" placeholder="Rechercher (auteur, titre, mot-clé)" style="max-width:300px" aria-label="Rechercher une référence"><select id="refF" style="max-width:180px" aria-label="Statut de lecture"></select><select style="max-width:210px" data-citl aria-label="Langue du document"><option value="fr">Document en français</option><option value="en">Document en anglais</option></select><button class="btn sm" type="button" id="refNew">Ajouter</button><button class="btn ghost sm" type="button" id="refBib">Copier la bibliographie</button><button class="btn ghost sm" type="button" id="refRis">Exporter pour Zotero</button><label class="btn ghost sm" for="refImp" style="margin:0">Importer un .ris</label><input type="file" id="refImp" accept=".ris,text/plain,application/x-research-info-systems" class="hide"></div>
 <div class="err" id="refMsg" role="status"></div>
 <div class="card hide" id="refForm" style="margin-bottom:20px"><h3 id="refFT">Nouvelle référence</h3>
 <form id="fRef">
@@ -1772,7 +1773,7 @@ form.onsubmit=async e=>{e.preventDefault();const list=applic().flatMap(missing);
 
 /* ---- AI ---- */
 let chatLog=[];
-const SYS="Tu es l'assistant méthodologique de RJC MentorHub, un service qui accompagne les étudiants (licence, master) dans leur travail de fin d'études : mémoire, rapport de stage, étude de cas, projet de création d'entreprise. Réponds en français, clairement et brièvement, en guidant l'étudiant (questions, étapes, exemples) sans rédiger son travail à sa place. Utilise les normes APA pour les citations. Si la question demande un accompagnement personnalisé, propose de remplir la demande d'accompagnement sur la page d'accueil.";
+const SYS="Tu es l'assistant méthodologique de RJC MentorHub, un service qui accompagne les étudiants (licence, master) dans leur travail de fin d'études : mémoire, rapport de stage, étude de cas, projet de création d'entreprise. Réponds en français, clairement et brièvement, en guidant l'étudiant (questions, étapes, exemples) sans rédiger son travail à sa place. Utilise les normes APA pour les citations. Dans un exemple pour un document en anglais, écris (Smith & Jones, 2020) et Smith and Jones (2020) ; en français, (Smith et Jones, 2020) ; et al. dès trois auteurs dans les deux langues. Si la question demande un accompagnement personnalisé, propose de remplir la demande d'accompagnement sur la page d'accueil.";
 function addMsg(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('#chat').append(d);$('#chat').scrollTop=1e9;return d}
 async function ask(q){q=q.trim();if(!q)return;const sample=await window.claude?.use?.('sample').catch(()=>null);
  if(!sample){$('#aiErr').textContent="L'assistant n'est pas disponible dans cette vue.";return}
@@ -1909,15 +1910,20 @@ async function askJSON(prompt){const s=await getSample();if(!s)throw{code:'na'};
 async function copyRich(html,text){const t=text??plain(html);try{if(window.ClipboardItem&&navigator.clipboard?.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);return true}}catch{}try{await navigator.clipboard.writeText(t);return true}catch{return false}}
 const ICON='<svg viewBox="0 0 40 50" aria-hidden="true"><path d="M4 2h24l8 8v38H4z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 20h20M10 27h20M10 34h13" stroke="var(--acc)" stroke-width="2.5"/></svg>';
 
-/* APA 7 */
+/* APA 7. La langue est celle du document où la citation sera collée, pas celle du site */
+let citL='fr';try{if(localStorage.getItem('rjcCitL')==='en')citL='en'}catch{}
+const CIT_T={fr:{sd:'s. d.',titre:'Sans titre',dans:'Dans',these:'Mémoire ou thèse',ref:'Références'},en:{sd:'n.d.',titre:'Untitled',dans:'In',these:'Thesis or dissertation',ref:'References'}};
+// appel dans le texte : « & » entre parenthèses en anglais, « et » en français ; « et al. » dès trois auteurs dans les deux langues
+function citTexte(r){const en=citL==='en',N=String(r?.auteurs||'').split(/\s*;\s*/).map(x=>x.split(',')[0].trim()).filter(Boolean),a=r?.annee||CIT_T[citL].sd;if(!N.length)return null;
+ const j=x=>N.length>2?N[0]+' et al.':N.join(` ${x} `);return{par:`(${j(en?'&':'et')}, ${a})`,phr:`${j(en?'and':'et')} (${a})`}}
 function authorsAPA(a){const L=String(a||'').split(/\s*;\s*/).map(s=>s.trim()).filter(Boolean);if(L.length<2)return L[0]||'';if(L.length<=20)return L.slice(0,-1).join(', ')+', & '+L[L.length-1];return L.slice(0,19).join(', ')+', … '+L[L.length-1]}
 const dot=s=>s&&!/[.?!]$/.test(s)?s+'.':s;
-function apa(r){r=r||{};const A=esc(authorsAPA(r.auteurs)),Y='('+esc(r.annee||'s. d.')+').',T=esc(r.titre||'Sans titre'),S=esc(r.source||''),P=esc(r.editeur||''),V=esc(r.volume||''),N=esc(r.numero||''),G=esc(r.pages||'');
+function apa(r){r=r||{};const W=CIT_T[citL],A=esc(authorsAPA(r.auteurs)),Y='('+esc(r.annee||W.sd)+').',T=esc(r.titre||W.titre),S=esc(r.source||''),P=esc(r.editeur||''),V=esc(r.volume||''),N=esc(r.numero||''),G=esc(r.pages||'');
  const d=String(r.doi||'').trim(),lk=d?(/^10\./.test(d)?'https://doi.org/'+d:d):'',L=lk?' '+esc(lk):'';let body;
  switch(r.type){
   case'article':body=`${dot(T)} ${S?`<i>${S}</i>`:''}${V?`, <i>${V}</i>`:''}${N?`(${N})`:''}${G?`, ${G}`:''}.`;break;
-  case'chapitre':body=`${dot(T)} Dans <i>${S||'…'}</i>${G?` (p. ${G})`:''}.${P?' '+dot(P):''}`;break;
-  case'these':body=`<i>${T}</i> [Mémoire ou thèse${P?', '+P:''}].`;break;
+  case'chapitre':body=`${dot(T)} ${W.dans} <i>${S||'…'}</i>${G?` (${citL==='en'&&/\d\s*[-–,]/.test(G)?'pp.':'p.'} ${G})`:''}.${P?' '+dot(P):''}`;break;
+  case'these':body=`<i>${T}</i> [${W.these}${P?', '+P:''}].`;break;
   case'site':body=`<i>${T}</i>.${S?' '+dot(S):''}`;break;
   default:body=`<i>${T}</i>.${P?' '+dot(P):''}`}
  return (A?`${dot(A)} ${Y} ${body}${L}`:`${body} ${Y}${L}`).replace(/\s+/g,' ').replace(/\.\./g,'.').trim()}
@@ -1991,6 +1997,7 @@ SOURCES ET PLAGIAT. Attendu : tout emprunt cité, page pour les citations direct
 Questions : d'où vient cette idée ? Cette référence existe-t-elle dans la bibliographie, et inversement ?
 RÉDACTION. Attendu : plan équilibré, transitions, une idée par paragraphe, ton neutre, vocabulaire constant, langue correcte, normes de présentation de l'établissement.
 Questions : ce paragraphe fait-il avancer la démonstration ? Que perdrait-on en le supprimant ?`;
+const RJ_CIT='Langue des citations : les appels et les références suivent la langue du document de l\'étudiant, même si tes remarques sont en français. Document en anglais : « & » entre deux auteurs dans les parenthèses, (Smith & Jones, 2020), et « and » dans la phrase, Smith and Jones (2020) ; jamais « et » entre deux auteurs, ni « Dans », ni « s. d. » (écris « In », « n.d. »). Document en français : (Smith et Jones, 2020) et Smith et Jones (2020). À partir de trois auteurs, « et al. » est correct dans les deux langues : ne le signale pas comme une faute. Si le document mélange les deux usages, signale-le une seule fois, avec un exemple corrigé tiré du texte. Tout texte de remplacement que tu proposes est écrit dans la langue du document et suit cette règle ; un extrait cité reste recopié tel quel.';
 const RJ_METHQ='Exigences méthodologiques de RJC MentorHub, tirées de ses cours. Passe en revue toutes les parties présentes dans le travail, sans te limiter à la problématique : pour chacune, vérifie ce qui est attendu, dis précisément ce qui manque et pose à l\'étudiant, à propos de son sujet à lui, les questions qui l\'aideront à le trouver. Les questions ci-dessous sont des modèles : choisis les plus utiles et adapte-les, ne les recopie pas toutes. Tiens compte du type et du niveau du document : ne reproche pas l\'absence d\'une partie qu\'il n\'a pas à contenir.\n\n'+RJ_METH;
 /* texte d'un document de Méthodologie : c'est lui que l'IA consulte ; un PDF devient aussi lisible page par page sur le site */
 const JSZ=['jszip@3.10.2/dist/jszip.min.js','f4ObLUaIuEXBBev10vmAMHX5HqD+cr2qwXbDoE3T0sE='];
@@ -2022,6 +2029,8 @@ Erreurs fréquentes à repérer en priorité :
 ${aiC('erreurs')}
 
 ${RJ_METHQ}
+
+${RJ_CIT}
 
 Ton et style : ${aiC('ton')}
 ${meta.style?`\nLe mentor de cet étudiant commente de la façon décrite ci-dessous. Cette façon passe avant le ton et les exemples généraux : imite-la.\n\n${meta.style}\n`:''}${ex?`\nVoici des commentaires réels de nos mentors : imite leur manière de commenter (niveau d'exigence, formulations, priorités).\n\n${ex}\n`:''}
@@ -2153,7 +2162,7 @@ $('#refList').onclick=async e=>{let b;
  else if(b=e.target.closest('[data-rd]')){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer';return}db.doc(`data/users/${uid}/lists/refs/${b.dataset.rd}`).delete().catch(()=>{b.textContent='Échec'})}};
 $('#refQ').oninput=renderRef;$('#refF').onchange=renderRef;
 $('#refBib').onclick=async()=>{const L=refsFiltered();if(!L.length){$('#refMsg').textContent='Aucune référence à copier.';return}
- const html='<p><b>Références</b></p>'+L.map(r=>`<p style="margin-left:36px;text-indent:-36px">${apa(r)}</p>`).join('');const txt='Références\n\n'+L.map(r=>plain(apa(r))).join('\n');
+ const html=`<p><b>${CIT_T[citL].ref}</b></p>`+L.map(r=>`<p style="margin-left:36px;text-indent:-36px">${apa(r)}</p>`).join('');const txt=CIT_T[citL].ref+'\n\n'+L.map(r=>plain(apa(r))).join('\n');
  $('#refMsg').textContent=await copyRich(html,txt)?`Bibliographie copiée (${L.length} références) : collez-la dans Word.`:'Copie refusée par le navigateur.'};
 const RIS_T={livre:'BOOK',article:'JOUR',chapitre:'CHAP',these:'THES',rapport:'RPRT',site:'ELEC'};
 const RIS_R={...Object.fromEntries(Object.entries(RIS_T).map(([a,b])=>[b,a])),EJOUR:'article',JFULL:'article',MGZN:'article',NEWS:'article',EBOOK:'livre',EDBOOK:'livre',ECHAP:'chapitre',WEB:'site',BLOG:'site',REPORT:'rapport'};
@@ -2268,7 +2277,10 @@ $('#rp_a').value=today();$('#rp_a').addEventListener('input',rpCalc);$('#rp_b').
 $('#rpAdd').onclick=async()=>{if(!uid||!db){$('#rpMsg').textContent='Connectez-vous pour enregistrer vos tâches.';return}if(!rpList.length){$('#rpMsg').textContent='Choisissez d\'abord vos dates.';return}const b=$('#rpAdd');b.disabled=true;let n=0;for(const r of rpList)if(await addTask(r[0],r[1]))n++;$('#rpMsg').textContent=n+' étapes ajoutées à vos tâches (Espace étudiant).';b.disabled=false};
 const LC=[['lc_type','type'],['lc_aut','auteurs'],['lc_an','annee'],['lc_tit','titre'],['lc_src','source'],['lc_pub','editeur'],['lc_vol','volume'],['lc_num','numero'],['lc_pg','pages'],['lc_doi','doi']];
 function lcObj(){const o={};for(const[i,k]of LC)o[k]=$('#'+i).value.trim();return o}
-function lcPrev(){$('#lcOut').innerHTML=apa(lcObj())}
+function lcPrev(){const o=lcObj(),c=citTexte(o)||(citL==='en'?{par:'(Smith & Jones, 2020)',phr:'Smith and Jones (2020)'}:{par:'(Smith et Jones, 2020)',phr:'Smith et Jones (2020)'});$('#lcOut').innerHTML=apa(o);
+ $('#lcTx').innerHTML=`Dans le texte : <b>${esc(c.par)}</b> ou, dans la phrase, <b>${esc(c.phr)}</b>`;
+ $('#lcAide').textContent=(citL==='en'?'En anglais : « & » entre parenthèses, « and » dans la phrase':'En français : « et » dans les deux cas')+'. À partir de trois auteurs, « et al. ». Citation directe : ajoutez la page, p. 45.'}
+for(const x of $$('[data-citl]')){x.value=citL;x.onchange=()=>{citL=x.value;try{localStorage.setItem('rjcCitL',citL)}catch{}$$('[data-citl]').forEach(y=>y.value=citL);lcPrev();refPrev();renderRef();renderFic()}}
 $('#lcForm').addEventListener('input',lcPrev);$('#lcForm').addEventListener('change',lcPrev);lcPrev();
 $('#lcCopy').onclick=async()=>{$('#lcMsg').textContent=await copyRich(apa(lcObj()))?'Copiée.':'Copie refusée.'};
 $('#lcAdd').onclick=async()=>{if(!uid||!db){$('#lcMsg').textContent='Connectez-vous pour enregistrer.';return}const o=lcObj();if(!o.titre){$('#lcMsg').textContent='Ajoutez au moins le titre.';$('#lc_tit').focus();return}
@@ -4302,6 +4314,7 @@ async function ctText(f,texte){const k=kindOf(f);if(k!=='docx'){const L=await do
 const CT_MAX=500000,CT_FORM=`Forme : Markdown simple. « # » pour les grandes parties, « ## » pour les sous-parties, « **gras** », listes « - » ou « 1. », tableaux « | a | b | » avec une ligne « |---|---| » sous l'en-tête et aucune barre verticale dans les cellules. Pas de bloc de code, pas de HTML, aucune phrase avant ou après le document demandé.
 Honnêteté : n'invente aucun chiffre, aucune page, aucune citation, aucune référence. Recopie les extraits exactement. Ce que tu ne peux pas vérifier dans le document est signalé « à vérifier ». Utilise la pagination imprimée du document si elle est visible, sinon la page du fichier ; sans page connue, donne la section.
 Sources et faits : dans un texte de remplacement, n'ajoute aucun auteur, organisme, année, chiffre, lieu ni résultat qui n'est pas dans le document. À la place, laisse un crochet à remplir par l'étudiant, par exemple [source, année] ou [chiffre à trouver]. N'affirme pas non plus un total ou un calcul sans l'avoir refait ligne par ligne.
+${RJ_CIT}
 Questions : termine chaque point faible par une ligne « QUESTIONS À L'ÉTUDIANT : », avec une à trois questions précises sur son sujet à lui, tirées des exigences de la partie concernée. Pour une problématique, nomme ce que le texte donne et ce qu'il ne donne pas : le réel, le normal, l'écart entre les deux, sa vérification, la contradiction.`;
 function ctParts(mode,lg){return mode==='critique'?[
  [1,'Rédige seulement : « # Appréciation générale », « # 1. Points forts », puis « # 3. Points faibles et propositions de correction » en entier, avec toutes les faiblesses importantes, chacune complète (point faible, proposition, tableau des modifications). Les autres parties seront demandées ensuite.'],
