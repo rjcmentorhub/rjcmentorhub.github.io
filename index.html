@@ -1182,6 +1182,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div id="stuOn" class="dash hide">
 <div class="side" id="stuTabs" role="tablist" aria-label="Espace étudiant">
 <button type="button" role="tab" data-st="ov" aria-selected="true">Aperçu</button>
+<button type="button" role="tab" data-st="trav" aria-selected="false">Mes documents de travail</button>
 <button type="button" role="tab" data-st="dep" aria-selected="false">Mes dépôts</button>
 <button type="button" role="tab" data-st="for" aria-selected="false">Ma formation</button>
 <button type="button" role="tab" data-st="fic" aria-selected="false">Fiches de lecture</button>
@@ -1196,6 +1197,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="dmain">
 
 <div class="stp on" id="st-ov">
+<div class="card row" style="justify-content:space-between;margin-bottom:20px"><div><h3 style="margin-bottom:4px">✍️ Mes documents de travail</h3><p class="mute small" style="margin:0" id="ovTrav">Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.</p></div><button type="button" class="btn sm" data-go2="trav">Ouvrir</button></div>
 <div class="stats" id="ovStats"></div>
 <div class="grid2">
 <div class="card" id="ovMentor"><h3>Mon mentor</h3><p class="mute">Chargement…</p></div>
@@ -1205,8 +1207,14 @@ Ne rien faire : 80 80 80</textarea></div>
 </div>
 </div>
 
+<div class="stp" id="st-trav">
+<div class="card" style="margin-bottom:20px"><h3>Travailler en ligne</h3><p class="mute small">Le document s'ouvre comme dans Word. Tout s'enregistre tout seul, et votre encadreur peut écrire dessus en même temps que vous.</p>
+<div class="row" id="travNew" style="gap:8px"><button type="button" class="btn sm" data-trn>Nouveau document</button><button type="button" class="btn ghost sm" data-tri>Importer un fichier Word</button><input type="file" accept=".docx" hidden data-trf><span class="small" data-tre role="status"></span></div></div>
+<div id="travList"><p class="mute">Chargement…</p></div>
+</div>
+
 <div class="stp" id="st-dep">
-<div class="card"><h3>Déposer un travail</h3><p class="mute small">Votre dépôt arrive directement chez votre mentor, qui vous répond ici. Fichiers acceptés : PDF ou image, 10 Mo au plus. Pour un fichier Word, enregistrez-le en PDF ou collez un lien Google Docs ou Drive.</p>
+<div class="card"><h3>Déposer un travail</h3><p class="mute small">Votre dépôt arrive directement chez votre mentor, qui vous répond ici. Fichiers acceptés : Word, PDF, PowerPoint ou image, 10 Mo au plus. Un lien Google Docs ou Drive marche aussi.</p>
 <form id="fDep">
 <div class="grid"><div><label class="req" for="d_t">Titre</label><input id="d_t" placeholder="Ex. : Problématique, version 2"></div><div><label for="d_type">Type de travail</label><select id="d_type"></select></div><div><label for="d_ses">Séance liée</label><select id="d_ses"><option value="">Aucune</option></select></div></div>
 <div><label for="d_m">Message à votre mentor</label><textarea id="d_m" style="min-height:80px" placeholder="Ce que vous voulez qu'il regarde en priorité"></textarea></div>
@@ -1434,7 +1442,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" integrity="sha384-+qAK62g9QN3/svEPVxD7iHwif8nebCQV1sf/iTpd2MAi6+M44jT/dtvLhVKmWuwg" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" integrity="sha384-1D+psA9+eBh0sZb1dZzMtrc8jF+cpBwReO4zJHZjsV8DapiJu8UfYWk9i47mMDeo" crossorigin="anonymous"></script>
-<script src="backend.js?v=20261225e"></script>
+<script src="backend.js?v=20261225f"></script>
 <script>
 /* ---- Contact: fill in real values ---- */
 const CONTACT={email:"rjcmentorhub@gmail.com",whatsapp:"+886 972 267 544"}; // e.g. whatsapp:"+50912345678"
@@ -1913,7 +1921,7 @@ function apa(r){r=r||{};const A=esc(authorsAPA(r.auteurs)),Y='('+esc(r.annee||'s
 
 /* ---- file viewer (submissions) ---- */
 function findSub(u,id){const d=(u===uid&&mySubs)?mySubs:subsAll[u];return (d?.items||[]).find(x=>x.id===id)}
-function subOpenBtn(i,u){return (i.fileUrl||i.lien||i.texte)?`<button class="btn navy sm" type="button" data-fv="${esc(u)}|${esc(i.id)}">${i.fileUrl||!i.lien?'Ouvrir et commenter':'Ouvrir'}${comNb(i,u)}</button>`:''}
+function subOpenBtn(i,u){return (i.fileUrl||i.lien||i.texte)?`<button class="btn navy sm" type="button" data-fv="${esc(u)}|${esc(i.id)}">${i.fileUrl||!i.lien?'Ouvrir et commenter':'Ouvrir'}${comNb(i,u)}</button>${travBtn(i,u)}`:''}
 // tout s'ouvre dans le lecteur « livre » ; hors du site (onglet, enregistrement) seulement si le téléchargement est autorisé pour ce document, ou pour un admin
 function openFile(i,com){if(!i)return;$('#fvTitle').textContent=i.titre||'';const body=$('#fvBody');body.innerHTML='';const fu=safeUrl(i.fileUrl),lu=safeUrl(i.lien),a=$('#fvOpen'),libre=!!i.dl||mesAdm(),t=document.createElement('p');t.className='fvtxt';
  const livre=(f,url)=>{t.textContent='Chargement…';const ouvre=async()=>f?rjLivre.fichier(await f,i,libre?url(await f):'',()=>t.isConnected,com):rjLivre.texte(i,com);return ouvre().then(ok=>{if(ok)closeFv()}).catch(e=>{console.warn('Lecteur',e);if(t.isConnected)t.textContent='Ce document ne peut pas être affiché pour le moment'+(e?.m?' : '+e.m:'')+'.'})};
@@ -2689,7 +2697,7 @@ function renderMine(){const b=$('#myApps');if(!myItems.length){b.innerHTML='<p>V
  b.innerHTML=myItems.slice().reverse().map(a=>{const s=myAppSt[a.id];const st=s?.statut||'Envoyée';return`<div class="li"><div class="row" style="justify-content:space-between"><b>${esc(a.typeTravail||'Demande')} · ${esc(a.besoins||'')}</b><span class="pill ${pillC(st)}">${esc(st)}</span></div><span class="small mute">Envoyée le ${esc(a.horodateur||fmtD(a.ts))}</span>${s?.message?`<p class="small" style="margin:6px 0 0"><b>Réponse de l'équipe :</b> ${esc(s.message)}</p>`:''}</div>`}).join('')}
 
 /* admin preview of a student's space */
-function applyView(){const u=viewAs;setTimeout(()=>window.rjLivre?.maj());if(u){mySubs={items:[...(subsAll[u]?.items||[])]};myRev={...(reviews[u]||{})};myMentor=assigns[u]?.mentorId||'';notifs=[...(notifAll[u]?.items||[])];myItems=[...(appsAll[u]||[])];myAppSt={...(appStAll[u]||{})}}
+function applyView(){const u=viewAs;if(u)travSuit(u);setTimeout(renderTrav);setTimeout(()=>window.rjLivre?.maj());if(u){mySubs={items:[...(subsAll[u]?.items||[])]};myRev={...(reviews[u]||{})};myMentor=assigns[u]?.mentorId||'';notifs=[...(notifAll[u]?.items||[])];myItems=[...(appsAll[u]||[])];myAppSt={...(appStAll[u]||{})}}
  else{mySubs=me.subs;myRev=me.rev;myMentor=me.mentor;notifs=me.notifs;myItems=me.app;myAppSt=me.appSt}
  $('#stuOn').classList.toggle('preview',!!u);if(u)$('#stuReg').classList.add('hide');else $('#stuReg').classList.toggle('hide',!!member);$('#pvNote').classList.toggle('hide',!u);if(u){$('#pvNote').innerHTML=`Aperçu en lecture seule de l'espace de <b>${esc(stuName(u))}</b>, tel que l'étudiant le voit. Ses fiches, références et tâches restent privées.`;if(['for','fic','ref','tac'].some(t=>$('#st-'+t).classList.contains('on'))||$('#st-emb').classList.contains('on'))showStu('ov')}
  renderOv();renderDep();renderMine();renderNotif();renderMsgStu()}
@@ -4389,6 +4397,38 @@ function openSub(u,id){const i=findSub(u,id);if(!i)return;const ap=viewAs&&u===u
   retire:k=>comEcrit(v,id,d=>({annots:(d.annots||[]).filter(n=>!(n.id===k&&n.by===uid))})),
   traite:(k,oui)=>comEcrit(v,id,d=>({traites:(d.traites||[]).filter(x=>x!==k).concat(oui?[k]:[])}))})}
 
+/* ---- documents de travail écrits à plusieurs (atelier.html) : atelier/<étudiant>/docs/<id> ---- */
+const travAll={},travOn={},travVu={};
+const travUrl=(u,d)=>'atelier.html#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d),travMs=t=>t?.toMillis?.()||0;
+// présent : dernier signe de vie depuis moins de 80 s (reçu en direct, ou selon l'horloge de cet ordinateur)
+const travIci=(d,k)=>{const x=d.la?.[k];if(!x||x.pause)return false;const v=travVu[d._id+k];return Math.abs(Date.now()-travMs(x.at))<80000||(v?.direct&&Date.now()-v.t<80000)};
+const travGens=d=>Object.entries(d.la||{}).filter(([k])=>k!==uid&&travIci(d,k)).map(x=>x[1]);
+const travLa=u=>(travAll[u]||[]).some(d=>travIci(d,u));
+function travSuit(u){travOn[u]??=db.collection('atelier/'+u+'/docs').onSnapshot(s=>{const L=docs(s).sort((a,b)=>Math.max(travMs(b.maj?.at),b.ts||0)-Math.max(travMs(a.maj?.at),a.ts||0));for(const d of L)for(const[k,x]of Object.entries(d.la||{})){const c=d._id+k,t=travMs(x.at);if(!travVu[c]||travVu[c].at!==t)travVu[c]={at:t,t:Date.now(),direct:!!travVu[c]}}travAll[u]=L;renderTrav();travMaj()},()=>{travAll[u]=null;renderTrav();travMaj()});return()=>{if(u!==uid){travOn[u]?.();delete travOn[u]}}}
+function travListe(u){const L=travAll[u];if(L===null)return'<p class="mute small">Documents indisponibles pour le moment.</p>';if(!L)return'<p class="mute small">Chargement…</p>';if(!L.length)return'<p class="mute small">Aucun document de travail pour le moment.</p>';
+ return L.map(d=>{const G=travGens(d),m=d.maj;return`<div class="li"><div class="row" style="justify-content:space-between;gap:8px"><span><b>${esc(d.titre||'Sans titre')}</b><br><span class="small mute">${m?`Modifié le ${esc(fmtD(travMs(m.at)||Date.now()))} par ${esc(m.nom)}`:`Créé le ${esc(fmtD(d.ts))}`}</span>${G.map(g=>`<br><span class="small" style="color:var(--ok);font-weight:600">● ${esc(g.nom)} est dans le document</span>`).join('')}</span><span class="row" style="gap:6px"><a class="btn navy sm" target="_blank" rel="noopener" href="${esc(travUrl(u,d._id))}">Ouvrir et travailler</a>${u===uid||mesAdm()?`<button type="button" class="btn ghost sm" data-trx="${esc(u+'|'+d._id)}">Supprimer</button>`:''}</span></div></div>`}).join('')}
+// Espace mentor : seulement ces deux endroits, pour ne pas effacer un message en cours d'écriture
+function travMaj(){for(const b of $$('[data-trl]'))if(!b.querySelector('[data-c="1"]'))b.innerHTML=travListe(b.dataset.trl);for(const b of $$('[data-trla]'))b.innerHTML=travBadge(b.dataset.trla)}
+const travBadge=u=>travLa(u)?' · <b style="color:var(--ok)">● travaille en ligne en ce moment</b>':'';
+function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
+setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
+// dépôt Word : on travaille sur une copie, le dépôt lui-même ne change pas
+const travBtn=(i,u)=>/\.docx$/i.test(i.fileName||'')&&String(i.fileUrl||'').startsWith('fb:')?`<button class="btn sm" type="button" data-trd="${esc((viewAs&&u===uid?viewAs:u)+'|'+i.id)}">✍️ Travailler dessus</button>`:'';
+async function travCree(u,o){const id=nid(),r=db.doc('atelier/'+u+'/docs/'+id),nom=(u===uid?member?.nom:mesMem[u]?.nom||members.find(m=>m._id===u)?.nom||subsAll[u]?.nom)||'';await r.set({titre:'Document sans titre',src:'',...o,nom,v:'1',ts:Date.now(),par:uid,versions:[]});
+ if(u===uid)window.rjcNotify?.({kind:'Document de travail créé',nom,email:member?.email||'',tel:member?.tel||'',detail:(o.titre||'Document sans titre')+'\nÀ ouvrir dans l\'Espace mentor, « Documents de travail ».'});else pushNotif(u,{kind:'Document',titre:o.titre||'Document sans titre',statut:'Document',message:'Votre encadreur a ouvert un document de travail avec vous. Il est dans Mes documents de travail.'}).catch(()=>{});
+ location.href=travUrl(u,id)}
+const travU=b=>b.closest('[data-mesu]')?.dataset.mesu||viewAs||uid;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-trn],[data-tri],[data-trd],[data-trx]');if(!b||!db||!uid)return;const er=b.closest('.row')?.querySelector('[data-tre]'),dit=t=>{if(er)er.textContent=t;else b.textContent=t};
+ if('tri'in b.dataset){b.parentElement.querySelector('[data-trf]').click();return}
+ if(b.dataset.trx){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer la suppression';return}const[u,id]=splitKey(b.dataset.trx),r=db.doc('atelier/'+u+'/docs/'+id);b.disabled=true;b.textContent='Suppression…';
+  try{const d=(await r.get()).data(),as=await getAssets();for(const c of['u','p'])for(;;){const s=await r.collection(c).limit(300).get();if(s.empty)break;const t=db.batch();s.docs.forEach(x=>t.delete(x.ref));await t.commit()}await r.delete();const F=new Set((d?.versions||[]).map(x=>x.src));if(!d?.dep&&d?.src)F.add(d.src);for(const f of F)as?.delete(String(f).slice(3)).catch(()=>{})}catch{b.textContent='Échec'}return}
+ if(viewAs&&!b.closest('[data-mesu]')&&!mesAdm())return;b.disabled=true;
+ try{if('trn'in b.dataset)await travCree(travU(b),{});
+  else{const[u,id]=splitKey(b.dataset.trd),x=(travAll[u]||[]).find(d=>d.dep===id);if(x){location.href=travUrl(u,x._id);return}const i=(u===uid?me.subs:subsAll[u])?.items?.find(y=>y.id===id);if(i)await travCree(u,{titre:i.titre||i.fileName,src:i.fileUrl,dep:id})}}
+ catch(x){console.warn('Document de travail',x);dit('Création impossible, réessayez.')}b.disabled=false});
+document.addEventListener('change',async e=>{const c=e.target.closest('[data-trf]');if(!c||!c.files[0])return;const f=c.files[0],er=c.parentElement.querySelector('[data-tre]'),u=travU(c);c.value='';if(!/\.docx$/i.test(f.name)){er.textContent='Choisissez un fichier Word (.docx). Un ancien .doc doit d\'abord être enregistré en .docx.';return}er.textContent='Envoi du fichier…';
+ try{const up=await(await getAssets()).upload(f,u===uid?{}:{for:u});await travCree(u,{titre:f.name.replace(/\.docx$/i,''),src:up.url})}catch(x){er.textContent=x?.message||'Envoi impossible, réessayez.'}});
+
 /* ---- Espace du mentor : ses étudiants (affectés par l'admin), leurs dépôts, leur avancement, leurs messages ---- */
 // shortcut: pas de pièce jointe pour le mentor (ses fichiers ne seraient pas lisibles par l'étudiant), à ouvrir si on donne aux mentors un rôle dans roles/.
 // Les règles Firebase ne laissent lire au mentor que les étudiants dont assign/<uid>.mentorUid est le sien.
@@ -4399,7 +4439,7 @@ function mesBoot(){if(!uid)return;const who=isMentor()&&!mesWho?uid:mesWho||ment
  mesQ?.off?.();mesOff.forEach(f=>f());mesOff=[];mesU=[];mesWho=who;const q={who};mesQ=q;
  q.off=db.collection('assign').where('mentorUid','==',who).onSnapshot(s=>{if(mesQ!==q)return;mesOff.forEach(f=>f());mesOff=[];mesU=s.docs.map(d=>d.id);
   for(const u of mesU){const on=(c,set)=>mesOff.push(db.doc(c+'/'+u).onSnapshot(d=>{set(d.exists?d.data():null);renderMes()},()=>{}));
-   on('members',v=>mesMem[u]=v||{});on('subs',v=>subsAll[u]=v||{items:[]});on('review',v=>reviews[u]=v||{});on('msg',v=>msgAll[u]=v||{});on('notif',v=>notifAll[u]=v||{items:[]});on('mdocs',v=>mesDocs[u]=v||{items:[]})}
+   on('members',v=>mesMem[u]=v||{});on('subs',v=>subsAll[u]=v||{items:[]});on('review',v=>reviews[u]=v||{});on('msg',v=>msgAll[u]=v||{});on('notif',v=>notifAll[u]=v||{items:[]});on('mdocs',v=>mesDocs[u]=v||{items:[]});mesOff.push(travSuit(u))}
   renderMes()},()=>{$('#mesList').innerHTML='<p class="mute">Liste indisponible pour le moment.</p>'})}
 const mesOpen=new Set();
 function renderMes(){window.rjLivre?.maj();const ok=isMentor()||mesAdm();$('#navMen').classList.toggle('hide',!ok);$('#menTabs').classList.toggle('hide',!ok);const box=$('#mesList');
@@ -4409,9 +4449,9 @@ function renderMes(){window.rjLivre?.maj();const ok=isMentor()||mesAdm();$('#nav
  if(!mesU.length){box.innerHTML='<p class="mute">Aucun étudiant affecté pour le moment. L\'administrateur les affecte dans Administration, onglet « Mentors et dépôts », bouton « ➕ Ajouter un mentor / affecter un étudiant ».</p>';return}
  box.innerHTML=mesU.map(u=>{const m=mesMem[u]||{},L=(subsAll[u]?.items||[]).slice().sort((a,b)=>b.ts-a.ts),R=reviews[u]||{},st=i=>R[i.id]?.statut||'Reçu';
   const M=(msgAll[u]?.items||[]).slice(-15),nv=(msgAll[u]?.items||[]).filter(x=>x.from!=='equipe'&&x.at>(msgAll[u]?.seenEq||0)).length,tel=String(m.tel||'').replace(/\D/g,'');
-  return`<details class="card" style="margin-bottom:12px" data-mesu="${esc(u)}" ${mesOpen.has(u)?'open':''}><summary style="cursor:pointer"><b>${esc(m.nom||subsAll[u]?.nom||'(sans nom)')}</b> <span class="small mute">· ${esc([m.filiere,m.etab,m.niveau].filter(Boolean).join(' · '))}</span><br><span class="small">${L.length} dépôt(s) · ${L.filter(i=>st(i)==='Validé').length} validé(s) · <b>${L.filter(i=>st(i)==='Reçu').length} à lire</b>${nv?` · <b style="color:var(--acc2)">${nv} message(s) non lu(s)</b>`:''}</span></summary>
+  return`<details class="card" style="margin-bottom:12px" data-mesu="${esc(u)}" ${mesOpen.has(u)?'open':''}><summary style="cursor:pointer"><b>${esc(m.nom||subsAll[u]?.nom||'(sans nom)')}</b> <span class="small mute">· ${esc([m.filiere,m.etab,m.niveau].filter(Boolean).join(' · '))}</span><br><span class="small">${L.length} dépôt(s) · ${L.filter(i=>st(i)==='Validé').length} validé(s) · <b>${L.filter(i=>st(i)==='Reçu').length} à lire</b><span data-trla="${esc(u)}">${travBadge(u)}</span>${nv?` · <b style="color:var(--acc2)">${nv} message(s) non lu(s)</b>`:''}</span></summary>
   <p class="small">${esc(m.email||'')}${tel?` · <a href="https://wa.me/${tel}" target="_blank" rel="noopener">WhatsApp ${esc(m.tel)}</a>`:''}</p>
-  <div class="mdep"><h3>Dépôts</h3>${L.length?L.map(i=>`<div class="li"><div class="row" style="justify-content:space-between;gap:8px"><span><b>${esc(i.titre||'Sans titre')}</b> <span class="small mute">· ${esc(i.type||'')} · ${esc(fmtD(i.ts))}</span></span><span class="pill ${pillC(st(i))}">${esc(st(i))}</span></div>
+  <div class="mdep"><h3>✍️ Documents de travail</h3><div data-trl="${esc(u)}">${travListe(u)}</div><div class="row" style="gap:6px;margin:6px 0 16px"><button type="button" class="btn ghost sm" data-trn>Nouveau document</button><button type="button" class="btn ghost sm" data-tri>Importer un fichier Word</button><input type="file" accept=".docx" hidden data-trf><span class="small" data-tre role="status"></span></div><h3>Dépôts</h3>${L.length?L.map(i=>`<div class="li"><div class="row" style="justify-content:space-between;gap:8px"><span><b>${esc(i.titre||'Sans titre')}</b> <span class="small mute">· ${esc(i.type||'')} · ${esc(fmtD(i.ts))}</span></span><span class="pill ${pillC(st(i))}">${esc(st(i))}</span></div>
    <div class="row" style="gap:6px;margin-top:6px">${subOpenBtn(i,u)}${isMentor()&&(i.fileUrl||i.texte)?`<button type="button" class="btn ghost sm" data-ctdep="${esc(i.id)}">Critiquer</button>`:''}<select data-mst aria-label="Statut de ${esc(i.titre||'ce dépôt')}">${['Reçu',...ACT_DEP.map(a=>a[0])].map(v=>`<option ${v===st(i)?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-mcom placeholder="Commentaire pour l'étudiant" value="${esc(R[i.id]?.commentaire||'')}" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-mrev="${esc(i.id)}">Enregistrer</button></div></div>`).join(''):'<p class="mute small">Aucun dépôt pour le moment.</p>'}
   <h3 style="margin-top:16px">Documents pour l'étudiant</h3><p class="small mute" style="margin:0 0 6px">Visibles par cet étudiant seulement, dans son espace.</p>${(mesDocs[u]?.items||[]).slice().reverse().map(x=>`<div class="li row" style="justify-content:space-between;gap:6px"><span><b>${esc(x.titre)}</b> <span class="small mute">· ${esc(fmtD(x.at))}</span> <span class="pill ${x.visible?'Validé':'Reçu'}">${x.visible?'Visible':'Masqué'}</span></span><span class="row" style="gap:6px"><button type="button" class="btn ghost sm" data-mdo="${esc(x.id)}">Ouvrir</button><button type="button" class="btn ghost sm" data-mdv="${esc(x.id)}">${x.visible?'Masquer':'Afficher'}</button><button type="button" class="btn ghost sm" data-mdx="${esc(x.id)}">Supprimer</button></span></div>`).join('')||'<p class="mute small">Aucun document envoyé.</p>'}
   <div class="row" style="gap:6px;margin-top:6px"><input data-mdt placeholder="Titre du document" aria-label="Titre du document" style="flex:1;min-width:150px"><input type="file" data-mdf aria-label="Fichier à envoyer" accept="application/pdf,.docx,.pptx,.txt,image/*"><button type="button" class="btn sm" data-mdsend>Envoyer</button><span class="small" data-mderr role="status"></span></div>
@@ -4499,6 +4539,7 @@ ready.then(()=>{
   db.doc('pubReview/'+uid).onSnapshot(s=>{myPubRev=s.exists?{...s.data()}:{};renderPubMine()},()=>{});
   db.doc('assign/'+uid).onSnapshot(s=>{me.mentor=s.exists?s.data().mentorId||'':'';applyView()},()=>{});
   db.doc('subs/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;const d=s.exists?s.data():{};me.subs={...d,items:[...(d.items||[])]};applyView();renderNotif();aiResume();},()=>{$('#depList').textContent='Dépôts indisponibles.'});
+  travSuit(uid);
   db.doc('review/'+uid).onSnapshot(s=>{me.rev=s.exists?{...s.data()}:{};applyView()},()=>{});
   db.doc('notif/'+uid).onSnapshot(s=>{me.notifs=s.exists?[...(s.data().items||[])]:[];applyView()},()=>{});
   db.doc('msg/'+uid).onSnapshot(s=>{msgMine=s.exists?{...s.data()}:null;renderMsgStu()},()=>{});

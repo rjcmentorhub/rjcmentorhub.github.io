@@ -125,6 +125,7 @@ const services = { user, db, assets, downloads };
 window.claude = { use: async k => k === 'sample' ? (await me && RECAPTCHA ? sample : null) : services[k] ?? null };
 
 /* ---- connexion ---- */
+if (!document.getElementById('authBtn')) return; // atelier.html : seulement les services, pas la fenêtre de connexion
 const dlg = document.createElement('dialog');
 dlg.className = 'login'; dlg.setAttribute('aria-labelledby', 'lgT');
 dlg.innerHTML = `<form class="fcard"><h2 id="lgT" style="margin:0"></h2>
