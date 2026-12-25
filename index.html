@@ -1993,7 +1993,10 @@ Questions : ce paragraphe fait-il avancer la démonstration ? Que perdrait-on en
 const RJ_METHQ='Exigences méthodologiques de RJC MentorHub, tirées de ses cours. Passe en revue toutes les parties présentes dans le travail, sans te limiter à la problématique : pour chacune, vérifie ce qui est attendu, dis précisément ce qui manque et pose à l\'étudiant, à propos de son sujet à lui, les questions qui l\'aideront à le trouver. Les questions ci-dessous sont des modèles : choisis les plus utiles et adapte-les, ne les recopie pas toutes. Tiens compte du type et du niveau du document : ne reproche pas l\'absence d\'une partie qu\'il n\'a pas à contenir.\n\n'+RJ_METH;
 /* texte d'un document de Méthodologie : c'est lui que l'IA consulte ; un PDF devient aussi lisible page par page sur le site */
 const JSZ=['jszip@3.10.2/dist/jszip.min.js','f4ObLUaIuEXBBev10vmAMHX5HqD+cr2qwXbDoE3T0sE='];
-async function pptxPages(f){await addJs(...JSZ);const z=await JSZip.loadAsync(await f.arrayBuffer()),n=p=>+p.match(/(\d+)\.xml$/)[1],S=Object.keys(z.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)).sort((a,b)=>n(a)-n(b)),o=[];
+async function pptxPages(f){await addJs(...JSZ);const z=await JSZip.loadAsync(await f.arrayBuffer()),n=p=>+p.match(/(\d+)\.xml$/)[1],o=[],lis=async p=>new DOMParser().parseFromString(await z.file(p)?.async('string')||'<x/>','text/xml');
+ // ordre d'affichage des diapositives, qui n'est pas toujours celui des noms de fichiers
+ let S=Object.keys(z.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)).sort((a,b)=>n(a)-n(b));const rel={};for(const x of(await lis('ppt/_rels/presentation.xml.rels')).getElementsByTagName('Relationship'))rel[x.getAttribute('Id')]=x.getAttribute('Target').replace(/^\/ppt\/|^/,'ppt/');
+ const V=[...(await lis('ppt/presentation.xml')).getElementsByTagName('p:sldId')].map(x=>rel[x.getAttribute('r:id')]).filter(p=>z.files[p]);if(V.length)S=V;
  for(const p of S){const x=new DOMParser().parseFromString(await z.files[p].async('string'),'text/xml');o.push([...x.getElementsByTagName('a:p')].map(a=>[...a.getElementsByTagName('a:t')].map(t=>t.textContent).join('')).filter(t=>t.trim()&&!/^\d{1,3}$/.test(t.trim())).join('\n'))}
  return o}
 const pptxText=async f=>(await pptxPages(f)).join('\n\n');
@@ -4394,7 +4397,7 @@ const aiBusy=new Set(),aiKo={};
 function aiShow(u,id){if(u===uid)renderDep();else renderMes();const b=$('#mdAi'),s=findSub(u,id);if(b&&s)b.innerHTML=aiBlock(s,true,u)}
 async function runSubAi(u,item,file){const key=u+'|'+item.id;if(aiBusy.has(key)||(u===uid&&viewAs))return false;aiBusy.add(key);delete aiKo[key];aiShow(u,item.id);let patch;
  try{const s=await getSample();if(!s)throw{m:'assistant indisponible'};const f=file||(item.fileUrl?await fileObj(item.fileUrl):null),k=kindOf(f);let L=await docBlocks(f,item.texte);const m={role:'user'};
-  if(L.join('').replace(/\s/g,'').length<200){if(k==='docx'||k==='txt'||k==='pptx')throw{m:'texte trop court pour être commenté'};L=[];m.file={mimeType:f.type||'application/pdf',data:await b64(f)}} // PDF scanné ou image : Gemini le regarde directement
+  if(L.join('').replace(/\s/g,'').length<(k==='pdf'||k==='img'?200:40)){if(k==='docx'||k==='txt'||k==='pptx')throw{m:'texte trop court pour être commenté'};L=[];m.file={mimeType:f.type||'application/pdf',data:await b64(f)}} // PDF scanné ou image : Gemini le regarde directement
   const T=[item.titre,...L].join('\n'),mu=mentorDe(u),style=await styleOf(mu),B=mu===uid&&u!==uid?(await ctBase(T,false)).q:'',G=(await ctMethodo(T,40000)).p,{q,cut}=markPrompt(L,k,{titre:item.titre,type:item.type,message:item.message,style},B+G);m.content=q;
   const t=(await s([m],{json:true})).text,r=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
   const notes=(Array.isArray(r.commentaires)?r.commentaires:[]).filter(c=>c?.commentaire).slice(0,30).map(c=>({p:Math.max(1,parseInt(c.n)||1),q:String(c.extrait||'').slice(0,300),c:String(c.commentaire).slice(0,1200)}));
