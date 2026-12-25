@@ -19,7 +19,7 @@ const CSS = `
 .lv-mk.fait{opacity:.35}.lv-mk.essai{background:rgba(255,184,77,.5);pointer-events:none}
 #lv.pose .lv-i{cursor:crosshair}#lv.pose .lv-book,#lv.pose .lv-col{touch-action:none}#lv.pose .lv-mk:not(.essai){pointer-events:none}
 @media(max-width:760px){.lv-corps{flex-direction:column}.lv-p{width:auto;height:46%;border-left:0;border-top:1px solid var(--line)}#lv.pose .lv-p{height:auto}#lv.pose .lv-p .ls{display:none}}`;
-const ROLE = { ia: 'Commentaire automatique', etudiant: 'Étudiant', encadreur: 'Encadreur' };
+const ROLE = { ia: 'Brouillon', etudiant: 'Étudiant', encadreur: 'Encadreur' };
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e };
 const bout = (x, f) => { const b = el('button', '', x); b.type = 'button'; b.onclick = e => { e.stopPropagation(); f(b) }; return b };
 
