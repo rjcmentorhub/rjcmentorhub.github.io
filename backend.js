@@ -128,13 +128,17 @@ const dlg = document.createElement('dialog');
 dlg.className = 'login'; dlg.setAttribute('aria-labelledby', 'lgT');
 dlg.innerHTML = `<form class="fcard"><h2 id="lgT" style="margin:0"></h2>
 <div><label for="lgE">Adresse e-mail</label><input id="lgE" type="email" required autocomplete="username"></div>
-<div><label for="lgP">Mot de passe</label><input id="lgP" type="password" required minlength="8"></div>
+<div><label for="lgP">Mot de passe</label><input id="lgP" type="password" required minlength="8">
+<label for="lgV" style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:400;cursor:pointer"><input id="lgV" type="checkbox" style="width:18px;height:18px;margin:0;flex:none"> Afficher le mot de passe</label></div>
 <fieldset id="lgWho" style="border:0;padding:0;margin:0"><legend class="q req" style="padding:0">Vous êtes</legend><div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${document.getElementById('r_prof').innerHTML.replace(/r_profil/g, 'lgProf').replace(' checked', ' required')}</div></fieldset>
 <p class="err" id="lgErr" role="status"></p>
 <div class="row" style="gap:8px"><button class="btn" id="lgOk"></button><button class="btn ghost" type="button" id="lgX">Fermer</button></div>
 <div class="row" style="gap:8px"><button class="btn ghost sm" type="button" id="lgSw"></button><button class="btn ghost sm" type="button" id="lgF">Mot de passe oublié ?</button></div></form>`;
 document.body.append(dlg);
 const $ = id => dlg.querySelector('#' + id);
+const voir = v => { $('lgV').checked = v; $('lgP').type = v ? 'text' : 'password' };
+$('lgV').onchange = e => voir(e.target.checked);
+dlg.addEventListener('close', () => voir(false)); // jamais laissé lisible à la réouverture
 let creating = false;
 function mode(c) {
   creating = c; $('lgErr').textContent = '';
@@ -151,7 +155,10 @@ $('lgSw').onclick = () => mode(!creating);
 $('lgX').onclick = () => dlg.close();
 $('lgF').onclick = async () => {
   if (!$('lgE').reportValidity()) return;
-  try { await auth.sendPasswordResetEmail($('lgE').value.trim()); $('lgErr').textContent = 'Si un compte existe, un e-mail vient de partir. Regardez aussi dans les spams.' } catch (e) { fail(e) }
+  const m = $('lgE').value.trim(), b = $('lgF'); b.disabled = true; $('lgErr').textContent = 'Envoi…';
+  // Firebase répond « envoyé » même si aucun compte n'utilise cette adresse : le message doit le dire
+  try { await auth.sendPasswordResetEmail(m); $('lgErr').textContent = 'Demande envoyée pour ' + m + '. Si un compte existe avec cette adresse, l\'e-mail arrive de noreply@rjc-mentorhub.firebaseapp.com : regardez aussi dans les spams. Rien après quelques minutes ? Le compte utilise sans doute une autre adresse.' } catch (e) { fail(e) }
+  b.disabled = false;
 };
 dlg.querySelector('form').onsubmit = async e => {
   e.preventDefault(); const m = $('lgE').value.trim(), p = $('lgP').value; $('lgOk').disabled = true;
