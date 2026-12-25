@@ -157,7 +157,7 @@ $('lgF').onclick = async () => {
   if (!$('lgE').reportValidity()) return;
   const m = $('lgE').value.trim(), b = $('lgF'); b.disabled = true; $('lgErr').textContent = 'Envoi…';
   // Firebase répond « envoyé » même si aucun compte n'utilise cette adresse : le message doit le dire
-  try { await auth.sendPasswordResetEmail(m); $('lgErr').textContent = 'Demande envoyée pour ' + m + '. Si un compte existe avec cette adresse, l\'e-mail arrive de noreply@rjc-mentorhub.firebaseapp.com : regardez aussi dans les spams. Rien après quelques minutes ? Le compte utilise sans doute une autre adresse.' } catch (e) { fail(e) }
+  try { await auth.sendPasswordResetEmail(m); $('lgErr').textContent = 'Demande envoyée pour ' + m + '. Si un compte existe avec cette adresse, l\'e-mail arrive de rjcmentorhub@gmail.com : regardez aussi dans les spams. Rien après quelques minutes ? Le compte utilise sans doute une autre adresse.' } catch (e) { fail(e) }
   b.disabled = false;
 };
 dlg.querySelector('form').onsubmit = async e => {
