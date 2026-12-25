@@ -253,6 +253,18 @@ $('zone').addEventListener('click', e => { const c = document.elementsFromPoint(
 $('zone').addEventListener('scroll', () => { if (!$('bulle').hidden && Date.now() - bulleA > 400) fermeBulle() }, { passive: true }); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('bulle').hidden) { fermeBulle(); vue()?.focus() } else if (e.key === 'F7') { e.preventDefault(); $('bOrt').click() } else if (!$('bulle').contains(e.target)) fermeBulle() }, true);
 for (const c of 'éèêëàâçùûîïôœæÉÈÊÀÂÇÎÔŒ«»’–…°€') { const b = el('button', '', c); b.type = 'button'; b.title = 'Insérer ' + c; b.onmousedown = e => e.preventDefault(); b.onclick = () => { const v = vue(); if (!v) return; v.dispatch(v.state.tr.insertText(c)); v.focus() }; $('accents').append(b) }
 $('bAcc').onclick = () => { const o = $('accents').hidden = !$('accents').hidden; $('bAcc').setAttribute('aria-expanded', !o); vue()?.focus() };
+/* assistant de l'encadreur : commentaires à vérifier dans ce document, ou critique dans un fichier Word à part.
+   Il tourne dans index.html (ia-cadre.js) ; le document et l'étudiant ne reçoivent rien avant « Sauvegarder ». */
+const fermeAss = () => { $('ass').hidden = true; $('bAss').setAttribute('aria-expanded', false) };
+$('bAss').onclick = () => { const o = $('ass').hidden = !$('ass').hidden; $('bAss').setAttribute('aria-expanded', !o) };
+addEventListener('click', e => { if (!$('ass').hidden && e.target !== $('bAss')) fermeAss() });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ass').hidden) { fermeAss(); $('bAss').focus() } });
+async function assiste(debut, f) { const t0 = Date.now(); let pas = debut; const dit = () => avis(pas + ' (' + Math.round((Date.now() - t0) / 1000) + ' s) Vous pouvez continuer à travailler, gardez cette page ouverte.'), h = setInterval(dit, 1000); $('bAss').disabled = true; dit(); let fin;
+  try { fin = await f(await rjIACadre(), { u: U, id: BR, file: await exporte(), titre: M.titre || 'Document' }, t => { pas = t.replace(/ : [\d\s]+ caractères$/, '') }) } catch (e) { console.warn('Assistant', e); fin = autreTxt() || (e?.m ? e.m[0].toUpperCase() + e.m.slice(1) : 'L\'assistant n\'a pas pu terminer, réessayez.') }
+  clearInterval(h); $('bAss').disabled = false; avis(fin, fermeAvis()) }
+const commente = () => assiste('Préparation des commentaires…', async (ia, o) => { const b = await ia.commenter(o); mesBr = { ...mesBr, [BR]: b }; panneau('com'); const n = b.notes.length; return n + (n > 1 ? ' commentaires prêts' : ' commentaire prêt') + ' à droite. Vous seul les voyez : corrigez-les, puis cliquez sur Sauvegarder.' });
+$('bAsC').onclick = () => { const n = brDe()?.notes.length; if (n) confirme('Refaire les commentaires ? ' + (n > 1 ? 'Les ' + n + ' commentaires préparés et pas encore envoyés seront remplacés.' : 'Le commentaire préparé et pas encore envoyé sera remplacé.'), 'Refaire', commente); else commente() };
+$('bAsW').onclick = () => assiste('Lecture du document…', async (ia, o, say) => { const r = await ia.critiquer({ ...o, say }); await downloads.save({ filename: r.nom, data: r.blob }); return 'Critique téléchargée : ' + r.nom + '.' + (r.garde ? ' Elle est aussi dans « Mes critiques gardées ». ' : ' ') + 'L\'étudiant ne la voit pas.' });
 $('bPlus').onclick = () => { const o = $('plus').hidden = !$('plus').hidden; $('bPlus').setAttribute('aria-expanded', !o) };
 addEventListener('click', e => { if (!$('plus').hidden && e.target !== $('bPlus')) { $('plus').hidden = true; $('bPlus').setAttribute('aria-expanded', false) } });
 
@@ -307,7 +319,7 @@ function dessineCom() { if (!fiches) return; const n = listeCom().filter(x => !x
   rangees = rangeCom(); fiches.dessine(rangees, courant, brouillon); if (depR.commentaire && !brDe()) { const d = el('details', 'appr'), p = el('p', '', depR.commentaire); d.open = apprOuvert; d.ontoggle = () => { apprOuvert = d.open }; d.append(el('summary', '', 'Appréciation générale' + (depR.statut ? ' · ' + depR.statut : '')), p); $('coteL').prepend(d) } if (!rangees.length && !brouillon && !brDe()) $('coteL').append(el('p', 'mute', 'Aucun commentaire pour le moment. Choisissez un passage dans le texte, puis cliquez sur « Commenter ».')); C.vu() }
 function choisitCom(id) { courant = id; const n = rangees.find(x => x.id === id); for (const d of $('coteL').querySelectorAll('.lv-c')) d.classList.toggle('on', d.dataset.id === id); if (n?.lieu) vaLieu(n.lieu[0], Math.max(n.lieu[1], n.lieu[0] + 1)) }
 let bientotCom = null; const majCom = () => { bientotCom ??= setTimeout(() => { bientotCom = null; dessineCom() }, 700) };
-async function suisCommentaires() { contexte(); ydoc.on('update', majCom); sd.on('comments-update', majCom);
+async function suisCommentaires() { contexte(); $('assM').hidden = etudiant; ydoc.on('update', majCom); sd.on('comments-update', majCom);
   const o = []; if (!etudiant) { o.push(new Promise(y => db.doc('data/users/' + moi + '/iaBr').onSnapshot(s => { mesBr = s.data()?.m || {}; majCom(); y() }, y))); }
   if (DEP) o.push(new Promise(y => db.doc('subs/' + U).onSnapshot(s => { depS = (s.data()?.items || []).find(x => x.id === DEP) || null; majCom(); y() }, y)), new Promise(y => db.doc('review/' + U).onSnapshot(s => { depR = s.data()?.[DEP] || {}; majCom(); y() }, y)));
   await Promise.all(o); if (signe && depR.annots?.some(n => n.by === moi && n.nom !== signe)) depEcrit(d => ({ annots: (d.annots || []).map(n => n.by === moi ? { ...n, nom: signe } : n) })).catch(() => {});
