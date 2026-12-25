@@ -5,7 +5,8 @@ const CONFIG = { apiKey: 'AIzaSyA03wzJdBXvthkFLoAsngy7HXFhjoQvmC0', authDomain: 
 const PART = 700 * 1024, MAX = 10 * 1024 * 1024;
 // Seuls ces types sont acceptés et rouverts : un fichier HTML ou SVG s'exécuterait avec la session de l'admin.
 const TYPES = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', txt: 'text/plain',
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
 const typeOf = n => TYPES[String(n).split('.').pop().toLowerCase()];
 
 const cfg = window.RJC_CONFIG || CONFIG;
@@ -39,7 +40,7 @@ const user = {
 const assets = {
   async upload(file, o = {}) { // o.for : uid de l'étudiant qui peut lire ce fichier ; o.pub : fichier d'une publication, lisible par tous. Sinon privé.
     const type = typeOf(file.name);
-    if (!type) throw { code: 'unsupported_type', message: 'Type de fichier refusé : envoyez un PDF, une image, un .docx ou un .txt.' };
+    if (!type) throw { code: 'unsupported_type', message: 'Type de fichier refusé : envoyez un PDF, un Word (.docx), un PowerPoint (.pptx), une image ou un .txt.' };
     if (file.size > MAX) throw { code: 'unsupported_type', message: 'Fichier trop lourd : 10 Mo au maximum.' };
     const u = auth.currentUser, ref = db.collection('files').doc(), n = Math.ceil(file.size / PART);
     await ref.set({ owner: u.uid, pub: !!o.pub && !o.for && await user.canEdit(), name: file.name, size: file.size, n, at: Date.now(), ...(o.for ? { for: String(o.for) } : {}) });

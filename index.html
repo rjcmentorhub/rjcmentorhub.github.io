@@ -360,7 +360,6 @@ ol.plan li{margin:0 0 12px}
 body.intern #dbTabs [data-t=mem],body.intern #dbTabs [data-t=acc],body.intern #dbTabs [data-t=ia],body.intern #t-mem,body.intern #t-acc,body.intern #t-ia,body.intern #demoDel,body.intern label[for=dbFile],body.intern #pubMgr,body.intern #libAdmin,body.intern #bibAdmin,body.intern #libAdminNote,body.intern [data-pub],body.intern [data-del],body.intern [data-to],body.intern [data-bdel],body.intern [data-pdel],body.intern [data-role],body.intern [data-stg],body.intern #dbTabs [data-t=pub]{display:none!important}
 #vBody{display:block;overflow-y:auto;position:relative;outline:0}.vp{position:relative;width:calc(min(1000px,100%)*var(--z,1));margin:0 auto 14px;aspect-ratio:var(--r,1/1.414);background:#1b2648;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}#vBody .vp img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0}
 .pro [data-st="for"],.pro [data-go="for"],.pro .tfe{display:none}
-.mk{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:12px;width:100%;max-width:1400px;min-height:0}.mkdoc{overflow:auto;background:#fff;color:#111;border-radius:8px;position:relative}.mkdoc>img{display:block;margin:auto}.mkl{overflow:auto;background:var(--card);color:var(--ink);border-radius:8px;padding:12px}.mkc{display:block;width:100%;text-align:left;font:inherit;font-size:15px;color:inherit;background:none;border:1.5px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px;cursor:pointer}.mkc.on{border-color:var(--acc)}.mkc b{display:inline-block;min-width:22px;text-align:center;background:#d9482b;color:#fff;border-radius:11px;margin-right:6px;font-size:13px;line-height:22px}.mkc q{font-size:13px;color:var(--mute)}.mkc span{display:block;margin-top:6px}.mkp{position:relative;max-width:1000px;margin:0 auto 12px;border-bottom:1px solid #ccc}.mkp canvas{display:block;width:100%;height:100%}.mkp mark{position:absolute;background:rgba(255,200,40,.4);cursor:pointer}.mkp mark.on{background:rgba(255,140,0,.5)}.mkp .mkn{position:absolute;transform:translate(-50%,-70%);font:700 12px/20px system-ui;min-width:20px;height:20px;padding:0 5px;border:0;border-radius:10px;background:#d9482b;color:#fff;cursor:pointer}.mkp .mkn.on{outline:3px solid #0d1b48}@media(max-width:800px){.mk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,3fr) minmax(0,2fr)}.mkp{min-width:560px}}
 dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px))}dialog.login::backdrop{background:rgba(10,19,48,.6)}.bar{flex-wrap:wrap}#nav{order:9;flex-basis:100%}#authBtn{margin-left:auto}@media(min-width:700px){#nav{flex-wrap:wrap;overflow:visible}}
 
 #ctRl b,#ctCl b{overflow-wrap:anywhere}#ctRl span,#ctCl span{min-width:0}.ctout{max-height:70vh;overflow:auto;border:1px solid #d5dae6;border-radius:10px;padding:18px;background:#fff;color:#111}.ctout table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}.ctout td,.ctout th{border:1px solid #c9d0df;padding:6px 8px;text-align:left;vertical-align:top}.ctout th{background:#0d1b42;color:#fff}.ctout h2{font-size:22px;margin:22px 0 8px}.ctout h3{font-size:18px;margin:18px 0 6px}.ctout h4{font-size:16px;margin:12px 0 4px}
@@ -487,7 +486,7 @@ dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:
 <div><span class="q req">Votre disponibilité pour une première rencontre (en ligne ou en présentiel)</span><div class="opts" data-name="dispo" data-req data-other></div></div>
 <div class="note" style="display:grid;gap:12px"><b>Joindre un document pour évaluation (facultatif)</b><span class="small mute">Vous avez déjà un travail (projet, chapitre, mémoire…) ? Joignez-le : l'équipe l'évaluera avec votre demande. Ce n'est pas obligatoire.</span>
 <div><label for="a_dt">Titre du document</label><input id="a_dt" placeholder="Ex. : Projet de mémoire"></div>
-<div class="grid"><div><label for="a_df">Fichier (PDF ou image)</label><input id="a_df" type="file" accept="application/pdf,image/*"></div><div><label for="a_dl">ou lien (https://…)</label><input id="a_dl" type="url" placeholder="https://docs.google.com/…"></div></div></div>
+<div class="grid"><div><label for="a_df">Fichier (PDF, Word, PowerPoint ou image)</label><input id="a_df" type="file" accept="application/pdf,image/*,.docx,.pptx"></div><div><label for="a_dl">ou lien (https://…)</label><input id="a_dl" type="url" placeholder="https://docs.google.com/…"></div></div></div>
 </div>
 <div class="err" id="aErr" role="alert"></div>
 <div class="row"><button type="button" class="btn ghost hide" id="aBack">Retour</button><button type="button" class="btn navy" id="aNext">Suivant</button><button type="submit" class="btn" id="aSend">Envoyer la demande</button><button type="button" class="btn ghost hide" id="aFix">Voir tout le formulaire</button></div>
@@ -1138,7 +1137,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="grid"><div><label for="pb_fil">Filière ou discipline</label><input id="pb_fil"></div><div><label for="pb_dir">Directeur ou directrice</label><input id="pb_dir"></div></div>
 <div><label class="req" for="pb_res">Résumé</label><textarea id="pb_res" placeholder="150 à 300 mots"></textarea></div>
 <div><label for="pb_kw">Mots-clés (séparés par des virgules)</label><input id="pb_kw"></div>
-<div class="grid"><div><label for="pb_f">Fichier PDF</label><input id="pb_f" type="file" accept="application/pdf"></div><div><label for="pb_l">ou lien (https://…)</label><input id="pb_l" type="url"></div></div>
+<div class="grid"><div><label for="pb_f">Fichier (PDF, Word ou PowerPoint)</label><input id="pb_f" type="file" accept="application/pdf,.docx,.pptx"></div><div><label for="pb_l">ou lien (https://…)</label><input id="pb_l" type="url"></div></div>
 <div class="opts chk"><label><input type="checkbox" id="pb_ok">Je certifie être l'auteur (ou co-auteur) de ce travail et j'autorise RJC MentorHub à le publier sur ce site.</label></div>
 <div class="err" id="pbErr" role="alert"></div>
 <div><button class="btn" type="submit" id="pbBtn">Soumettre pour publication</button></div>
@@ -1212,7 +1211,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="grid"><div><label class="req" for="d_t">Titre</label><input id="d_t" placeholder="Ex. : Problématique, version 2"></div><div><label for="d_type">Type de travail</label><select id="d_type"></select></div><div><label for="d_ses">Séance liée</label><select id="d_ses"><option value="">Aucune</option></select></div></div>
 <div><label for="d_m">Message à votre mentor</label><textarea id="d_m" style="min-height:80px" placeholder="Ce que vous voulez qu'il regarde en priorité"></textarea></div>
 <div><label for="d_txt">Texte de votre chapitre (seulement si vous donnez un lien)</label><textarea id="d_txt" style="min-height:90px" placeholder="Collez ici le texte de votre chapitre. Si vous joignez un fichier, laissez vide."></textarea><input type="checkbox" id="d_ai" hidden></div>
-<div class="grid"><div><label for="d_f">Fichier</label><input id="d_f" type="file" accept="application/pdf,image/*,.docx,.txt"></div><div><label for="d_l">ou lien (https://…)</label><input id="d_l" type="url" placeholder="https://docs.google.com/…"></div></div>
+<div class="grid"><div><label for="d_f">Fichier</label><input id="d_f" type="file" accept="application/pdf,image/*,.docx,.pptx,.txt"></div><div><label for="d_l">ou lien (https://…)</label><input id="d_l" type="url" placeholder="https://docs.google.com/…"></div></div>
 <div class="err" id="dErr" role="alert"></div><div id="dWa" class="row" style="gap:8px"></div>
 <div><button class="btn" id="dBtn" type="submit">Envoyer à mon mentor</button></div>
 </form></div>
@@ -1435,7 +1434,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" integrity="sha384-+qAK62g9QN3/svEPVxD7iHwif8nebCQV1sf/iTpd2MAi6+M44jT/dtvLhVKmWuwg" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" integrity="sha384-1D+psA9+eBh0sZb1dZzMtrc8jF+cpBwReO4zJHZjsV8DapiJu8UfYWk9i47mMDeo" crossorigin="anonymous"></script>
-<script src="backend.js"></script>
+<script src="backend.js?v=20261225e"></script>
 <script>
 /* ---- Contact: fill in real values ---- */
 const CONTACT={email:"rjcmentorhub@gmail.com",whatsapp:"+886 972 267 544"}; // e.g. whatsapp:"+50912345678"
@@ -1821,7 +1820,7 @@ function vShow(){const d=vDoc,b=$('#vBody');vIO?.disconnect();b.style.removeProp
  [...b.children].forEach(x=>vIO.observe(x));vNum()}
 $('#vBody').onscroll=vNum;addEventListener('resize',vNum);
 async function openDoc(id){const d=libDocs.find(x=>x._id===id);if(!d||!/^m\/[0-9a-f]+\/$/.test(d.img||''))return;
- // un document se lit comme un livre ; les présentations gardent l'affichage ci-dessous
+ // tout se lit comme un livre ; l'affichage ci-dessous ne sert que si le lecteur n'a pas pu se charger
  {const lib=!!libDl[id]&&await window.claude?.use?.('downloads').catch(()=>null);if(window.rjLivre&&await rjLivre.cours(d,lib?say=>docDl(d,lib,say):null))return}
  vDoc=d;vP=1;$('#vTitle').textContent=d.titre;$('#vMsg').textContent='';
  const dlOk=!!libDl[id];const dls=dlOk?await window.claude?.use?.('downloads').catch(()=>null):null;$('#vDl').classList.toggle('hide',!(dlOk&&dls));
@@ -1891,8 +1890,7 @@ const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.tex
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const pillC=s=>esc(String(s||'').split(' ')[0]);
 const fileObj=async u=>(await getAssets()).blob(u.slice(3));
-document.addEventListener('click',async e=>{const a=e.target.closest('a[href^="fb:"]');if(!a)return;e.preventDefault();const u=a.getAttribute('href'),w=window.open('','_blank');
- try{const f=await fileObj(u);if(/\.docx$/i.test(f.name)){w?.close();await (await window.claude.use('downloads')).save({filename:f.name,data:f})}else if(w)w.location=URL.createObjectURL(f)}catch{w?.close();alert('Ce fichier ne peut pas être ouvert pour le moment.')}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="fb:"]');if(!a)return;e.preventDefault();openFile({titre:'',fileUrl:a.getAttribute('href')})});
 async function getSample(){try{return await window.claude?.use?.('sample')}catch{return null}}
 let _as;async function getAssets(){if(_as===undefined){try{_as=await window.claude?.use?.('assets')}catch{_as=null}}return _as}
 async function askJSON(prompt){const s=await getSample();if(!s)throw{code:'na'};const r=await s([{role:'user',content:prompt}],{cache:false});const t=r.text||'';const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw{code:'parse'};return JSON.parse(t.slice(a,b+1))}
@@ -1914,14 +1912,18 @@ function apa(r){r=r||{};const A=esc(authorsAPA(r.auteurs)),Y='('+esc(r.annee||'s
 
 /* ---- file viewer (submissions) ---- */
 function findSub(u,id){const d=(u===uid&&mySubs)?mySubs:subsAll[u];return (d?.items||[]).find(x=>x.id===id)}
-function subOpenBtn(i,u){return (i.fileUrl||i.lien||i.texte)?`<button class="btn navy sm" type="button" data-fv="${esc(u)}|${esc(i.id)}">Ouvrir</button>`:''}
-function openFile(i){if(!i)return;$('#fvTitle').textContent=i.titre||'';const body=$('#fvBody');body.innerHTML='';const fu=safeUrl(i.fileUrl),lu=safeUrl(i.lien),a=$('#fvOpen');
- if(fu.startsWith('fb:')){const t=document.createElement('p');t.className='fvtxt';t.textContent='Chargement…';body.append(t);a.classList.add('hide');fileObj(fu).then(async f=>{if(!t.isConnected)return;const url=URL.createObjectURL(f);if(!i.siteOnly){a.href=url;a.classList.remove('hide')}if(window.rjLivre&&/pdf/i.test(f.type||i.fileType||'')){const ok=await rjLivre.fichier(f,i,i.siteOnly?'':url,()=>t.isConnected).catch(e=>{console.warn('Lecteur',e);return false});if(ok){$('#fv').classList.add('hide');body.innerHTML='';return}if(!t.isConnected)return}if(/pdf/i.test(f.type||i.fileType||'')&&matchMedia('(pointer:coarse)').matches){const pdf=await openPdf(f),box=document.createElement('div');box.className='fvtxt';box.style.cssText='padding:6px;white-space:normal';t.replaceWith(box);const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);draw(e.target)}},{rootMargin:'800px'});async function draw(c){const pg=await pdf.getPage(+c.dataset.n),w=pg.getViewport({scale:1}).width,v=pg.getViewport({scale:Math.min(3,(box.clientWidth||innerWidth)*devicePixelRatio/w)});c.width=v.width;c.height=v.height;c.style.aspectRatio='auto';await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:v}).promise}for(let n=1;n<=pdf.numPages;n++){const c=document.createElement('canvas');c.dataset.n=n;c.setAttribute('aria-label','Page '+n);c.style.cssText='display:block;width:100%;margin:0 0 6px;background:#fff;aspect-ratio:1/1.414';box.append(c);io.observe(c)}return}const x=document.createElement(/^image\//.test(f.type)?'img':'iframe');x.src=url;x.alt=x.title=i.titre||'Document';t.replaceWith(x)}).catch(()=>{t.textContent='Ce fichier ne peut pas être ouvert pour le moment.'})}
- else if(fu){if(/^image\//.test(i.fileType||'')){const im=document.createElement('img');im.src=fu;im.alt=i.titre||'';body.append(im)}else{const f=document.createElement('iframe');f.src=i.siteOnly&&!/#/.test(fu)?fu+'#toolbar=0&navpanes=0':fu;f.title=i.titre||'Document';body.append(f)}}
- else{const p=document.createElement('div');p.className='fvtxt';p.textContent=i.texte||(lu?'Ce dépôt est un lien externe : ouvrez-le avec le bouton en haut à droite.\n\n'+lu:'');body.append(p)}
- const u=i.siteOnly?'':(fu||lu);if(!fu.startsWith('fb:')){a.classList.toggle('hide',!u);if(u)a.href=u}$('#fv').classList.remove('hide');document.body.style.overflow='hidden';$('#fvX').focus()}
-function closeFv(){mkClose();$('#fv').classList.add('hide');$('#fvBody').innerHTML='';document.body.style.overflow=''}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;const k=b.dataset.fv,j=k.indexOf('|');openFile(findSub(k.slice(0,j),k.slice(j+1)))});
+function subOpenBtn(i,u){return (i.fileUrl||i.lien||i.texte)?`<button class="btn navy sm" type="button" data-fv="${esc(u)}|${esc(i.id)}">${i.fileUrl||!i.lien?'Ouvrir et commenter':'Ouvrir'}${comNb(i,u)}</button>`:''}
+// tout s'ouvre dans le lecteur « livre » ; hors du site (onglet, enregistrement) seulement si le téléchargement est autorisé pour ce document, ou pour un admin
+function openFile(i,com){if(!i)return;$('#fvTitle').textContent=i.titre||'';const body=$('#fvBody');body.innerHTML='';const fu=safeUrl(i.fileUrl),lu=safeUrl(i.lien),a=$('#fvOpen'),libre=!!i.dl||mesAdm(),t=document.createElement('p');t.className='fvtxt';
+ const livre=(f,url)=>{t.textContent='Chargement…';const ouvre=async()=>f?rjLivre.fichier(await f,i,libre?url(await f):'',()=>t.isConnected,com):rjLivre.texte(i,com);return ouvre().then(ok=>{if(ok)closeFv()}).catch(e=>{console.warn('Lecteur',e);if(t.isConnected)t.textContent='Ce document ne peut pas être affiché pour le moment'+(e?.m?' : '+e.m:'')+'.'})};
+ a.classList.add('hide');body.append(t);
+ if(fu.startsWith('fb:'))livre(fileObj(fu),f=>a.href=URL.createObjectURL(f));
+ else if(fu){const f=document.createElement(/^image\//.test(i.fileType||'')?'img':'iframe');f.src=libre||/#/.test(fu)?fu:fu+'#toolbar=0&navpanes=0';f.alt=f.title=i.titre||'Document';t.replaceWith(f);if(libre){a.href=fu;a.classList.remove('hide')}}
+ else if(lu){t.textContent=i.texte||'Ce dépôt est un lien externe : ouvrez-le avec le bouton en haut à droite.\n\n'+lu;a.href=lu;a.classList.remove('hide')}
+ else livre();
+ $('#fv').classList.remove('hide');document.body.style.overflow='hidden';$('#fvX').focus()}
+function closeFv(){$('#fv').classList.add('hide');$('#fvBody').innerHTML='';document.body.style.overflow=window.rjLivre?.on()?'hidden':''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;const k=b.dataset.fv,j=k.indexOf('|');openSub(k.slice(0,j),k.slice(j+1))});
 $('#fvX').onclick=closeFv;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fv').classList.contains('hide'))closeFv()});
 
 /* ---- student space ---- */
@@ -1979,9 +1981,10 @@ Questions : ce paragraphe fait-il avancer la démonstration ? Que perdrait-on en
 const RJ_METHQ='Exigences méthodologiques de RJC MentorHub, tirées de ses cours. Passe en revue toutes les parties présentes dans le travail, sans te limiter à la problématique : pour chacune, vérifie ce qui est attendu, dis précisément ce qui manque et pose à l\'étudiant, à propos de son sujet à lui, les questions qui l\'aideront à le trouver. Les questions ci-dessous sont des modèles : choisis les plus utiles et adapte-les, ne les recopie pas toutes. Tiens compte du type et du niveau du document : ne reproche pas l\'absence d\'une partie qu\'il n\'a pas à contenir.\n\n'+RJ_METH;
 /* texte d'un document de Méthodologie : c'est lui que l'IA consulte ; un PDF devient aussi lisible page par page sur le site */
 const JSZ=['jszip@3.10.2/dist/jszip.min.js','f4ObLUaIuEXBBev10vmAMHX5HqD+cr2qwXbDoE3T0sE='];
-async function pptxText(f){await addJs(...JSZ);const z=await JSZip.loadAsync(await f.arrayBuffer()),n=p=>+p.match(/(\d+)\.xml$/)[1],S=Object.keys(z.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)).sort((a,b)=>n(a)-n(b)),o=[];
+async function pptxPages(f){await addJs(...JSZ);const z=await JSZip.loadAsync(await f.arrayBuffer()),n=p=>+p.match(/(\d+)\.xml$/)[1],S=Object.keys(z.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)).sort((a,b)=>n(a)-n(b)),o=[];
  for(const p of S){const x=new DOMParser().parseFromString(await z.files[p].async('string'),'text/xml');o.push([...x.getElementsByTagName('a:p')].map(a=>[...a.getElementsByTagName('a:t')].map(t=>t.textContent).join('')).filter(t=>t.trim()&&!/^\d{1,3}$/.test(t.trim())).join('\n'))}
- return o.join('\n\n')}
+ return o}
+const pptxText=async f=>(await pptxPages(f)).join('\n\n');
 async function mdFile(id,f,pages,say){const pdf=/\.pdf$/i.test(f.name),ppt=/\.pptx$/i.test(f.name);if(!pdf&&!ppt&&!/\.(docx|txt)$/i.test(f.name))throw{m:'PDF, PowerPoint (.pptx), Word (.docx) ou texte seulement'};
  say('Lecture du document…');const brut=ppt?await pptxText(f):await ctText(f),t=ctFit(brut.replace(/\n?\[page \d+ du fichier\]\n?/g,'\n')),out={};
  if(ctPlain(t)<200)throw{m:'aucun texte lisible (document scanné ?) : l\'IA ne pourrait pas le consulter'};
@@ -2058,7 +2061,7 @@ const aiKeep=v=>{try{v?localStorage.setItem('rjcAi',uid):localStorage.removeItem
 $('#fDep').onsubmit=async e=>{e.preventDefault();const er=$('#dErr');const t=$('#d_t').value.trim(),f=$('#d_f').files[0],l=$('#d_l').value.trim();
  if(!member){er.textContent='Inscrivez-vous d\'abord (page Inscription) pour être suivi(e) par un mentor.';return}
  if(!t){er.textContent='Donnez un titre à votre dépôt.';$('#d_t').focus();return}
- if(!f&&!l){er.textContent='Joignez un fichier PDF ou image, ou collez un lien.';return}
+ if(!f&&!l){er.textContent='Joignez un fichier (PDF, Word, PowerPoint ou image), ou collez un lien.';return}
  if(l&&!/^https:\/\//i.test(l)){er.textContent='Le lien doit commencer par https://';$('#d_l').focus();return}
  if(f&&f.size>10*1024*1024){er.textContent='Fichier trop lourd : 10 Mo au maximum.';return}
  const btn=$('#dBtn');btn.disabled=true;er.textContent=f?'Envoi du fichier…':'Envoi…';
@@ -2166,7 +2169,7 @@ function stuList(){const ids=new Set(members.map(m=>m._id).concat(Object.keys(su
 function allSubs(){const o=[];for(const[u,d]of Object.entries(subsAll))for(const it of d.items||[])o.push({...it,_u:u,_n:d.nom||''});return o.sort((a,b)=>b.ts-a.ts)}
 const rs=(u,id)=>reviews[u]?.[id]?.statut||'Reçu';
 const mOf=u=>{const a=assigns[u]?.mentorId||'';return mentors.some(m=>m._id===a)?a:''};
-function renderMen(){if(!isAdmin)return;const subs=allSubs();
+function renderMen(){if(!isAdmin)return;window.rjLivre?.maj();const subs=allSubs();
  const cnt=f=>subs.filter(s=>f(mOf(s._u))&&rs(s._u,s.id)==='Reçu').length;
  const B=(k,l,n)=>`<button type="button" class="btn sm ${menSel===k?'navy':'ghost'}" data-men="${esc(k)}">${esc(l)}${n?` <span class="cnt">${n}</span>`:''}</button>`;
  $('#menPick').innerHTML=B('all','Tous les dépôts',cnt(()=>true))+mentors.map(m=>B(m._id,m.nom,cnt(x=>x===m._id))).join('')+B('none','Sans mentor',cnt(x=>!x))+B('manage','➕ Ajouter un mentor / affecter un étudiant');
@@ -2288,7 +2291,7 @@ $('#pubQ').oninput=renderPubs;$('#pubS').onchange=renderPubs;
 $('#pubF').addEventListener('change',e=>{const c=e.target.closest('[data-pk]');if(!c)return;c.checked?pubSel[c.dataset.pk].add(c.value):pubSel[c.dataset.pk].delete(c.value);renderPubs()});
 $('#pubReset').onclick=()=>{PF.forEach(([k])=>pubSel[k].clear());renderPubs()};
 $('#pubCta').onclick=()=>$('#pubFormBand').scrollIntoView({behavior:'smooth'});
-const pubView=p=>openFile({siteOnly:p.lecture==='site',titre:p.titre,fileUrl:p.fileUrl,fileType:p.fileType||'application/pdf',lien:p.lecture==='site'?'':p.lien,texte:[p.titre,p.auteurs,[p.etab,p.filiere,p.annee].filter(Boolean).join(' · '),'',p.resume].filter(x=>x!=null).join('\n')});
+const pubView=p=>openFile({dl:!!p.dl,titre:p.titre,fileUrl:p.fileUrl,fileType:p.fileType||'application/pdf',lien:p.lecture==='site'?'':p.lien,texte:[p.titre,p.auteurs,[p.etab,p.filiere,p.annee].filter(Boolean).join(' · '),'',p.resume].filter(x=>x!=null).join('\n')});
 $('#pubList').onclick=async e=>{let b;if(b=e.target.closest('[data-pv]')){const p=pubs.find(x=>x._id===b.dataset.pv);if(p)pubView(p)}
  else if(b=e.target.closest('[data-pdel]')){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer le retrait';return}const p=pubs.find(x=>x._id===b.dataset.pdel);try{await db.doc('pubs/'+b.dataset.pdel).delete();if(p?.uid)await setPubRev(p.uid,p._id,{statut:'Retiré',commentaire:''})}catch{b.textContent='Échec'}}};
 function renderPubGate(){const ok=isAdmin||(member&&member.profil!=='Visiteur');$('#fPub').classList.toggle('hide',!ok);$('#pubGate').classList.toggle('hide',ok);$('#pubAdminNote').classList.toggle('hide',!isAdmin);$('#pbBtn').textContent=isAdmin?'Publier sur le site':'Soumettre pour publication';
@@ -2652,7 +2655,7 @@ function showMenDet(k){const j=k.indexOf('|'),u=k.slice(0,j),id=k.slice(j+1);con
  box.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;pick=b.dataset.act;if(isTpl($('#mdC').value,MSG_DEP))$('#mdC').value=MSG_DEP[pick];for(const x of box.querySelectorAll('[data-act]')){x.classList.toggle('cur',x===b);x.setAttribute('aria-pressed',x===b)}$('#mdMsg').textContent=`« ${pick} » choisi, pas encore envoyé. Cliquez sur ✓ Valider.`};
  $('#mdOk').onclick=async()=>{const st=pick;if(!st){$('#mdMsg').textContent='Choisissez d\'abord une décision.';return}const c=$('#mdC').value.trim();
   $('#mdP').className='pill '+pillC(st);$('#mdP').textContent=st;$('#mdMsg').textContent='Envoi…';
-  const cur2={...(reviews[u]||{})};cur2[id]={statut:st,commentaire:c,at:Date.now(),by:uid};
+  const cur2={...(reviews[u]||{})};cur2[id]={...cur2[id],statut:st,commentaire:c,at:Date.now(),by:uid};
   try{await db.doc('review/'+u).set(cur2);reviews[u]=cur2;if($('#mdTrain')?.checked&&c&&s.texte)aiAddEx({type:s.type,extrait:s.texte.slice(0,1500),commentaire:c,ia:s.ai||''}).catch(()=>{});const ntf=$('#mdNo').checked;let ok=null;if(ntf)ok=await pushNotif(u,{kind:'Dépôt',titre:s.titre,statut:st,message:c});if(!ntf){$('#mdWa').innerHTML='';$('#mdMsg').textContent=`« ${st} » enregistré sans notification ni WhatsApp.`;renderMen();return}{const p=personOf(u);const wa=waUrl(p.tel,`Bonjour ${first(p.nom)}, votre mentor a répondu à votre dépôt « ${s.titre} » : ${st}.${c?' '+c:''} Détails dans votre Espace étudiant RJC MentorHub.`);$('#mdWa').innerHTML=wa?`<a class="btn sm" style="background:#1c8a5a" target="_blank" rel="noopener" href="${esc(wa)}">Prévenir l'étudiant sur WhatsApp</a>`:'<span class="small mute">Pas de numéro WhatsApp pour cet étudiant.</span>'}$('#mdMsg').textContent=`« ${st} » envoyé : l'étudiant voit votre retour dans son espace.${mailTxt(ok)}${st==='À corriger'?' Complétez le commentaire puis recliquez si besoin.':''}`;renderMen()}catch{$('#mdMsg').textContent='Échec de l\'enregistrement.'}};
  box.scrollIntoView({block:'nearest'})}
 
@@ -2685,7 +2688,7 @@ function renderMine(){const b=$('#myApps');if(!myItems.length){b.innerHTML='<p>V
  b.innerHTML=myItems.slice().reverse().map(a=>{const s=myAppSt[a.id];const st=s?.statut||'Envoyée';return`<div class="li"><div class="row" style="justify-content:space-between"><b>${esc(a.typeTravail||'Demande')} · ${esc(a.besoins||'')}</b><span class="pill ${pillC(st)}">${esc(st)}</span></div><span class="small mute">Envoyée le ${esc(a.horodateur||fmtD(a.ts))}</span>${s?.message?`<p class="small" style="margin:6px 0 0"><b>Réponse de l'équipe :</b> ${esc(s.message)}</p>`:''}</div>`}).join('')}
 
 /* admin preview of a student's space */
-function applyView(){const u=viewAs;if(u){mySubs={items:[...(subsAll[u]?.items||[])]};myRev={...(reviews[u]||{})};myMentor=assigns[u]?.mentorId||'';notifs=[...(notifAll[u]?.items||[])];myItems=[...(appsAll[u]||[])];myAppSt={...(appStAll[u]||{})}}
+function applyView(){const u=viewAs;setTimeout(()=>window.rjLivre?.maj());if(u){mySubs={items:[...(subsAll[u]?.items||[])]};myRev={...(reviews[u]||{})};myMentor=assigns[u]?.mentorId||'';notifs=[...(notifAll[u]?.items||[])];myItems=[...(appsAll[u]||[])];myAppSt={...(appStAll[u]||{})}}
  else{mySubs=me.subs;myRev=me.rev;myMentor=me.mentor;notifs=me.notifs;myItems=me.app;myAppSt=me.appSt}
  $('#stuOn').classList.toggle('preview',!!u);if(u)$('#stuReg').classList.add('hide');else $('#stuReg').classList.toggle('hide',!!member);$('#pvNote').classList.toggle('hide',!u);if(u){$('#pvNote').innerHTML=`Aperçu en lecture seule de l'espace de <b>${esc(stuName(u))}</b>, tel que l'étudiant le voit. Ses fiches, références et tâches restent privées.`;if(['for','fic','ref','tac'].some(t=>$('#st-'+t).classList.contains('on'))||$('#st-emb').classList.contains('on'))showStu('ov')}
  renderOv();renderDep();renderMine();renderNotif();renderMsgStu()}
@@ -4324,14 +4327,14 @@ const CDN='https://cdn.jsdelivr.net/npm/',PDFJS=CDN+'pdfjs-dist@6.5.438/',libs={
 const addJs=(u,h)=>libs[u]??=new Promise((y,n)=>{const s=document.createElement('script');s.src=CDN+u;s.integrity='sha256-'+h;s.crossOrigin='anonymous';s.onload=y;s.onerror=()=>{delete libs[u];n({m:'lecteur indisponible, vérifiez votre connexion'})};document.head.append(s)});
 const openPdf=async f=>{const m=await(libs.pdf??=import(PDFJS+'legacy/build/pdf.min.mjs').catch(e=>{delete libs.pdf;throw e}));m.GlobalWorkerOptions.workerSrc=PDFJS+'legacy/build/pdf.worker.min.mjs';
  return m.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,cMapUrl:PDFJS+'cmaps/',cMapPacked:true,standardFontDataUrl:PDFJS+'standard_fonts/',wasmUrl:PDFJS+'wasm/'}).promise};
-const kindOf=f=>!f?'txt':/\.docx$/i.test(f.name)?'docx':/\.pdf$/i.test(f.name)?'pdf':/\.txt$/i.test(f.name)?'txt':'img';
+const kindOf=f=>!f?'txt':/\.docx$/i.test(f.name)?'docx':/\.pdf$/i.test(f.name)?'pdf':/\.pptx$/i.test(f.name)?'pptx':/\.txt$/i.test(f.name)?'txt':'img';
 // le document en blocs numérotés : paragraphes (Word, texte) ou pages (PDF)
-async function docBlocks(f,texte){const k=kindOf(f);if(k==='img')return[];
+async function docBlocks(f,texte){const k=kindOf(f);if(k==='img')return[];if(k==='pptx')return pptxPages(f);
  if(k==='pdf'){const d=await openPdf(f),L=[];try{for(let p=1;p<=d.numPages;p++)L.push((await(await d.getPage(p)).getTextContent()).items.map(i=>(i.str||'')+(i.hasEOL?'\n':'')).join(''))}finally{d.loadingTask.destroy()}return L}
  if(k==='docx'){const x=new DOMParser().parseFromString(await zipEntry(await f.arrayBuffer(),'word/document.xml')||'<x/>','text/xml');return[...x.getElementsByTagName('w:p')].map(p=>[...p.getElementsByTagName('w:t')].map(t=>t.textContent).join('')).filter(t=>t.trim())}
  return(f?await f.text():texte||'').split(/\r?\n/).filter(t=>t.trim())}
 const MARK_MAX=200000;
-function markPrompt(L,k,meta){let n=0,cut=0;const body=L.map((t,i)=>{if(n>MARK_MAX){cut=1;return''}n+=t.length;return`[${i+1}] ${t}`}).filter(Boolean).join('\n'),max=Math.min(30,Math.max(6,Math.round(n/1500)||12)),pg=k==='pdf'||k==='img';
+function markPrompt(L,k,meta){let n=0,cut=0;const body=L.map((t,i)=>{if(n>MARK_MAX){cut=1;return''}n+=t.length;return`[${i+1}] ${t}`}).filter(Boolean).join('\n'),max=Math.min(30,Math.max(6,Math.round(n/1500)||12)),pg=k==='pdf'||k==='pptx'||k==='img';
  return{cut,q:`${aiPrompt('',meta).split('\nTexte du document')[0]}
 
 ${body?`Le document est découpé en ${pg?'pages':'paragraphes'} numérotés [1], [2]… :\n"""\n${body}\n"""`:'Le document est le fichier joint. Le numéro d\'un bloc est le numéro de sa page, la première est 1.'}
@@ -4345,7 +4348,7 @@ const aiBusy=new Set(),aiKo={};
 function aiShow(u,id){if(u===uid)renderDep();const b=$('#mdAi'),s=findSub(u,id);if(b&&s)b.innerHTML=aiBlock(s,true,u)}
 async function runSubAi(u,item,file){const key=u+'|'+item.id;if(aiBusy.has(key)||(u===uid&&viewAs))return false;aiBusy.add(key);delete aiKo[key];aiShow(u,item.id);let patch;
  try{const s=await getSample();if(!s)throw{m:'assistant indisponible'};const f=file||(item.fileUrl?await fileObj(item.fileUrl):null),k=kindOf(f);let L=await docBlocks(f,item.texte);const m={role:'user'};
-  if(L.join('').replace(/\s/g,'').length<200){if(k==='docx'||k==='txt')throw{m:'texte trop court pour être commenté'};L=[];m.file={mimeType:f.type||'application/pdf',data:await b64(f)}} // PDF scanné ou image : Gemini le regarde directement
+  if(L.join('').replace(/\s/g,'').length<200){if(k==='docx'||k==='txt'||k==='pptx')throw{m:'texte trop court pour être commenté'};L=[];m.file={mimeType:f.type||'application/pdf',data:await b64(f)}} // PDF scanné ou image : Gemini le regarde directement
   const style=await styleOf(u===uid?myMentor:mOf(u)),{q,cut}=markPrompt(L,k,{titre:item.titre,type:item.type,message:item.message,style});m.content=q;
   const t=(await s([m],{json:true})).text,r=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
   const notes=(Array.isArray(r.commentaires)?r.commentaires:[]).filter(c=>c?.commentaire).slice(0,30).map(c=>({p:Math.max(1,parseInt(c.n)||1),q:String(c.extrait||'').slice(0,300),c:String(c.commentaire).slice(0,1200)}));
@@ -4362,43 +4365,28 @@ function aiBlock(i,admin,u=uid){const key=esc(u+'|'+i.id);
 let aiResumed=false;
 function aiResume(){if(aiResumed||!me.subs)return;aiResumed=true;setTimeout(async()=>{for(const{id}of me.subs.items||[]){const i=me.subs.items.find(x=>x.id===id);if(i?.aiWant&&Date.now()-i.ts<1728e5&&!viewAs)await runSubAi(uid,i)}},5000)}
 const splitKey=k=>{const j=k.indexOf('|');return[k.slice(0,j),k.slice(j+1)]};
-document.addEventListener('click',e=>{const a=e.target.closest('[data-air]'),c=e.target.closest('[data-fc]');if(a){const[u,id]=splitKey(a.dataset.air),s=findSub(u,id);if(s)runSubAi(u,s)}else if(c)openMarked(...splitKey(c.dataset.fc))});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-air]'),c=e.target.closest('[data-fc]');if(a){const[u,id]=splitKey(a.dataset.air),s=findSub(u,id);if(s)runSubAi(u,s)}else if(c)openSub(...splitKey(c.dataset.fc))});
 /* retrouver un extrait : on compare seulement lettres et chiffres, sans accents ni espaces */
 function textIdx(T){let s='';const at=[];T.forEach((t,i)=>{for(let k=0;k<t.length;k++)for(const c of t[k].normalize('NFKD').toLowerCase())if(/[\p{L}\p{N}]/u.test(c)){s+=c;at.push([i,k])}});return{s,at}}
-function locate(T,q,near=''){const X=textIdx(T),N=t=>textIdx([t]).s,a=near?Math.max(0,X.s.indexOf(N(near).slice(0,60))):0;let n=N(q);
- for(const w of[n,n.slice(0,40)]){if(w.length<4)break;let p=X.s.indexOf(w,a);if(p<0)p=X.s.indexOf(w);if(p>=0){const R=new Map();for(const[i,k]of X.at.slice(p,p+w.length)){const r=R.get(i);R.set(i,r?[r[0],k+1]:[k,k+1])}return[...R]}}return null}
-function markDom(root,k,n,near){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('style,.mkn')?2:1}),L=[];while(w.nextNode())L.push(w.currentNode);const T=L.map(t=>t.data);
- const hit=n.q&&locate(T,n.q,near),R=hit||(near&&locate(T,near.slice(0,60)));if(!R)return null;const b=document.createElement('button');b.type='button';b.className='mkn';b.dataset.mi=k;b.textContent=k+1;b.setAttribute('aria-label','Commentaire '+(k+1));
- if(!hit){L[R[0][0]].before(b);return b}
- let last;for(const[i,[f,t]]of R){const x=f?L[i].splitText(f):L[i];if(t-f<x.data.length)x.splitText(t-f);const m=document.createElement('mark');m.dataset.mi=k;x.replaceWith(m);m.append(x);last=m}last.after(b);return b}
-const MK_CSS='mark{background:#ffe08a;color:inherit;cursor:pointer}mark.on{background:#ffb84d}.mkn{font:700 12px/20px system-ui;min-width:20px;height:20px;padding:0 5px;margin:0 3px;border:0;border-radius:10px;background:#d9482b;color:#fff;cursor:pointer;vertical-align:super}.mkn.on{outline:3px solid #0d1b48}';
-let mkEnd=null;
-function mkClose(){mkEnd?.();mkEnd=null}
-async function openMarked(u,id){const i=findSub(u,id);if(!i?.notes)return;mkClose();const notes=i.notes,body=$('#fvBody');$('#fvTitle').textContent=i.titre||'';$('#fvOpen').classList.add('hide');
- body.innerHTML=`<div class="mk"><div class="mkdoc" tabindex="0" role="region" aria-label="Document commenté"><p style="padding:24px">Chargement du document…</p></div><aside class="mkl" aria-label="Commentaires"><p class="small mute" style="margin:0 0 8px">Commentaires de l'assistant IA${i.aiStyle?', dans le style du mentor':''}. Appuyez sur un commentaire pour voir le passage.</p>${notes.map((n,k)=>`<button type="button" class="mkc" data-mi="${k}"><b>${k+1}</b>${n.q?`<q>${esc(n.q)}</q>`:''}<span>${esc(n.c)}</span></button>`).join('')}</aside></div>`;
- $('#fv').classList.remove('hide');document.body.style.overflow='hidden';$('#fvX').focus();
- const box=body.firstChild,D=box.firstChild,pins=[];let root=D,cur=-1;
- const go=(k,fromDoc)=>{cur=k;for(const r of[box,root])for(const x of r.querySelectorAll('[data-mi]'))x.classList.toggle('on',+x.dataset.mi===k);if(fromDoc)box.querySelector(`.mkc[data-mi="${k}"]`).scrollIntoView({block:'nearest'});else pins[k]?.scrollIntoView({block:'center'})};
- const tap=d=>e=>{const m=e.target.closest('[data-mi]');if(m)go(+m.dataset.mi,d)};box.lastChild.onclick=tap(false);
- try{const f=i.fileUrl?await fileObj(i.fileUrl):null,k=kindOf(f);if(!box.isConnected)return;
-  if(k==='pdf'){const pdf=await openPdf(f);if(!box.isConnected)return pdf.loadingTask.destroy();const v1=(await pdf.getPage(1)).getViewport({scale:1});D.innerHTML='';
-   const io=new IntersectionObserver(E=>E.forEach(e=>e.isIntersecting?draw(e.target):e.target._on&&(e.target._on=0,e.target.innerHTML='',notes.forEach((n,k)=>{if(n.p===e.target._p)pins[k]=e.target}))),{root:D,rootMargin:'800px'});
-   mkEnd=()=>{io.disconnect();pdf.loadingTask.destroy()};
-   for(let p=1;p<=pdf.numPages;p++){const d=document.createElement('div');d.className='mkp';d._p=p;d.style.aspectRatio=v1.width+'/'+v1.height;D.append(d);notes.forEach((n,k)=>{if(Math.min(n.p,pdf.numPages)===p){n.p===p||(notes[k]={...n,p});pins[k]=d}});io.observe(d)}
-   const draw=async d=>{if(d._on)return;const on=d._on=Symbol();try{const pg=await pdf.getPage(d._p),a=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.max(d.clientWidth,300)/a.width*Math.min(2,devicePixelRatio||1)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;d.style.aspectRatio=a.width+'/'+a.height;
-     await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:v}).promise;const I=(await pg.getTextContent()).items.filter(t=>t.str),T=I.map(t=>t.str);if(d._on!==on)return;d.innerHTML='';d.append(c);
-     notes.forEach((n,k)=>{if(n.p!==d._p)return;const R=n.q&&locate(T,n.q);let top=2,left=1;if(R)R.forEach(([j,[f,t]],z)=>{const it=I[j],[x,y]=a.convertToViewportPoint(it.transform[4],it.transform[5]),h=it.height||10,m=document.createElement('mark');m.dataset.mi=k;const l=(x+it.width*f/it.str.length)/a.width*100,tp=(y-h)/a.height*100;m.style.cssText=`left:${l}%;top:${tp}%;width:${it.width*(t-f)/it.str.length/a.width*100}%;height:${h*1.25/a.height*100}%`;d.append(m);if(!z){top=tp;left=l}});
-      const b=document.createElement('button');b.type='button';b.className='mkn';b.dataset.mi=k;b.textContent=k+1;b.setAttribute('aria-label','Commentaire '+(k+1));if(!R)top+=3*[...d.querySelectorAll('.mkn')].length;b.style.cssText=`left:${left}%;top:${top}%`;d.append(b);pins[k]=b;if(k===cur)go(k)})}catch(e){if(d._on===on)d._on=0}}}
-  else if(k==='img'){const im=document.createElement('img'),url=URL.createObjectURL(f);im.src=url;im.alt=i.titre||'';mkEnd=()=>URL.revokeObjectURL(url);D.replaceChildren(im)}
-  else{const near=await docBlocks(f,i.texte),h=document.createElement('div');
-   if(k==='docx'){await addJs('jszip@3.10.2/dist/jszip.min.js','f4ObLUaIuEXBBev10vmAMHX5HqD+cr2qwXbDoE3T0sE=');await addJs('docx-preview@0.4.1/dist/docx-preview.min.js','xKEzxloRJ5njWxQ8Vy3/+ekjo785tf07B6BqoPj1MMI=');
-    const css=document.createElement('div');await docx.renderAsync(f,h,css,{className:'dx',inWrapper:false,ignoreWidth:true,ignoreHeight:true,breakPages:false,renderAltChunks:false,useBase64URL:true});
-    // le fichier vient d'un étudiant et peut être ouvert par un admin : rien d'actif ne doit rester
-    for(const x of h.querySelectorAll('*')){if(/^(script|iframe|object|embed|link|meta|base|form)$/i.test(x.localName)){x.remove();continue}for(const a of[...x.attributes])if(/^on/i.test(a.name)||(/href$/i.test(a.name)&&!/^(https?:|mailto:|#)/i.test(a.value)))x.removeAttribute(a.name);if(x.localName==='a'){x.target='_blank';x.rel='noopener noreferrer'}}h.prepend(css)}
-   else h.append(...near.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
-   if(!box.isConnected)return;notes.forEach((n,k)=>pins[k]=markDom(h,k,n,near[n.p-1]||''));const host=document.createElement('div');root=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=MK_CSS+':host{display:block;color:#111}section.dx{box-sizing:border-box;max-width:100%;padding:24px clamp(14px,5%,70px)!important}img{max-width:100%}table{max-width:100%}'+(k==='docx'?'':'div{padding:24px;font:17px/1.6 system-ui}');root.append(st,h);root.addEventListener('click',tap(true));D.replaceChildren(host)}
-  if(root===D)D.onclick=tap(true)}
- catch(x){console.warn('Document commenté',x);if(box.isConnected)D.innerHTML='<p style="padding:24px">Le document ne peut pas être affiché pour le moment. Les commentaires restent lisibles à côté.</p>'}}
+
+/* ---- commentaires dans un dépôt ---- */
+// Chacun écrit dans son propre document : l'étudiant dans subs/<uid> (items[].annots), l'encadreur et l'équipe dans review/<uid> ([dépôt].annots).
+// Les règles d'accès déjà en place suffisent, et personne ne peut modifier les commentaires de l'autre.
+const comSub=(v,id)=>((v===uid?me.subs:subsAll[v])?.items||[]).find(x=>x.id===id),comRev=(v,id)=>(v===uid?me.rev:reviews[v])?.[id];
+function comListe(v,id){const s=comSub(v,id)||{},r=comRev(v,id)||{},ok={},L=[...(s.notes||[]).map((n,k)=>({id:'ia'+(s.aiAt||'')+k,role:'ia',p:n.p,q:n.q,c:n.c,at:s.aiAt})),...(s.annots||[]).map(n=>({...n,role:'etudiant',nom:(v===uid?me.subs:subsAll[v])?.nom||'',mien:v===uid})),...(r.annots||[]).map(n=>({...n,role:'encadreur',mien:v!==uid&&n.by===uid}))];
+ for(const k of s.traites||[])ok[k]=v===uid;for(const k of r.traites||[])ok[k]=ok[k]||v!==uid;return L.map(n=>n.id in ok?{...n,fait:true,faitMien:ok[n.id]}:n)}
+const comLu=id=>{try{return+localStorage.getItem('rjComLu:'+uid+id)||0}catch{return 0}};
+function comNb(i,u){const v=viewAs&&u===uid?viewAs:u,L=comListe(v,i.id).filter(n=>n.role!=='ia'),neuf=L.filter(n=>!n.mien&&(n.role==='etudiant')!==(v===uid)&&n.at>comLu(i.id)).length;return L.length?` · 💬 ${L.length}${neuf?` <span class="cnt">${neuf} nouveau${neuf>1?'x':''}</span>`:''}`:''}
+async function comEcrit(v,id,fn){const mien=v===uid,ref=db.doc((mien?'subs/':'review/')+v);
+ await db.runTransaction(async t=>{const s=await t.get(ref),d=s.exists?s.data():{};if(mien){if(!(d.items||[]).some(x=>x.id===id))throw{m:'ce dépôt a été retiré'};t.update(ref,{items:d.items.map(x=>x.id===id?{...x,...fn(x)}:x)})}else t.set(ref,{...d,[id]:{...d[id],...fn(d[id]||{})}})});
+ const s=(await ref.get()).data();if(mien)me.subs=s;else reviews[v]=s;if(mien&&!viewAs)mySubs=s}
+const comPrev=new Set();
+function openSub(u,id){const i=findSub(u,id);if(!i)return;const ap=viewAs&&u===uid,v=ap?viewAs:u,mien=v===uid,moi=mien?'etudiant':'encadreur';
+ openFile({...i,id:i.id},{moi,ecrire:!ap&&!!db&&!!uid,liste:()=>comListe(v,id),vu:()=>{if(!ap)try{localStorage.setItem('rjComLu:'+uid+id,Date.now())}catch{}},
+  ajoute:async n=>{const x={...n,id:nid(),at:Date.now(),by:uid,...(mien?{}:{nom:mentors.find(m=>m.uid===uid)?.nom||member?.nom||'Équipe RJC MentorHub'})};await comEcrit(v,id,d=>{const L=d.annots||[];if(L.length>=200)throw{m:'200 commentaires au maximum par document'};return{annots:[...L,x]}});
+   if(!mien&&!comPrev.has(v+id)){comPrev.add(v+id);pushNotif(v,{kind:'Dépôt',titre:i.titre||'',statut:'Commenté',message:'Votre encadreur a écrit des commentaires dans votre document. Ouvrez-le dans Mes dépôts pour les lire et y répondre.'}).catch(()=>{})}return x.id},
+  retire:k=>comEcrit(v,id,d=>({annots:(d.annots||[]).filter(n=>!(n.id===k&&n.by===uid))})),
+  traite:(k,oui)=>comEcrit(v,id,d=>({traites:(d.traites||[]).filter(x=>x!==k).concat(oui?[k]:[])}))})}
 
 /* ---- Espace du mentor : ses étudiants (affectés par l'admin), leurs dépôts, leur avancement, leurs messages ---- */
 // shortcut: pas de pièce jointe pour le mentor (ses fichiers ne seraient pas lisibles par l'étudiant), à ouvrir si on donne aux mentors un rôle dans roles/.
@@ -4413,7 +4401,7 @@ function mesBoot(){if(!uid)return;const who=isMentor()&&!mesWho?uid:mesWho||ment
    on('members',v=>mesMem[u]=v||{});on('subs',v=>subsAll[u]=v||{items:[]});on('review',v=>reviews[u]=v||{});on('msg',v=>msgAll[u]=v||{});on('notif',v=>notifAll[u]=v||{items:[]});on('mdocs',v=>mesDocs[u]=v||{items:[]})}
   renderMes()},()=>{$('#mesList').innerHTML='<p class="mute">Liste indisponible pour le moment.</p>'})}
 const mesOpen=new Set();
-function renderMes(){const ok=isMentor()||mesAdm();$('#navMen').classList.toggle('hide',!ok);$('#menTabs').classList.toggle('hide',!ok);const box=$('#mesList');
+function renderMes(){window.rjLivre?.maj();const ok=isMentor()||mesAdm();$('#navMen').classList.toggle('hide',!ok);$('#menTabs').classList.toggle('hide',!ok);const box=$('#mesList');
  if(!ok){box.innerHTML='<p class="mute">Cet espace est réservé aux mentors. L\'administrateur désigne les mentors.</p>';return}mesBoot();
  const P=mentors.filter(m=>m.uid);$('#mesPick').classList.toggle('hide',!mesAdm()||!P.length);if(mesAdm()&&document.activeElement!==$('#mesSel'))$('#mesSel').innerHTML=P.map(m=>`<option value="${esc(m.uid)}" ${m.uid===mesWho?'selected':''}>${esc(m.nom)}${m.uid===uid?' (moi)':''}</option>`).join('');
  if(mesAdm()&&!P.length){box.innerHTML='<p class="mute">Aucun mentor pour le moment. Désignez-en un dans Administration, onglet « Inscrits et admins », bouton « Rendre mentor ».</p>';return}if(box.contains(document.activeElement)&&document.activeElement.matches('textarea,input,select'))return;
@@ -4425,13 +4413,13 @@ function renderMes(){const ok=isMentor()||mesAdm();$('#navMen').classList.toggle
   <div class="mdep"><h3>Dépôts</h3>${L.length?L.map(i=>`<div class="li"><div class="row" style="justify-content:space-between;gap:8px"><span><b>${esc(i.titre||'Sans titre')}</b> <span class="small mute">· ${esc(i.type||'')} · ${esc(fmtD(i.ts))}</span></span><span class="pill ${pillC(st(i))}">${esc(st(i))}</span></div>
    <div class="row" style="gap:6px;margin-top:6px">${subOpenBtn(i,u)}${isMentor()&&(i.fileUrl||i.texte)?`<button type="button" class="btn ghost sm" data-ctdep="${esc(i.id)}">Critiquer</button>`:''}<select data-mst aria-label="Statut de ${esc(i.titre||'ce dépôt')}">${['Reçu',...ACT_DEP.map(a=>a[0])].map(v=>`<option ${v===st(i)?'selected':''}>${esc(v)}</option>`).join('')}</select><input data-mcom placeholder="Commentaire pour l'étudiant" value="${esc(R[i.id]?.commentaire||'')}" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-mrev="${esc(i.id)}">Enregistrer</button></div></div>`).join(''):'<p class="mute small">Aucun dépôt pour le moment.</p>'}
   <h3 style="margin-top:16px">Documents pour l'étudiant</h3><p class="small mute" style="margin:0 0 6px">Visibles par cet étudiant seulement, dans son espace.</p>${(mesDocs[u]?.items||[]).slice().reverse().map(x=>`<div class="li row" style="justify-content:space-between;gap:6px"><span><b>${esc(x.titre)}</b> <span class="small mute">· ${esc(fmtD(x.at))}</span> <span class="pill ${x.visible?'Validé':'Reçu'}">${x.visible?'Visible':'Masqué'}</span></span><span class="row" style="gap:6px"><button type="button" class="btn ghost sm" data-mdo="${esc(x.id)}">Ouvrir</button><button type="button" class="btn ghost sm" data-mdv="${esc(x.id)}">${x.visible?'Masquer':'Afficher'}</button><button type="button" class="btn ghost sm" data-mdx="${esc(x.id)}">Supprimer</button></span></div>`).join('')||'<p class="mute small">Aucun document envoyé.</p>'}
-  <div class="row" style="gap:6px;margin-top:6px"><input data-mdt placeholder="Titre du document" aria-label="Titre du document" style="flex:1;min-width:150px"><input type="file" data-mdf aria-label="Fichier à envoyer" accept="application/pdf,.docx,.txt,image/*"><button type="button" class="btn sm" data-mdsend>Envoyer</button><span class="small" data-mderr role="status"></span></div>
+  <div class="row" style="gap:6px;margin-top:6px"><input data-mdt placeholder="Titre du document" aria-label="Titre du document" style="flex:1;min-width:150px"><input type="file" data-mdf aria-label="Fichier à envoyer" accept="application/pdf,.docx,.pptx,.txt,image/*"><button type="button" class="btn sm" data-mdsend>Envoyer</button><span class="small" data-mderr role="status"></span></div>
   </div><div class="mmsg"><h3 style="margin-top:16px">Messages</h3><div style="max-height:260px;overflow:auto">${M.length?M.map(x=>`<p class="small" style="margin:4px 0"><b>${esc(x.from==='equipe'?(x.nom||'Équipe'):(m.nom||'Étudiant'))}</b> <span class="mute">${esc(fmtD(x.at))}</span><br>${esc(x.texte||'')}${x.fileUrl?`<br><button type="button" class="btn ghost sm" data-mfo="${esc(x.id)}">📎 Ouvrir ${esc(x.fileName||'le document')}</button>`:''}</p>`).join(''):'<p class="mute small">Aucun message.</p>'}</div>
   <textarea data-mmsg aria-label="Message à ${esc(m.nom||'l\'étudiant')}" style="min-height:70px;margin-top:8px"></textarea><input type="file" data-mfile class="hide" aria-hidden="true" tabindex="-1"><div class="row" style="gap:8px;margin-top:6px"><button type="button" class="btn navy sm" data-msend>Envoyer</button><span class="small" data-merr role="status"></span></div></div></details>`}).join('')}
 $('#mesList').addEventListener('toggle',e=>{const d=e.target.closest?.('[data-mesu]');if(!d)return;const u=d.dataset.mesu;if(d.open){mesOpen.add(u);const x=msgAll[u];if(x?.items?.length&&!(x.seenEq>=x.items.at(-1).at))db.doc('msg/'+u).set({seenEq:Date.now()},{merge:true}).catch(()=>{})}else mesOpen.delete(u)},true);
 $('#mesList').onclick=async e=>{const d=e.target.closest('[data-mesu]');if(!d)return;const u=d.dataset.mesu;
  let b=e.target.closest('[data-mrev]');if(b){const row=b.closest('.li'),id=b.dataset.mrev,s=findSub(u,id),statut=row.querySelector('[data-mst]').value,c=row.querySelector('[data-mcom]').value.trim();b.disabled=true;
-  try{const cur={...(reviews[u]||{})};cur[id]={statut,commentaire:c,at:Date.now(),by:uid};await db.doc('review/'+u).set(cur);reviews[u]=cur;await pushNotif(u,{kind:'Dépôt',titre:s?.titre||'',statut,message:c});b.textContent='Enregistré'}catch{b.textContent='Échec'}b.disabled=false;return}
+  try{const cur={...(reviews[u]||{})};cur[id]={...cur[id],statut,commentaire:c,at:Date.now(),by:uid};await db.doc('review/'+u).set(cur);reviews[u]=cur;await pushNotif(u,{kind:'Dépôt',titre:s?.titre||'',statut,message:c});b.textContent='Enregistré'}catch{b.textContent='Échec'}b.disabled=false;return}
  if(b=e.target.closest('[data-ctdep]')){ctPick(u,b.dataset.ctdep);return}
  const D=mesDocs[u]?.items||[],save=L=>db.doc('mdocs/'+u).set({items:L});
  if(b=e.target.closest('[data-mfo]')){const x=(msgAll[u]?.items||[]).find(y=>y.id===b.dataset.mfo);if(x)openFile({titre:x.fileName,fileUrl:x.fileUrl,fileType:x.fileType});return}
@@ -4628,7 +4616,9 @@ rjbShow();
 <script src="qda-outils.js?v=20261225c"></script>
 <script src="qda-concepts.js?v=20261225c"></script>
 <script src="tests-conseil.js?v=20261225c"></script>
-<script src="livre.js?v=20261225d"></script>
+<script src="livre-doc.js?v=20261225e"></script>
+<script src="livre-com.js?v=20261225e"></script>
+<script src="livre.js?v=20261225e"></script>
 
 </body>
 </html>
