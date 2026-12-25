@@ -126,6 +126,14 @@ window.rjcMail = async uid => { // true : parti ; false : échec ; null : pas d'
     return (await r.json()).ok === true;
   } catch { return false }
 };
+// e-mail au mentor quand un dépôt est prêt (true : parti), et adresse où il veut être prévenu : gardée par le script, jamais montrée aux étudiants
+const MAIL_MENTORS = true; // sans réponse du script (permission Google absente, limite), l'équipe reçoit l'alerte à la place
+const alerteMentor = async o => {
+  if (!MAIL_MENTORS) return null;
+  try { const r = await fetch(ALERTE, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...o, idToken: await auth.currentUser.getIdToken() }) }); return (await r.json()).ok === true } catch { return false }
+};
+window.rjcPret = (u, dep) => alerteMentor({ action: 'pret', u, dep });
+window.rjcAdresse = () => alerteMentor({ action: 'adresse' });
 // documents de travail dans Google Docs (script « Documents Google RJC MentorHub ») : le script revérifie le droit de la personne dans la base avant chaque action
 const GDOCS = 'https://script.google.com/macros/s/AKfycbx2V9L3y7YSISSU4kiVzHNWR78I7U-HT5NijBxNlUq95hy3l5GcQS10JLK5o7Ad-0_E/exec';
 window.rjcGoogle = GDOCS ? async (action, u, d, plus) => { const r = await fetch(GDOCS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, u, d, idToken: await auth.currentUser.getIdToken(), ...plus }) }); return r.json() } : null;
