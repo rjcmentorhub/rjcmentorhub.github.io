@@ -365,6 +365,13 @@ dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:
 
 #ctRl b,#ctCl b{overflow-wrap:anywhere}#ctRl span,#ctCl span{min-width:0}.ctout{max-height:70vh;overflow:auto;border:1px solid #d5dae6;border-radius:10px;padding:18px;background:#fff;color:#111}.ctout table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}.ctout td,.ctout th{border:1px solid #c9d0df;padding:6px 8px;text-align:left;vertical-align:top}.ctout th{background:#0d1b42;color:#fff}.ctout h2{font-size:22px;margin:22px 0 8px}.ctout h3{font-size:18px;margin:18px 0 6px}.ctout h4{font-size:16px;margin:12px 0 4px}
 .bsec{margin:16px 0 8px;font-size:15px;color:var(--mute)}
+
+.tcdrop{display:grid;gap:4px;place-items:center;text-align:center;padding:26px 16px;border:2px dashed var(--line);border-radius:14px;background:var(--paper);cursor:pointer;margin:0}.tcdrop:hover,.tcdrop.on,#tcF:focus-visible{border-color:var(--ink)}
+.tcb{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--paper);color:var(--mute);margin-inline-start:4px}.tcb.y{background:var(--ok);color:#fff}.tcc summary{font-size:16.5px}.tcc summary .small,.tcdrop .small{font-weight:400}#tcRes,#stOut,#stStep2{scroll-margin-top:180px}
+.tcr{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.tcr>span{min-width:0;overflow-wrap:anywhere}.tcr .btn{flex:none}
+.tcv{display:grid;gap:10px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}.tcv label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:16px}.tcs>b{grid-column:1/-1}.tcs button{display:grid;gap:2px;align-content:start;text-align:left;font:inherit;color:var(--ink);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer;overflow-wrap:anywhere}.tcs button:hover{border-color:var(--ink)}
+.tcx{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);padding:11px 0;cursor:pointer}.tcx:hover{text-decoration:underline}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -725,7 +732,7 @@ dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:
 <div class="lp" id="lab-sh"><div class="card"><h3>Tableur de données</h3><p class="small mute">Saisissez vos données comme dans Excel : une ligne par personne, une colonne par variable. Vous pouvez coller un tableau copié depuis Excel dans la première cellule. Ensuite, un clic les envoie aux statistiques.</p>
 <div class="row" style="gap:8px;margin-bottom:10px"><button type="button" class="btn ghost sm" id="shRow">+ Ligne</button><button type="button" class="btn ghost sm" id="shCol">+ Colonne</button><button type="button" class="btn ghost sm" id="shDemo">Exemple</button><button type="button" class="btn ghost sm" id="shClr">Vider</button><span class="small mute" id="shInfo"></span></div>
 <div class="scroll sheet"><table id="shT"></table></div>
-<div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn sm" id="shGo">Analyser ces données dans Statistiques</button><button type="button" class="btn ghost sm" id="shCopy">Copier le tableau</button><span class="small mute" id="shMsg" role="status"></span></div>
+<div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn sm" id="shGo">Analyser ces données dans Statistiques</button><button type="button" class="btn navy sm" id="shTc">💡 Quels tests sont possibles ?</button><button type="button" class="btn ghost sm" id="shCopy">Copier le tableau</button><span class="small mute" id="shMsg" role="status"></span></div>
 <div id="shSum" style="margin-top:14px"></div></div></div>
 
 <div class="lp" id="lab-rs"><div class="two" style="align-items:start">
@@ -867,7 +874,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="grid" id="ifP" style="margin-top:6px"></div>
 <div class="grid"><div id="ifHw"><label for="ifH">Hypothèse alternative H₁</label><select id="ifH"><option value="2">Bilatérale (≠)</option><option value="l">Unilatérale à gauche (&lt;)</option><option value="r">Unilatérale à droite (&gt;)</option></select></div><div><label for="ifA">Seuil α ou niveau</label><select id="ifA"><option value="0.05">α = 5 % (confiance 95 %)</option><option value="0.01">α = 1 % (confiance 99 %)</option><option value="0.1">α = 10 % (confiance 90 %)</option></select></div></div>
 <div class="row" style="gap:6px;margin-top:10px"><button type="button" class="btn sm" id="ifGo">Calculer</button><button type="button" class="btn ghost sm" id="ifEx">Exemple</button></div>
-<p class="small mute" id="ifHelp" style="margin-top:10px"></p>
+<p class="small mute" id="ifHelp" style="margin-top:10px"></p><button type="button" class="btn ghost sm" data-go-lt="tc">💡 Je ne sais pas quel test choisir</button>
 <p class="err" id="ifErr" role="alert"></p></div>
 <div class="card"><h3>Démarche et décision</h3><div id="ifOut" aria-live="polite"><p class="mute">Les étapes du test (hypothèses, statistique, valeur critique, p-valeur, décision, phrase à écrire dans le mémoire) apparaîtront ici.</p></div></div>
 </div><div class="card" style="margin-top:18px"><div id="ifG"></div></div></div>
@@ -901,12 +908,14 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="card"><h3>Votre guide</h3><div id="igOut"><p class="mute">Le guide apparaîtra ici.</p></div></div>
 </div></div>
 
+<div class="lp" id="lab-tc"><div id="tcBox"></div></div>
+
 <div class="lp" id="lab-st">
 <div class="card"><h3>1. Vos données</h3><p class="mute small">Copiez votre tableau depuis Excel ou Google Sheets (avec la ligne de titres) et collez-le ici, ou importez un fichier CSV. Une ligne par personne, une colonne par variable. Vos données restent dans votre navigateur.</p>
 <div class="row" style="margin-bottom:10px"><button class="btn navy sm" type="button" id="stDemo">Essayer avec un exemple</button><label class="btn ghost sm" for="stFile" style="margin:0">Importer un CSV</label><input type="file" id="stFile" accept=".csv,.tsv,.txt,text/csv" class="hide"></div>
 <textarea id="stData" style="min-height:120px;font-family:ui-monospace,monospace;font-size:14px" placeholder="Sexe;Age;Note&#10;Femme;21;14,5&#10;Homme;23;12" aria-label="Données à analyser"></textarea>
 <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="stLoadB">Charger les données</button><span class="small mute" id="stMsg" role="status"></span></div>
-<div id="stVars" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px"></div><div id="stPrev" style="margin-top:10px"></div>
+<div style="margin-top:10px"><button type="button" class="btn ghost sm" data-go-lt="tc">💡 Pas encore de données ? Décrivez-les pour connaître vos tests</button></div><div id="stVars" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px"></div><div id="stPrev" style="margin-top:10px"></div>
 </div>
 <div class="card hide" id="stStep2" style="margin-top:18px"><h3>2. Choisissez une analyse</h3>
 <div class="grid"><div><label for="stTest">Test statistique</label><select id="stTest"></select></div><div><label for="stA">Seuil de signification</label><select id="stA"><option value="0.05" selected>5 % (0,05)</option><option value="0.01">1 % (0,01)</option><option value="0.1">10 % (0,10)</option></select></div></div>
@@ -2723,7 +2732,7 @@ $('#fMsgS').onsubmit=e=>{e.preventDefault();if(!member){$('#smE').textContent='I
 const LAB_PH=[['🧭 Cadrer la recherche','Transformer une idée en question précise et mesurable.',[["q", "❓", "Question et hypothèses", "Formuler une question claire et des hypothèses testables."],["o", "🧩", "Opérationnalisation", "Passer des concepts aux indicateurs mesurables."]]],
 ['📚 Recherche documentaire','Trouver, évaluer, lire et citer les travaux existants.',[["eq", "🔎", "Équation de recherche", "Construire une recherche documentaire efficace."],["cr", "✅", "Évaluer une source", "Vérifier la fiabilité d'un document (méthode CRAAP)."],["lit", "🗃️", "Matrice de littérature", "Classer vos lectures et voir ce qui manque."],["ac", "🧐", "Lecture critique", "Noter un article et rédiger sa critique."],["c", "📚", "Citation APA", "Mettre vos références aux normes APA 7."]]],
 ['🧾 Collecte de données','Préparer les instruments et choisir qui interroger ou mesurer.',[["qb", "📝", "Questionnaire", "Créer un questionnaire, le prévisualiser et le tester."],["s", "🎯", "Taille d'échantillon", "Calculer combien de personnes interroger."],["rs", "🎲", "Tirage aléatoire", "Tirer un échantillon simple, systématique ou stratifié."],["ig", "🎙️", "Guide d'entretien", "Préparer un entretien semi-directif et une grille d'observation."]]],
-['📊 Analyse statistique','Décrire, modéliser et tester vos données chiffrées.',[["sh", "📊", "Tableur", "Saisir ou coller ses données, puis les analyser."],["ds", "📏", "Statistique descriptive", "Moyenne, médiane, mode, variance, écart-type, quartiles, asymétrie, graphes."],["pb", "🎯", "Lois de probabilité", "Binomiale, Poisson, binomiale négative, normale, exponentielle, Gamma… avec graphe."],["inf", "⚖️", "Tests et intervalles", "Tests z, t, F, khi-deux et intervalles de confiance à partir de résumés."],["st", "📈", "Statistiques sur données", "18 tests sur vos données brutes, avec graphiques et interprétation."]]],
+['📊 Analyse statistique','Décrire, modéliser et tester vos données chiffrées.',[["tc", "💡", "Quels tests pour mes données ?", "Donnez une base de données ou une description : vous saurez quels tests sont possibles."],["sh", "📊", "Tableur", "Saisir ou coller ses données, puis les analyser."],["ds", "📏", "Statistique descriptive", "Moyenne, médiane, mode, variance, écart-type, quartiles, asymétrie, graphes."],["pb", "🎯", "Lois de probabilité", "Binomiale, Poisson, binomiale négative, normale, exponentielle, Gamma… avec graphe."],["inf", "⚖️", "Tests et intervalles", "Tests z, t, F, khi-deux et intervalles de confiance à partir de résumés."],["st", "📈", "Statistiques sur données", "18 tests sur vos données brutes, avec graphiques et interprétation."]]],
 ['🗂️ Analyse qualitative','Coder des entretiens et faire ressortir les thèmes.',[["qda","🔬","Studio d'analyse qualitative","23 types d'analyse guidés, codage, analyse de texte, requêtes, statistique descriptive et visualisations."],["tx", "🗂️", "Comptage rapide par mots-clés", "Compter les mots et repérer les thèmes par mots-clés, en un clic."]]],
 ['⚙️ Modélisation et optimisation','Optimiser, planifier et décider avec des modèles mathématiques.',[["ro", "⚙️", "Recherche opérationnelle", "Programmation linéaire, transport, graphes, PERT, files d'attente, stocks, décision."]]],
 ['✍️ Rédaction et pilotage','Structurer le mémoire et tenir les délais.',[["pl", "🧱", "Plan du mémoire", "Générer un plan détaillé adapté à votre approche."],["r", "📅", "Rétroplanning", "Planifier les étapes jusqu'à la soutenance."]]]];
@@ -3197,9 +3206,9 @@ function plBuild(){const a=$('#plA').value,d=$('#plD').value,P=Math.max(20,+$('#
 let plLast=null;$('#plGo').onclick=()=>{plLast=plBuild();$('#plOut').innerHTML=(plLast.t?`<p><b>${esc(plLast.t)}</b></p>`:'')+`<p class="small mute">${esc(plLast.extra[0])}</p><ol class="plan">${plLast.S.map(([n,p,c])=>`<li><b>${esc(n)}</b> <span class="pill">≈ ${p} p.</span><br><span class="small">${esc(c)}</span></li>`).join('')}</ol><p class="small mute">${esc(plLast.extra[1])}</p><p class="small">Votre directeur ou votre mentor peut demander une autre structure : ce plan est un point de départ.</p>`};
 $('#plCopy').onclick=async()=>{if(!plLast)$('#plGo').click();const t=(plLast.t?plLast.t+'\n\n':'')+plLast.S.map(([n,p,c])=>`${n} (≈ ${p} pages)\n   ${c}`).join('\n\n');const ok=await copyRich($('#plOut').innerHTML,t);$('#plMsg').textContent=ok?'Plan copié.':'Copie impossible.'};
 /* ===== Laboratoire de recherche : espace projet ===== */
-const RLT={enq:['📋','Enquête quantitative','Questionnaire auprès d\'un échantillon, puis analyse statistique.',['qb','s','rs','sh','ds','st','inf'],'Quantitative'],
+const RLT={enq:['📋','Enquête quantitative','Questionnaire auprès d\'un échantillon, puis analyse statistique.',['qb','s','rs','sh','tc','ds','st','inf'],'Quantitative'],
  qual:['🎙️','Étude qualitative','Entretiens et observations, puis analyse thématique.',['ig','qda','lit','ac'],'Qualitative'],
- exp:['🧪','Expérimentation et essais','Essais en laboratoire ou sur le terrain avec des facteurs contrôlés.',['exp','sh','ds','inf','st','dom'],'Quantitative'],
+ exp:['🧪','Expérimentation et essais','Essais en laboratoire ou sur le terrain avec des facteurs contrôlés.',['exp','sh','tc','ds','inf','st','dom'],'Quantitative'],
  mod:['⚙️','Modélisation et optimisation','Modèle mathématique, simulation et optimisation de ressources.',['ro','pb','dom','sh'],'Quantitative'],
  con:['🛠️','Conception et innovation','Concevoir et valider un produit, un prototype, un système ou un service.',['idea','exp','dom','ro','sh'],'Mixte'],
  cas:['🏢','Étude de cas','Analyse approfondie d\'une organisation, d\'un projet ou d\'un territoire.',['ig','qda','qb','ds','lit'],'Mixte'],
@@ -4607,12 +4616,13 @@ $('#rjBack').addEventListener('click',rjbGo);
 {const _lg=labGo;labGo=function(k){RJB.user=true;try{_lg(k)}finally{RJB.user=false}}}
 rjbShow();
 </script>
-<script src="qda-calc.js?v=20261225b"></script>
-<script src="qda-methodes.js?v=20261225b"></script>
-<script src="projet.js?v=20261225b"></script>
-<script src="qda.js?v=20261225b"></script>
-<script src="qda-outils.js?v=20261225b"></script>
-<script src="qda-concepts.js?v=20261225b"></script>
+<script src="qda-calc.js?v=20261225c"></script>
+<script src="qda-methodes.js?v=20261225c"></script>
+<script src="projet.js?v=20261225c"></script>
+<script src="qda.js?v=20261225c"></script>
+<script src="qda-outils.js?v=20261225c"></script>
+<script src="qda-concepts.js?v=20261225c"></script>
+<script src="tests-conseil.js?v=20261225c"></script>
 
 </body>
 </html>

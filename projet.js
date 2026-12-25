@@ -1,7 +1,7 @@
 /* RJC MentorHub : document de travail du projet.
    Réunit les analyses faites partout sur la plateforme et les exporte (Word, impression, copie). */
 const WCH = [['corpus', '🗂️ Données et échantillon'], ['desc', '📊 Statistique descriptive'], ['test', '⚖️ Tests et modèles'], ['qual', '🔬 Analyse qualitative'], ['lit', '📚 Revue de littérature'], ['cadre', '🧭 Cadrage et méthode'], ['autre', '📝 Notes et compléments']];
-const WSRC = { ds: 'desc', sh: 'corpus', st: 'test', inf: 'test', pb: 'test', ro: 'test', dom: 'test', qda: 'qual', tx: 'qual', lit: 'lit', ac: 'lit', cr: 'lit', eq: 'lit', c: 'lit', q: 'cadre', o: 'cadre', pl: 'cadre', r: 'cadre', ig: 'cadre', qb: 'cadre', s: 'corpus', rs: 'corpus', ia: 'autre', txt: 'autre' };
+const WSRC = { ds: 'desc', sh: 'corpus', st: 'test', inf: 'test', pb: 'test', ro: 'test', dom: 'test', qda: 'qual', tx: 'qual', lit: 'lit', ac: 'lit', cr: 'lit', eq: 'lit', c: 'lit', tc: 'cadre', q: 'cadre', o: 'cadre', pl: 'cadre', r: 'cadre', ig: 'cadre', qb: 'cadre', s: 'corpus', rs: 'corpus', ia: 'autre', txt: 'autre' };
 const WMAX = 350000;
 const wCh = r => r.ch || WSRC[r.src] || 'autre';
 const wAuto = () => { try { return localStorage.getItem('rj_wauto') !== '0' } catch { return true } };
@@ -49,7 +49,7 @@ async function wDropParts(P) { for (const r of P.results) if (r.sv) await rlDelD
     clearTimeout(t); t = setTimeout(() => { if (!wAuto()) return; const h = rlCapture(k); if (!h || h === seen[k] || h.length > WMAX) return; seen[k] = h; if (h.replace(/<[^>]+>/g, '').trim().length < 25 && !h.includes('<svg')) return; wAdd(title(k), h, k, { auto: 1 }) }, 1500);
   });
 }
-rlPin = function (k) { const m = $(`[data-pinmsg="${k}"]`), html = k === 'qda' && window.qxCapture ? qxCapture() : rlCapture(k); if (!RL.P) { m.textContent = 'Créez d\'abord un projet dans le tableau de bord.'; return } if (!html) { m.textContent = 'Lancez d\'abord un calcul : il n\'y a encore rien à ajouter.'; return } const n = $('#pin_' + k), t = n.value.trim() || rlDef(k)[2] + ' du ' + fmtD(Date.now()); const r = wAdd(t, html, k); n.value = ''; m.textContent = r ? '✓ Dans le document de travail.' : '' };
+rlPin = function (k) { const m = $(`[data-pinmsg="${k}"]`), html = k === 'qda' && window.qxCapture ? qxCapture() : k === 'tc' ? tcCapture() : rlCapture(k); if (!RL.P) { m.textContent = 'Créez d\'abord un projet dans le tableau de bord.'; return } if (!html) { m.textContent = 'Lancez d\'abord un calcul : il n\'y a encore rien à ajouter.'; return } const n = $('#pin_' + k), t = n.value.trim() || rlDef(k)[2] + ' du ' + fmtD(Date.now()); const r = wAdd(t, html, k); n.value = ''; m.textContent = r ? '✓ Dans le document de travail.' : '' };
 
 /* ---------- écran « Document de travail » ---------- */
 let wView = 'org', wOpen = '';
