@@ -4499,7 +4499,7 @@ function openSub(u,id){const i=findSub(u,id);if(!i)return;const ap=viewAs&&u===u
 
 /* ---- documents de travail écrits à plusieurs (atelier.html) : atelier/<étudiant>/docs/<id> ---- */
 const travAll={},travOn={},travVu={};
-const travUrl=(u,d,g)=>'atelier.html?v=20261226b#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d)+(g?'&g='+g:''),travMs=t=>t?.toMillis?.()||0;
+const travUrl=(u,d,g)=>'atelier.html?v=20261226c#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d)+(g?'&g='+g:''),travMs=t=>t?.toMillis?.()||0;
 // présent : dernier signe de vie depuis moins de 80 s (reçu en direct, ou selon l'horloge de cet ordinateur)
 const travIci=(d,k)=>{const x=d.la?.[k];if(!x||x.pause)return false;const v=travVu[d._id+k];return Math.abs(Date.now()-travMs(x.at))<80000||(v?.direct&&Date.now()-v.t<80000)};
 const travGens=d=>Object.entries(d.la||{}).filter(([k])=>k!==uid&&travIci(d,k)).map(([k,x])=>({...x,k}));
@@ -4514,7 +4514,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261226b';let saisi=false,verVue=0;
+const VERSION='20261226c';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
