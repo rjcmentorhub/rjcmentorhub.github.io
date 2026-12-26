@@ -10,7 +10,7 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const etat = (t, mal) => { $('etat').textContent = t; $('etat').classList.toggle('mal', !!mal) };
 const stop = (t, lien) => { $('attente').hidden = false; $('attente').replaceChildren(el('b', '', t)); if (lien) { const a = el('a', 'b plein', lien); a.href = 'index.html'; $('attente').append(a) } etat(''); throw new Error(t) };
 // une ouverture qui n'avance pas doit dire pourquoi
-const lent = setTimeout(() => { if ($('attente').hidden || !$('attTxt') || $('titre').value) return; const b = el('button', 'b plein', 'Recharger la page'); b.onclick = () => location.reload(); $('attTxt').textContent = navigator.onLine ? 'La connexion au site est lente. Le document s\'ouvrira dès qu\'elle répond.' : 'Vous êtes hors connexion. Vérifiez Internet, puis rechargez la page.'; $('attTxt').after(b) }, 15000);
+const lent = setTimeout(async () => { if ($('attente').hidden || !$('attTxt') || $('titre').value) return; const b = el('button', 'b plein', 'Recharger la page'); b.onclick = () => location.reload(); $('attTxt').textContent = navigator.onLine ? 'La connexion au site est lente. Le document s\'ouvrira dès qu\'elle répond.' : 'Vous êtes hors connexion. Vérifiez Internet, puis rechargez la page.'; $('attTxt').after(b); const l = await rjcLimite(); if (l && $('attTxt') && !$('attente').hidden) $('attTxt').textContent = l }, 15000);
 const h = new URLSearchParams(location.hash.slice(1)), U = h.get('u') || '', D = h.get('d') || '';
 addEventListener('hashchange', () => location.reload());
 if (!/^[\w-]+$/.test(U) || !/^[\w-]+$/.test(D)) stop('Ce lien de document est incomplet.', 'Retour au site');
@@ -26,7 +26,7 @@ const heure = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', mi
 const quand = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? 'à ' + heure(t) : 'le ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' à ' + heure(t) };
 
 /* ---- fiche du document et noms ---- */
-let M = await ref.get().then(s => s.data(), e => stop(e?.code === 'permission-denied' ? 'Ce document est réservé à l\'étudiant, à son encadreur et à l\'équipe.' : 'Document inaccessible pour le moment. Rechargez la page.', 'Retour au site'));
+let M = await ref.get().then(s => s.data(), async e => stop(e?.code !== 'permission-denied' && await rjcLimite() || (e?.code === 'permission-denied' ? 'Ce document est réservé à l\'étudiant, à son encadreur et à l\'équipe.' : 'Document inaccessible pour le moment. Rechargez la page.'), 'Retour au site'));
 if (!M) stop('Ce document n\'existe plus.', 'Retour au site');
 const V = M.v, MODE = M.mode || '', membre = (await db.doc('members/' + moi).get().catch(() => null))?.data() || {};
 const nom = membre.nom || firebase.auth().currentUser?.displayName || (etudiant ? 'Étudiant' : 'Encadreur');
@@ -40,7 +40,7 @@ $('titre').value = M.titre || 'Sans titre'; document.title = (M.titre || 'Docume
 clearTimeout(lent);
 // un autre compte s'est connecté dans un autre onglet du même navigateur : ses droits remplacent les nôtres
 const autreTxt = () => { const a = window.rjcAutre; return a ? (a.mail ? 'Le compte ' + a.mail + ' est maintenant connecté' : 'Vous êtes déconnecté') + ' dans ce navigateur, donc rien ne s\'enregistre ici. Reconnectez-vous avec ' + (a.avant || 'votre compte') + '. Pour deux comptes en même temps, ouvrez le second dans une fenêtre de navigation privée.' : '' };
-addEventListener('rjcCompte', () => { const t = autreTxt(); if (t && !ouvert) stop(t, 'Aller à la connexion'); avis(t); if (!t) envoie() });
+let avisCompte = false; addEventListener('rjcCompte', () => { const t = autreTxt(); if (t && !ouvert) stop(t, 'Aller à la connexion'); if (t || avisCompte) avis(t); avisCompte = !!t; if (!t) envoie() }); // n'efface pas un autre avis
 
 /* ---- écritures ---- */
 // Le forfait gratuit de Firebase permet 20 000 écritures par jour pour tout le site : d'où ces délais (2 s à plusieurs, 5 s seul, curseur 3 s, présence 30 s).
@@ -151,7 +151,7 @@ const GDOCS = !!window.rjcGoogle, CLE_MAIL = 'rjcGoogle:' + moi, mailGoogle = ()
 const RAISONS = { refus: 'Vous n\'avez pas accès à ce document.', courriel: 'Confirmez d\'abord votre adresse e-mail sur le site.', limite: 'Trop de demandes en peu de temps. Réessayez dans une heure.', occupe: 'Google prépare un autre document. Réessayez dans un instant.', fichier: 'Ce document est trop lourd pour Google Docs.', absent: 'Le document Google n\'existe plus.' };
 async function google(action, plus) { const va = () => rjcGoogle(action, U, D, { mail: mailGoogle() || undefined, ...plus }).catch(() => ({})); let x = await va();
   if (x.raison === 'courriel') { const u = firebase.auth().currentUser; await u.reload().catch(() => {}); if (firebase.auth().currentUser.emailVerified) { await firebase.auth().currentUser.getIdToken(true); x = await va() } } // adresse confirmée depuis l'ouverture de la page
-  if (!x.ok) throw Object.assign(new Error(RAISONS[x.raison] || 'Google Docs ne répond pas. Réessayez.'), { raison: x.raison, stack: '' }); return x }
+  if (!x.ok) throw Object.assign(new Error(RAISONS[x.raison] || await rjcLimite() || (x.raison ? 'Google n\'a pas réussi à préparer le document. Réessayez dans un instant.' : 'Google Docs ne répond pas. Vérifiez votre connexion, puis réessayez.')), { raison: x.raison, stack: '' }); return x }
 const en64 = f => new Promise((y, n) => { const r = new FileReader(); r.onload = () => y(r.result.split(',')[1]); r.onerror = n; r.readAsDataURL(f) }), de64 = t => new File([Uint8Array.from(atob(t), c => c.charCodeAt(0))], propre(M.titre) + '.docx', { type: DOCX });
 async function versGoogle() { await envoie(); await filGarde(true); const f = await exporte(), v = await gardeVersion('Avant le passage dans Google Docs'), vieux = M.versions, x = await google('creer', { titre: M.titre || 'Document', docx: await en64(f) });
   await db.runTransaction(async t => { const d = (await t.get(ref)).data(); if (d.v !== V || d.mode === 'google') throw new Error('Quelqu\'un vient de changer ce document. Rechargez la page.'); t.update(ref, { mode: 'google', g: { id: x.id }, par: nom, versions: avec(d.versions, v), maj: { at: FV.serverTimestamp(), nom, role: ROLE } }) }); jette(vieux); location.reload() }
@@ -165,7 +165,7 @@ function confirmeCourriel(suite) { const u = firebase.auth().currentUser, a = el
     const c = el('button', 'b plein', 'C\'est confirmé, continuer'); c.onclick = () => occupe(c, 'En cours…', suite); avis('Lien envoyé à ' + u.email + '. Ouvrez-le dans votre boîte (regardez aussi les indésirables), puis revenez ici.', c) };
   a.onclick = dit; avis('Pour Google Docs, il faut d\'abord confirmer une seule fois votre adresse e-mail ' + u.email + '.', a) }
 /* éditeur choisi avant d'ouvrir (#…&g=1 Google Docs, g=0 éditeur du site) : appliqué une seule fois ; si quelqu'un d'autre est dans le document, on demande d'abord */
-async function choisi(f, texte) { h.delete('g'); history.replaceState(null, '', '#' + h); await dodo(1200); if (autres().length) $('bGoo').click(); else { avis(texte); occupe($('bGoo'), 'En cours…', f) } }
+async function choisi(f, texte, echec) { h.delete('g'); history.replaceState(null, '', '#' + h); await dodo(1200); if (autres().length) $('bGoo').click(); else { avis(texte); occupe($('bGoo'), 'En cours…', f, echec) } }
 /* page affichée quand le document est dans Google Docs */
 async function pageGoogle() { document.body.classList.add('google'); $('attTxt').textContent = 'Ouverture de Google Docs…'; const b = $('bGoo'); b.textContent = 'Revenir à l\'éditeur du site'; b.title = ''; b.disabled = false;
   b.onclick = () => confirme('Revenir à l\'éditeur du site ?' + presents() + ' Le texte de Google Docs y sera repris, pour tout le monde.', 'Revenir', versSite);
@@ -219,7 +219,7 @@ async function ouvre() { $('attTxt').textContent = 'Chargement du texte. Les bou
     try { await ecrit(tout, { avantDernier: (k, n) => { $('attTxt').textContent = `Envoi du document : ${Math.round(k / n * 100)} %`; return db.runTransaction(t => tiens(t, { semis: { v: V, s: SES, k } })) }, dernier: (r, d) => db.runTransaction(async t => { await tiens(t, { pret: V, semis: FV.delete() }); t.set(r, d) }) }) }
     catch (e) { if (e?.code === 'pris') { location.reload(); return } throw e } dernierOk = Date.now() }
   envoi = true; const reste = await secours.lit(); if (reste.length) { const av = Y.encodeStateVector(ydoc); for (const r of reste) Y.applyUpdate(ydoc, r); if (Y.encodeStateAsUpdate(ydoc, av).length > 4) avis('Des modifications non envoyées la dernière fois ont été retrouvées et ajoutées.'); await secours.purge() }
-  $('attente').hidden = true; ouvert = true; etat(dernierOk ? 'Enregistré ' + quand(dernierOk) : 'Enregistrement automatique'); for (const b of ['bCom', 'bLis', 'bOrt', 'bLiv', 'bGoo', 'bPlus', 'titre']) $(b).disabled = false; battement(); suisPage(); chargeGrammaire(); range(60); setTimeout(() => allege(), 20000); suisCommentaires(); if (h.get('va')) vaVers(h.get('va')); if (h.get('g') === '1' && GDOCS) choisi(versGoogle, 'Passage dans Google Docs…') }
+  $('attente').hidden = true; ouvert = true; etat(dernierOk ? 'Enregistré ' + quand(dernierOk) : 'Enregistrement automatique'); for (const b of ['bCom', 'bLis', 'bOrt', 'bLiv', 'bGoo', 'bPlus', 'titre']) $(b).disabled = false; battement(); suisPage(); chargeGrammaire(); range(60); setTimeout(() => allege(), 20000); suisCommentaires(); if (h.get('va')) vaVers(h.get('va')); if (h.get('g') === '1' && GDOCS) choisi(versGoogle, 'Passage dans Google Docs…', 'Google Docs ne s\'est pas ouvert, voici le document dans l\'éditeur du site. ') }
 
 /* ---- où est chacun ---- */
 function pageVue() { const z = $('zone').getBoundingClientRect(), m = z.top + z.height / 2; let p = 0, d = 1e9; for (const e of document.querySelectorAll('.superdoc-page[data-page-index]')) { const b = e.getBoundingClientRect(), x = m < b.top ? b.top - m : m > b.bottom ? m - b.bottom : 0; if (x < d) { d = x; p = +e.dataset.pageIndex + 1 } } return p }
@@ -380,7 +380,8 @@ $('bLiv').onclick = e => occupe(e.target, 'Mise en pages…', async () => { awai
 $('titre').onchange = () => { const t = $('titre').value.trim() || 'Sans titre'; ref.update({ titre: t }).then(() => { if (MODE) google('renommer', { titre: t }).catch(() => {}) }, () => etat('Titre non enregistré.', true)) };
 $('titre').onkeydown = e => { if (e.key === 'Enter') e.target.blur() };
 const propre = t => (t || 'Document').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 100), exporte = async () => (format(), typeFichier(new File([await sd.export({ triggerDownload: false, commentsType: 'external' })], propre(M.titre) + '.docx')));
-const occupe = async (b, t, f) => { const x = b.textContent; b.disabled = true; b.textContent = t; try { await f() } catch (e) { console.warn(e); if (e?.raison === 'courriel') confirmeCourriel(f); else avis(e?.message && /[éè ]/.test(e.message) && !e.stack ? e.message : 'L\'opération a échoué, réessayez.') } b.disabled = false; b.textContent = x };
+const reessai = (b, t, f, echec) => { const r = el('button', 'b plein', 'Réessayer'); r.onclick = () => { avis(t); occupe(b, t, f, echec) }; return r };
+const occupe = async (b, t, f, echec) => { const x = b.textContent; b.disabled = true; b.textContent = t; try { await f() } catch (e) { console.warn(e); if (e?.raison === 'courriel') confirmeCourriel(f); else avis((echec || '') + (e?.message && /[éè ]/.test(e.message) && !e.stack ? e.message : await rjcLimite() || 'L\'opération a échoué, réessayez.'), ...(echec ? [reessai(b, t, f, echec)] : [])) } b.disabled = false; b.textContent = x };
 $('bTel').onclick = e => occupe(e.target, 'Préparation…', async () => { const f = await exporte(); await downloads.save({ filename: f.name, data: f }) });
 const MAXV = 10;
 async function gardeVersion(motif) { const f = await exporte(), up = await assets.upload(f, etudiant ? {} : { for: U }); return { id: up.id, src: up.url, at: Date.now(), nom, motif } }
@@ -413,5 +414,5 @@ new MutationObserver(L => { for (const m of L) if (m.type === 'characterData') t
 window.rjAtelier = { get sd() { return sd }, get pe() { return pe }, ydoc, aw, get M() { return M }, vivants, autres, range, allege, lourds };
 if (!GDOCS && !MODE) $('bGoo').hidden = true;
 $('bGoo').onclick = () => confirme('Passer ce document dans Google Docs ?' + presents() + ' Chacun aura besoin d\'un compte Google. L\'éditeur du site sera en pause, pour garder un seul texte.', 'Passer dans Google Docs', versGoogle);
-try { if (MODE === 'google') await pageGoogle(); else await ouvre() } catch (e) { console.error('Ouverture', e); ferme = true; stop(e?.code === 'not_found' ? 'Le fichier de départ n\'existe plus.' : MODE ? (RAISONS[e?.raison] || 'Google Docs ne répond pas pour le moment. Rechargez la page.') : e?.message === 'delai' ? 'L\'ouverture prend trop de temps. Rechargez la page.' : e?.m || 'Ce fichier ne peut pas s\'ouvrir. Vérifiez qu\'il s\'ouvre bien dans Word, puis importez-le à nouveau.', 'Retour au site') }
+try { if (MODE === 'google') await pageGoogle(); else await ouvre() } catch (e) { console.error('Ouverture', e); ferme = true; stop(e?.code === 'not_found' ? 'Le fichier de départ n\'existe plus.' : MODE ? (e?.raison && RAISONS[e.raison] || (e?.stack ? '' : e?.message) || 'Google Docs ne répond pas pour le moment. Rechargez la page.') : e?.message === 'delai' ? 'L\'ouverture prend trop de temps. Rechargez la page.' : e?.m || await rjcLimite() || 'Ce fichier ne peut pas s\'ouvrir. Vérifiez qu\'il s\'ouvre bien dans Word, puis importez-le à nouveau.', 'Retour au site') }
 })().catch(e => console.warn('Atelier', e));

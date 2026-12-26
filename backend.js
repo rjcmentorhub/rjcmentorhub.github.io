@@ -130,6 +130,12 @@ window.rjcAdresse = async m => (await courriel({ action: 'adresse', m: m || '' }
 // documents de travail dans Google Docs (script « Documents Google RJC MentorHub ») : le script revérifie le droit de la personne dans la base avant chaque action
 const GDOCS = 'https://script.google.com/macros/s/AKfycbx2V9L3y7YSISSU4kiVzHNWR78I7U-HT5NijBxNlUq95hy3l5GcQS10JLK5o7Ad-0_E/exec';
 window.rjcGoogle = GDOCS ? async (action, u, d, plus) => { const r = await fetch(GDOCS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, u, d, idToken: await auth.currentUser.getIdToken(), ...plus }) }); return r.json() } : null;
+// La base est gratuite jusqu'à 50 000 lectures par jour ; au-delà elle refuse tout jusqu'à minuit, heure de Californie.
+// À appeler seulement quand quelque chose a échoué : la phrase à montrer si c'est la cause, sinon ''.
+window.rjcLimite = async () => {
+  try { if ((await fetch('https://firestore.googleapis.com/v1/projects/rjc-mentorhub/databases/(default)/documents/siteCfg/access', { cache: 'no-store' })).status !== 429) return '' } catch { return '' }
+  const n = Date.now(), [h, m] = new Date(n).toLocaleTimeString('en-GB', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit' }).split(':').map(Number), fin = new Date(n + ((24 - h % 24) * 60 - m) * 6e4);
+  return 'Le site a atteint sa limite de lectures du jour. Il reprend tout seul ' + (fin.toDateString() === new Date(n).toDateString() ? 'aujourd\'hui' : 'demain') + ' vers ' + fin.toLocaleTimeString('fr', { hour: '2-digit', minute: '2-digit' }) + '. Rien n\'est perdu.' };
 const services = { user, db, assets, downloads };
 window.claude = { use: async k => k === 'sample' ? (await me && RECAPTCHA ? sample : null) : services[k] ?? null };
 
