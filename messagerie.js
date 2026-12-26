@@ -10,16 +10,17 @@ const VIDE = { r: 'Aucun message reçu.', e: 'Aucun message envoyé.', b: 'Aucun
 const KO = { limite: 'trop d\'e-mails envoyés en une heure', jour: 'la limite d\'e-mails du jour est atteinte', adresse: 'cette personne n\'a pas d\'adresse e-mail enregistrée', fichier: 'ce fichier ne peut pas partir par e-mail', inscription: 'votre fiche d\'inscription manque' };
 const MAX = 5 * 1024 * 1024, quand = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : fmtD(t) };
 const nomEtu = u => u === uid ? member?.nom || 'Moi' : mesMem[u]?.nom || members.find(m => m._id === u)?.nom || subsAll[u]?.nom || '';
-const nomCle = (k, c) => k === 'equipe' ? 'L\'équipe RJC MentorHub' : (k[0] === 'm' ? mentors.find(m => m._id === k.slice(2))?.nom : nomEtu(k.slice(2))) || c?.noms?.[k] || '(sans nom)';
+const nomCle = (k, c) => k === 'equipe' ? 'L\'équipe RJC MentorHub' : (k[0] === 'm' ? mentors.find(m => m._id === k.slice(2))?.nom : nomEtu(k.slice(2)) || appsAll[k.slice(2)]?.[0]?.nom) || c?.noms?.[k] || '(sans nom)';
 const supprime = () => firebase.firestore.FieldValue.delete();
 const b64 = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = ko; r.readAsDataURL(f) });
 const poids = f => f && f.size > MAX ? 'Fichier trop lourd : 5 Mo au maximum.' : '';
 
-function cree(el, badges) {
-  const B = { cle: '', dos: 'r', ouvert: '', q: '', fils: [], etat: {}, vieux: [] }; let off = [], pret = false;
+// notes : liste de notifications affichée dans la boîte, et ce qu'il faut faire quand on l'ouvre
+function cree(el, badges, notes, vues) {
+  const B = { cle: '', dos: 'r', ouvert: '', q: '', fils: [], etat: {}, vieux: [], nn: 0 }; let off = [], pret = false;
   el.classList.add('bt');
-  el.innerHTML = `<div class="bt-h"><button type="button" class="btn sm" data-bn>✏️ Nouveau message</button><input type="search" placeholder="Rechercher" aria-label="Rechercher dans la messagerie"></div><div class="bt-c"><nav class="bt-d" aria-label="Dossiers"></nav><div class="bt-l"></div><div class="bt-m"></div></div>`;
-  const D = el.querySelector('.bt-d'), L = el.querySelector('.bt-l'), M = el.querySelector('.bt-m');
+  el.innerHTML = `<div class="bt-h"><button type="button" class="btn sm" data-bn>✏️ Nouveau message</button><input type="search" placeholder="Rechercher" aria-label="Rechercher dans la messagerie"></div><div class="bt-c"><nav class="bt-d" aria-label="Dossiers"></nav><div class="bt-l"></div><div class="bt-m"></div><div class="bt-no"></div></div>`;
+  const D = el.querySelector('.bt-d'), L = el.querySelector('.bt-l'), M = el.querySelector('.bt-m'), dossiers = notes ? [DOS[0], ['n', '🔔', 'Notifications'], ...DOS.slice(1)] : DOS; B.notes = el.querySelector('.bt-no');
   const ref = () => db.doc('boites/' + B.cle);
   const ecrit = o => ref().set(o, { merge: true }).catch(e => { console.warn('Messagerie', e); effAvis('Ce changement n\'a pas été enregistré. Réessayez.'); throw e });
   B.masque = () => B.cle[0] === 'u' ? masqD.x : { ...(mentors.find(m => 'm_' + m._id === B.cle)?.uid === uid ? masqD.x : {}), ...B.etat.x };
@@ -28,7 +29,7 @@ function cree(el, badges) {
   const disc = (u, d, moi) => d?.items?.length ? [{ id: 'msg_' + u, u, objet: 'Discussion', autre: moi === 'etudiant' ? (me.mentor ? 'm_' + me.mentor : 'equipe') : 'u_' + u, vuAt: d[moi === 'etudiant' ? 'seenStu' : 'seenEq'] || 0,
     items: d.items.map(i => ({ id: i.id, at: i.at, texte: i.texte, nom: i.nom, moi: i.from === moi, pj: i.fileUrl && { url: i.fileUrl, nom: i.fileName, type: i.fileType } })) }] : [];
   const toutes = () => [...B.fils.map(c => ({ ...c, autre: c.boites.find(k => k !== B.cle) || c.boites[1], items: c.items.map(i => ({ ...i, moi: i.de === B.cle })) })), ...B.vieux,
-    ...(B.cle[0] === 'u' ? disc(uid, msgMine, 'etudiant') : B.cle[0] === 'm' ? mesU.flatMap(u => disc(u, msgAll[u], 'equipe')) : [])].map(c => {
+    ...(B.cle[0] === 'u' ? disc(uid, msgMine, 'etudiant') : B.cle[0] === 'm' ? mesU.flatMap(u => disc(u, msgAll[u], 'equipe')) : Object.keys(msgAll).flatMap(u => disc(u, msgAll[u], 'equipe')))].map(c => {
       const r = B.etat.r?.[c.id], apres = r ? (n => n >= 0 ? c.items.slice(n + 1) : c.items.filter(i => i.at > r.at))(c.items.findIndex(i => i.id === r.id)) : c.items, x = B.masque();
       const V = (r?.d === 'x' ? apres : c.items).filter(i => !x['m' + i.id]), range = r && r.d !== 'x' && !apres.some(i => !i.moi) ? r.d : '';
       const lu = B.etat.lu?.[c.id], n = c.items.findIndex(i => i.id === lu), neuf = V.filter(i => !i.moi && (lu === undefined ? i.at > (c.vuAt || 0) : c.items.indexOf(i) > n));
@@ -39,8 +40,9 @@ function cree(el, badges) {
   /* ---- affichage ---- */
   function maj() {
     if (!B.cle) return; const T = toutes(), Q = norm(B.q), nb = T.filter(c => dans(c, 'r')).reduce((s, c) => s + c.neuf, 0);
-    for (const s of badges) for (const b of $$(s)) { b.textContent = nb || ''; b.classList.toggle('hide', !nb) }
-    D.innerHTML = DOS.map(([d, i, n]) => { const k = d === 'r' ? nb : d === 'b' ? brs().length : 0; return `<button type="button" data-bd="${d}" ${d === B.dos && !Q ? 'aria-current="true"' : ''}><span aria-hidden="true">${i}</span> ${n}${k ? ` <span class="${d === 'r' ? 'cnt' : 'small mute'}">${k}</span>` : ''}</button>` }).join('');
+    for (const s of badges) for (const b of $$(s)) { b.textContent = nb + B.nn || ''; b.classList.toggle('hide', !(nb + B.nn)) }
+    el.classList.toggle('note', B.dos === 'n' && !Q);
+    D.innerHTML = dossiers.map(([d, i, n]) => { const k = d === 'r' ? nb : d === 'n' ? B.nn : d === 'b' ? brs().length : 0; return `<button type="button" data-bd="${d}" ${d === B.dos && !Q ? 'aria-current="true"' : ''}><span aria-hidden="true">${i}</span> ${n}${k ? ` <span class="${d === 'r' || d === 'n' ? 'cnt' : 'small mute'}">${k}</span>` : ''}</button>` }).join('');
     if (!pret) { L.innerHTML = '<p class="mute">Chargement…</p>'; return }
     if (B.dos === 'b' && !Q) L.innerHTML = brs().map(b => { const c = b.fil && T.find(c => c.id === b.fil); return `<div class="bt-i"><button type="button" data-bb="${esc(b.id)}"><b>${esc(b.fil ? 'Réponse à ' + (c ? nomCle(c.autre, c) : '…') : b.vers ? b.vers === '*' ? 'Tous les étudiants' : nomCle(b.vers) : 'Sans destinataire')}</b><span>${esc(b.fil ? c?.objet || '' : b.objet || '(sans objet)')}</span><span class="small mute">${esc((b.texte || '').slice(0, 90))}</span></button><button type="button" class="effb" data-bx="${esc(b.id)}" aria-label="Supprimer ce brouillon">Supprimer</button></div>` }).join('') || `<p class="mute">${VIDE.b}</p>`;
     else {
@@ -60,6 +62,7 @@ function cree(el, badges) {
     M.querySelector('h3').textContent = c.objet; M.querySelector('h3 + p').textContent = 'Avec ' + (c.avec || nomCle(c.autre, c));
     M.querySelector('.bt-a').innerHTML = c.range ? `<button type="button" class="btn ghost sm" data-br="">Remettre dans Réception</button>${c.range === 'c' ? '<button type="button" class="btn ghost sm" data-br="x">Supprimer pour toujours</button>' : '<button type="button" class="btn ghost sm" data-br="c">Corbeille</button>'}`
       : `<button type="button" class="btn ghost sm" data-br="a">Archiver</button><button type="button" class="btn ghost sm" data-br="c">Corbeille</button>${c.V.some(i => !i.moi) ? '<button type="button" class="btn ghost sm" data-bu>Marquer non lu</button>' : ''}`;
+    if (B.cle === 'equipe' && c.autre[0] === 'u') { const w = waUrl(personOf(c.autre.slice(2)).tel, ''); if (w) M.querySelector('.bt-a').insertAdjacentHTML('beforeend', `<a class="btn sm" style="background:#1c8a5a" target="_blank" rel="noopener" href="${esc(w)}">WhatsApp</a>`) }
     const th = M.querySelector('.thread'), h = c.V.map(i => `<div class="bub ${i.moi ? 'me' : ''}"><div class="small mute">${esc(i.moi ? i.nom || nomCle(B.cle, c) : i.nom || nomCle(c.autre, c))} · ${esc(quand(i.at))}</div>${i.texte ? `<div>${esc(i.texte)}</div>` : ''}${i.pj?.url ? `<button type="button" class="btn ghost sm" data-bp="${esc(i.id)}">📎 ${esc(i.pj.nom || 'Document')}</button>` : i.pj ? `<span class="small">📎 ${esc(i.pj.nom)}</span>` : ''}</div>`).join('');
     if (th.dataset.h !== h) { th.dataset.h = h; th.innerHTML = h; th.scrollTop = th.scrollHeight }
     if (c.neuf && el.offsetParent && !document.hidden) lu(c);
@@ -79,7 +82,7 @@ function cree(el, badges) {
   el.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; const s = b.dataset, c = B.ouvert && toutes().find(c => c.id === B.ouvert);
     if ('bn' in s) compose({ B });
-    else if (s.bd) { B.dos = s.bd; B.q = el.querySelector('input[type=search]').value = ''; B.ouvert = ''; maj() }
+    else if (s.bd) { B.dos = s.bd; B.q = el.querySelector('input[type=search]').value = ''; B.ouvert = ''; maj(); if (s.bd === 'n') vues() }
     else if (s.bo) { B.ouvert = s.bo; maj(); if (matchMedia('(max-width:800px)').matches) M.scrollIntoView({ block: 'start' }) }
     else if ('bf' in s) { B.ouvert = ''; maj() }
     else if (s.bb) { const d = B.etat.br[s.bb]; if (d.fil) { if (!toutes().some(c => c.id === d.fil)) return effAvis('Cette conversation n\'est plus dans votre boîte.'); B.ouvert = d.fil; maj() } else compose({ B, br: s.bb }) }
@@ -112,6 +115,9 @@ function cree(el, badges) {
     // e-mails écrits avant la messagerie (26 décembre 2026)
     if (cle === 'u_' + uid || mentors.find(m => 'm_' + m._id === cle)?.uid === uid) db.doc('data/users/' + uid + '/envoyes').get().then(s => { if (B.cle !== cle || !s.exists) return; B.vieux = (s.data().items || []).map(x => ({ id: 'env_' + x.id, objet: x.objet, avec: x.a, lecture: true, items: [{ id: x.id, at: x.at, texte: x.texte, moi: true, pj: x.fichier && { nom: x.fichier } }] })); maj() }).catch(() => {});
   };
+  B.voirNotes = () => { B.dos = 'n'; B.q = el.querySelector('input[type=search]').value = ''; B.ouvert = ''; maj(); vues() };
+  B.accueil = () => { if (B.dos === 'n') { B.dos = 'r'; maj() } };
+  B.compte = n => { if (B.nn !== n) { B.nn = n; maj() } };
   B.lit = id => { B.dos = 'r'; B.ouvert = id; maj() };
   return B;
 }
@@ -133,7 +139,7 @@ function pour(cle) {
   const L = [], tri = (a, b) => a[1].localeCompare(b[1], 'fr');
   if (cle[0] === 'u') { if (me.mentor && mentors.some(m => m._id === me.mentor)) L.push(['m_' + me.mentor, nomCle('m_' + me.mentor) + ' (mon mentor)']) }
   else {
-    const E = (cle === 'equipe' ? members.map(m => m._id) : mesU).filter(u => u !== uid).map(u => ['u_' + u, nomCle('u_' + u)]).sort(tri); if (cle !== 'equipe' && E.length > 1) L.push(['*', 'Tous mes étudiants (' + E.length + ')']);
+    const E = (cle === 'equipe' ? [...new Set([...members.map(m => m._id), ...Object.keys(appsAll), ...Object.keys(subsAll)])] : mesU).filter(u => u !== uid).map(u => ['u_' + u, nomCle('u_' + u)]).sort(tri); if (cle !== 'equipe' && E.length > 1) L.push(['*', 'Tous mes étudiants (' + E.length + ')']);
     L.push(...E, ...mentors.filter(m => 'm_' + m._id !== cle && m.nom).map(m => ['m_' + m._id, m.nom + ' (mentor)']).sort(tri));
   }
   if (cle !== 'equipe') L.push(['equipe', nomCle('equipe')]); return L;
@@ -166,13 +172,17 @@ async function envoie() {
 }
 
 /* ---- les trois boîtes ---- */
-document.head.insertAdjacentHTML('beforeend', '<style>.bt-h{display:flex;gap:10px;margin:0 0 12px}.bt-h input{flex:1;min-width:0}.bt-c{display:grid;grid-template-columns:170px minmax(200px,300px) 1fr;gap:14px;align-items:start}.bt-d{display:grid;gap:4px}.bt-d button{white-space:nowrap;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:9px 10px;border-radius:9px;cursor:pointer}.bt-d button[aria-current]{background:var(--paper);font-weight:700}.bt-l{display:grid;gap:6px;max-height:600px;overflow:auto;align-content:start}.bt-i{border:1px solid var(--line);border-radius:10px;background:var(--card)}.bt-i>button:first-child{display:grid;gap:2px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere}.bt-i.on{border-color:var(--acc)}.bt-i.neuf{border-left:4px solid var(--acc)}.bt-i b{font-weight:600}.bt-i.neuf b{font-weight:800}.bt-n{display:flex;justify-content:space-between;gap:8px}.bt-m{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);min-width:0}.bt-m h3{margin:0;overflow-wrap:anywhere}.bt-m h3+p{margin:2px 0 10px}.bt-a{gap:6px}.bt-m label{display:grid;gap:6px}.bt-r{display:none;margin-bottom:10px}@media(max-width:1100px){.bt-c{grid-template-columns:minmax(180px,260px) 1fr}.bt-d{grid-column:1/-1;display:flex;flex-wrap:wrap}}@media(max-width:800px){.bt-c{grid-template-columns:1fr}.bt-r{display:inline-flex}.bt.lit .bt-l,.bt:not(.lit) .bt-m{display:none}}</style>');
-const stu = cree($('#bt-stu'), ['[data-nstu]']), men = cree($('#mt-msg'), ['[data-nmsg]']), adm = cree($('#bt-adm'), ['[data-nadm]']);
+document.head.insertAdjacentHTML('beforeend', '<style>body:not(.intern) #msgAnc,.intern #msgEq{display:none}#menTabs [data-mt=not],#stuOn:not(.preview) #stuTabs [data-st=not]{display:none!important}.bt-no{grid-column:2/-1;min-width:0;display:none}.bt.note .bt-no{display:block}.bt.note :is(.bt-l,.bt-m){display:none!important}.bt-h{display:flex;gap:10px;margin:0 0 12px}.bt-h input{flex:1;min-width:0}.bt-c{display:grid;grid-template-columns:170px minmax(200px,300px) 1fr;gap:14px;align-items:start}.bt-d{display:grid;gap:4px}.bt-d button{white-space:nowrap;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:9px 10px;border-radius:9px;cursor:pointer}.bt-d button[aria-current]{background:var(--paper);font-weight:700}.bt-l{display:grid;gap:6px;max-height:600px;overflow:auto;align-content:start}.bt-i{border:1px solid var(--line);border-radius:10px;background:var(--card)}.bt-i>button:first-child{display:grid;gap:2px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere}.bt-i.on{border-color:var(--acc)}.bt-i.neuf{border-left:4px solid var(--acc)}.bt-i b{font-weight:600}.bt-i.neuf b{font-weight:800}.bt-n{display:flex;justify-content:space-between;gap:8px}.bt-m{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);min-width:0}.bt-m h3{margin:0;overflow-wrap:anywhere}.bt-m h3+p{margin:2px 0 10px}.bt-a{gap:6px}.bt-m label{display:grid;gap:6px}.bt-r{display:none;margin-bottom:10px}@media(max-width:1100px){.bt-c{grid-template-columns:minmax(180px,260px) 1fr}.bt-no{grid-column:1/-1}.bt-d{grid-column:1/-1;display:flex;flex-wrap:wrap}}@media(max-width:800px){.bt-c{grid-template-columns:1fr}.bt-r{display:inline-flex}.bt.lit .bt-l,.bt:not(.lit) .bt-m{display:none}}</style>');
+const stu = cree($('#bt-stu'), ['[data-nstu]'], true, () => markSeen()), men = cree($('#mt-msg'), ['[data-nmsg]'], true, () => renderMenNot()), adm = cree($('#bt-adm'), ['[data-nadm]']);
 const cleMen = () => { const f = (isMentor() || mesAdm()) && espFiche(); return f ? 'm_' + f._id : '' };
+men.notes.append($('#mt-not')); $('#mt-not').classList.remove('hide');
 window.rjBoite = {
   // appelée quand une donnée ou la personne choisie change
-  maj() { if (!uid) return; const p = !!viewAs; $('#bt-prive').classList.toggle('hide', !p); $('#bt-stu').classList.toggle('hide', p); stu.ouvre('u_' + uid); men.ouvre(cleMen()); adm.ouvre(mesAdm() ? 'equipe' : '') },
+  maj() { if (!uid) return; const p = !!viewAs; $('#bt-prive').classList.toggle('hide', !p); $('#bt-stu').classList.toggle('hide', p); (p ? $('#st-not') : stu.notes).append($('#notifList')); // l'aperçu d'un étudiant par l'équipe garde son onglet
+   if (!p && $('#st-not').classList.contains('on')) showStu('not'); stu.ouvre('u_' + uid); men.ouvre(cleMen()); adm.ouvre(mesAdm() ? 'equipe' : '') },
   masque: () => men.cle ? men.masque() : {}, vu: () => men.etat.vu, garde: o => db.doc('boites/' + men.cle).set(o, { merge: true }), cle: () => men.cle,
+  notes(cheMentor) { (cheMentor ? men : stu).voirNotes() }, accueil(cheMentor) { (cheMentor ? men : stu).accueil() }, compte(cheMentor, n) { (cheMentor ? men : stu).compte(n) },
+  equipe(u) { if (msgAll[u]?.items?.length) adm.lit('msg_' + u); else compose({ B: adm, vers: 'u_' + u }) },
   lit(cheMentor, id) { (cheMentor ? men : stu).lit(id) },
   ecrire(vers, ou, texte) { const B = ou === 'p-mentor' ? men : ou === 'p-database' ? adm : stu; compose({ B, vers: vers === 'mentor' ? 'm_' + me.mentor : vers && 'u_' + vers, texte }) }
 };

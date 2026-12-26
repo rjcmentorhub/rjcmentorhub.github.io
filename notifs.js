@@ -27,7 +27,7 @@ const dit = c => c.c ? 'Ouvrir au commentaire' : DIT[c.t] || 'Ouvrir le document
 const parti = (qui, at, garde) => ({ m: 'Ce document a été supprimé' + (qui ? ' par ' + qui : '') + (at ? ' le ' + fmtD(at) : '') + (garde ? '. Il est conservé : « Remettre », dans la liste des documents de travail, le fait revenir.' : '. Il ne peut plus être ouvert.') });
 async function ouvre(c, men) {
   const { t, u, id } = c;
-  if (t === 'msg') { if (men) mTab('msg'); else showStu('msg'); const f = id || (u && 'msg_' + u); if (f) rjBoite.lit(men, f); return }
+  if (t === 'msg') { if (men) mTab('msg'); else showStu('msg'); const f = id || (u && 'msg_' + u); rjBoite.lit(men, f || ''); return }
   if (t === 'etu') { mesOpen.add(u); mTab('stu'); renderMes(); [...$$('#mesList [data-mesu]')].find(d => d.dataset.mesu === u)?.scrollIntoView({ block: 'start' }); return }
   if (t === 'dem' || t === 'ov') return showStu(t);
   if (t === 'pub') { location.hash = '#library'; setTimeout(() => $('#pubMine').scrollIntoView({ block: 'center' }), 400); return }

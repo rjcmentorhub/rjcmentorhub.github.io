@@ -1595,10 +1595,10 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="card" style="margin-top:18px"><h3>Exemples appris (<span id="aiExN">0</span>)</h3><p class="small mute">L'assistant s'appuie sur les 6 exemples les plus récents à chaque avis.</p><div id="aiExList"></div></div>
 </div>
 <div id="t-msg" class="hide">
-<h3 style="margin-top:0">Boîte de l'équipe</h3><div id="bt-adm" style="margin-bottom:26px"></div>
-<h3>Discussions avec les étudiants</h3>
-<p class="mute small">Écrivez aux étudiants et envoyez-leur des documents directement sur la plateforme : ils reçoivent le message dans leur Espace étudiant (onglet Messages et cloche 🔔). WhatsApp ouvre une conversation avec le message prérempli ; E-mail envoie un e-mail depuis la plateforme.</p>
-<div class="msgwrap"><div><input id="msgQ" placeholder="Rechercher une personne" aria-label="Rechercher une personne" style="margin-bottom:8px"><div id="msgList"></div></div><div class="card" id="msgView"></div></div>
+<div id="msgEq"><h3 style="margin-top:0">Boîte de l'équipe</h3><div id="bt-adm" style="margin-bottom:26px"></div></div>
+<div id="msgAnc"><h3>Discussions avec les étudiants</h3>
+<p class="mute small">Écrivez aux étudiants et envoyez-leur des documents directement sur la plateforme : ils reçoivent le message dans leur Espace étudiant (Messagerie et cloche 🔔). WhatsApp ouvre une conversation avec le message prérempli ; E-mail envoie un e-mail depuis la plateforme.</p>
+<div class="msgwrap"><div><input id="msgQ" placeholder="Rechercher une personne" aria-label="Rechercher une personne" style="margin-bottom:8px"><div id="msgList"></div></div><div class="card" id="msgView"></div></div></div>
 </div>
 </div>
 </div></div>
@@ -1617,7 +1617,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" integrity="sha384-+qAK62g9QN3/svEPVxD7iHwif8nebCQV1sf/iTpd2MAi6+M44jT/dtvLhVKmWuwg" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" integrity="sha384-1D+psA9+eBh0sZb1dZzMtrc8jF+cpBwReO4zJHZjsV8DapiJu8UfYWk9i47mMDeo" crossorigin="anonymous"></script>
-<script src="backend.js?v=20261226v"></script>
+<script src="backend.js?v=20261226w"></script>
 <script>
 /* ---- Contact: fill in real values ---- */
 const CONTACT={email:"rjcmentorhub@gmail.com",whatsapp:"+886 972 267 544"}; // e.g. whatsapp:"+50912345678"
@@ -2156,7 +2156,7 @@ $('#fvX').onclick=closeFv;document.addEventListener('keydown',e=>{if(e.key==='Es
 /* ---- student space ---- */
 let mySubs=null,myRev={},myMentor='',refs=[],fiches=[],tasks=[],sessProg={},mentors=[];
 function giveBack(){if(!borrowed)return;$('#p-'+borrowed).append(...$('#st-emb').children);borrowed=null}
-function showStu(t){giveBack();const emb=t.startsWith('x-');for(const b of $$('#stuTabs button,#stuRes button'))b.setAttribute('aria-selected',b.dataset.st===t);for(const p of $$('.stp'))p.classList.toggle('on',p.id===(emb?'st-emb':'st-'+t));if(emb){borrowed=t==='x-stats'?'laboratory':t.slice(2);$('#st-emb').append(...$('#p-'+borrowed).children);if(t==='x-stats')$('#labTabs [data-lt="st"]').click()}}
+function showStu(t){if(t==='not'&&!viewAs&&window.rjBoite){showStu('msg');rjBoite.notes(false);return}if(t==='msg')window.rjBoite?.accueil(false);giveBack();const emb=t.startsWith('x-');for(const b of $$('#stuTabs button,#stuRes button'))b.setAttribute('aria-selected',b.dataset.st===t);for(const p of $$('.stp'))p.classList.toggle('on',p.id===(emb?'st-emb':'st-'+t));if(emb){borrowed=t==='x-stats'?'laboratory':t.slice(2);$('#st-emb').append(...$('#p-'+borrowed).children);if(t==='x-stats')$('#labTabs [data-lt="st"]').click()}}
 $('#stuRes').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;if($('#stuOn').classList.contains('hide')){const k=b.dataset.st.slice(2);location.hash='#'+(k==='stats'?'laboratory':k)}else showStu(b.dataset.st)};$('#stuTabs').onclick=e=>{const b=e.target.closest('[data-st]');if(b){showStu(b.dataset.st);if(b.dataset.st==='not')markSeen();if(b.dataset.st==='msg')renderMsgStu()}};
 $('#st-ov').addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-go2]');if(b)showStu(b.dataset.go||b.dataset.go2)});
 function renderOv(){if(!uid)return;
@@ -2443,7 +2443,7 @@ $('#asgRows').onclick=async e=>{const cb=e.target.closest('[data-asgt] input');i
  b.classList.add('hide');b.disabled=false;s.blur();document.activeElement?.blur?.();renderAsg();
  if(avant?.uid&&avant._id!==m?._id&&avant.uid!==uid)pushNotif(avant.uid,{kind:'Étudiant',titre:stuName(u),statut:hId===avant._id?'Confié pour un temps':'Retiré',message:hId===avant._id?`${m.nom} suit ${stuName(u)} pour un temps. Il ou elle reviendra ensuite dans votre Espace mentor.`:`${stuName(u)} n'est plus dans votre Espace mentor. Les commentaires déjà envoyés restent dans son dossier.`}).catch(()=>{});
  if(!m){say('Affectation retirée.');return}
- let a=false,c=false;try{a=await pushNotif(u,{kind:'Mentor',titre:'Votre mentor : '+m.nom,statut:'Affecté',message:`${m.nom} suit maintenant votre travail. Déposez vos travaux dans « Mes dépôts » et écrivez-lui dans « Messages ».`})}catch{say('Mentor enregistré, mais l\'étudiant n\'a pas pu être prévenu.');return}
+ let a=false,c=false;try{a=await pushNotif(u,{kind:'Mentor',titre:'Votre mentor : '+m.nom,statut:'Affecté',message:`${m.nom} suit maintenant votre travail. Déposez vos travaux dans « Mes dépôts » et écrivez-lui dans « Messagerie ».`})}catch{say('Mentor enregistré, mais l\'étudiant n\'a pas pu être prévenu.');return}
  if(m.uid)try{c=await pushNotif(m.uid,{kind:'Étudiant',titre:'Nouvel étudiant : '+stuName(u),statut:'Affecté',message:`${stuName(u)} vous est confié(e)${hId?' pour un temps':''}. Ouvrez votre Espace mentor pour voir ses dépôts et lui écrire.`})}catch{}
  say('Enregistré. '+(a===null?'Étudiant prévenu sur le site. ':a?'Étudiant prévenu par e-mail. ':'L\'e-mail à l\'étudiant n\'est pas parti. ')+(!m.uid?'Ce mentor n\'a pas de compte lié : prévenez-le vous-même.':m.uid===uid?'':c===null?'Mentor prévenu sur le site.':c?'Mentor prévenu par e-mail.':'L\'e-mail au mentor n\'est pas parti.'))};
 const MF=[['m_email','email'],['m_wa','whatsapp'],['m_spe','specialite']];
@@ -2971,7 +2971,7 @@ var pubBr={}; // décision choisie et message commencé, pas encore validés
 /* notifications (student) */
 const notBt=(n,men,ici)=>!viewAs&&window.rjNotif?.bouton(n,men,ici)||`<b>${esc(n.titre||'Sans titre')}</b>`;
 function renderNotif(){const T=notifs.concat(myItems.map(a=>({id:'a'+a.ts,at:a.ts,titre:a.typeTravail||'Demande d\'accompagnement',kind:'Accompagnement',statut:'Reçu',message:'Votre demande est bien arrivée. L\'équipe vous répondra ici.'}))),L=(viewAs?T:effNots(T)).sort((a,b)=>b.at-a.at),un=viewAs?0:L.filter(n=>n.at>seenAt).length;
- const tb=$('#stuTabs [data-st="not"]');if(tb)tb.innerHTML='Notifications'+(un?` <span class="cnt">${un}</span>`:'');if(!estMen())cloche(un);
+ const tb=$('#stuTabs [data-st="not"]');if(tb)tb.innerHTML='Notifications'+(un?` <span class="cnt">${un}</span>`:'');if(!estMen())cloche(un);window.rjBoite?.compte(false,un);
  $('#notifList').innerHTML=L.length?(viewAs?'':effTout('n',L,'Tout effacer'))+L.map(n=>`<div class="card notif notz ${n.at>seenAt&&!viewAs?'new':''}" style="margin-bottom:10px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div>${notBt(n,false,'s')}<br><span class="small mute">${esc(n.kind||'')} · ${esc(fmtD(n.at))}</span></div><span class="row" style="gap:6px"><span class="pill ${pillC(n.statut)}">${esc(n.statut||'')}</span>${viewAs?'':effBtn('n'+n.id,'cette notification')}</span></div>${n.message?`<p style="margin:8px 0 0">${esc(n.message)}</p>`:''}${viewAs?'':window.rjNotif?.suite(n,false)||''}</div>`).join(''):'<p class="mute">Aucune notification pour le moment. Les réponses de l\'équipe et de votre mentor apparaîtront ici.</p>';
  $('#ovFb').innerHTML=L.length?L.slice(0,4).map(n=>`<div class="li notz">${notBt(n,false,'o')} <span class="pill ${pillC(n.statut)}">${esc(n.statut||'')}</span><br><span class="small mute">${esc(n.kind||'')} · ${esc(fmtD(n.at))}</span>${n.message?`<p class="small" style="margin:4px 0 0">${esc(n.message.slice(0,180))}</p>`:''}${viewAs?'':window.rjNotif?.suite(n,false)||''}</div>`).join(''):(()=>{const it=(mySubs?.items||[]).filter(i=>myRev[i.id]).sort((a,b)=>(myRev[b.id].at||0)-(myRev[a.id].at||0)).slice(0,3);return it.length?it.map(i=>{const r=myRev[i.id],st=r.statut||'Reçu';return`<div class="li"><b>${esc(i.titre)}</b> <span class="pill ${pillC(st)}">${esc(st)}</span>${r.commentaire?`<p class="small" style="margin:4px 0 0">${esc(r.commentaire)}</p>`:''}</div>`}).join(''):'<p class="mute">Aucune réponse pour le moment.</p>'})()}
 function markSeen(){if(viewAs||!uid||!db||self!==top)return;seenAt=Date.now();renderNotif();db.doc('data/users/'+uid+'/seen').set({at:seenAt}).catch(()=>{})}
@@ -3015,7 +3015,7 @@ async function sendMsg(u,from,ta,fi,er,btn){const t=ta.value.trim(),f=fi.files[0
   if(from==='equipe'){msgAll[u]=doc;await pushNotif(u,{kind:'Message',titre:'Nouveau message de l\'équipe',statut:'Message',message:t||('Document : '+it.fileName)}).catch(()=>{ko=' La notification n\'est pas partie, mais le message est dans son espace.'})}else{msgMine=doc;window.rjcEcrit?.();if(Date.now()-(+sessionStorage.getItem('rjcMsgAl')||0)>6e5){sessionStorage.setItem('rjcMsgAl',Date.now());window.rjcNotify?.({kind:'Message d\'un étudiant',nom:member?.nom||'',email:member?.email||'',tel:member?.tel||'',detail:[t.slice(0,500),it.fileName&&'Fichier : '+it.fileName,'Répondez dans Administration, onglet Messagerie. Les messages envoyés dans les 10 minutes qui suivent n\'ont pas d\'alerte séparée.'].filter(Boolean).join('\n')})}}
   ta.value='';fi.value='';er.textContent='Envoyé.'+ko}catch(x){er.textContent=x?.code==='unsupported_type'?x.message:errTxt(x)}finally{btn.disabled=false}}
 /* admin */
-function renderMsgAdm(){if(!isAdmin)return;window.rjBoite?.maj();const P=msgPeople(),q=norm($('#msgQ').value);const n=P.reduce((s,p)=>s+p.unread,0);const tb=$('#dbTabs [data-t="msg"]');if(tb)tb.innerHTML='Messagerie'+(n?` <span class="cnt">${n}</span>`:'')+' <span class="cnt hide" data-nadm></span>';
+function renderMsgAdm(){if(!isAdmin)return;window.rjBoite?.maj();const P=msgPeople(),q=norm($('#msgQ').value);const n=P.reduce((s,p)=>s+p.unread,0);const tb=$('#dbTabs [data-t="msg"]');if(tb)tb.innerHTML='Messagerie'+(n&&!mesAdm()?` <span class="cnt">${n}</span>`:'')+' <span class="cnt hide" data-nadm></span>';
  $('#msgList').innerHTML=P.filter(p=>norm(p.nom+' '+p.email).includes(q)).map(p=>`<button type="button" class="mperson ${p.u===msgSel?'on':''}" data-mu="${esc(p.u)}"><b>${esc(p.nom)}</b>${p.unread?` <span class="cnt">${p.unread}</span>`:''}<br><span class="small mute">${esc(p.last?(p.last.texte||p.last.fileName||'').slice(0,50):'Pas encore de message')}</span></button>`).join('')||'<p class="mute">Aucun étudiant inscrit pour le moment.</p>';
  const v=$('#msgView');if(!msgSel){v.innerHTML='<p class="mute">Choisissez une personne à gauche pour lui écrire ou lui envoyer un document.</p>';return}
  const p=personOf(msgSel),d=msgAll[msgSel]||{};
@@ -3025,7 +3025,7 @@ function renderMsgAdm(){if(!isAdmin)return;window.rjBoite?.maj();const P=msgPeop
  $('#msgCt').innerHTML=contactBtns(p,$('#msgT').value.trim());const th=$('#msgTh');const V=effMsgs(d.items);th.innerHTML=bubbles(V,'equipe',true);$('#msgEff').innerHTML=msgTout(V);th.scrollTop=th.scrollHeight;
  const un=(d.items||[]).some(i=>i.from==='etudiant'&&i.at>(d.seenEq||0));if(un&&!$('#t-msg').classList.contains('hide')){const seenEq=Date.now();msgAll[msgSel]={...d,seenEq};db.doc('msg/'+msgSel).set({seenEq},{merge:true}).catch(()=>{});renderMsgAdm()}}
 $('#msgList').onclick=e=>{const b=e.target.closest('[data-mu]');if(!b)return;msgSel=b.dataset.mu;renderMsgAdm()};$('#msgQ').oninput=renderMsgAdm;
-function openMsgFor(u){msgSel=u;$('#dbTabs [data-t="msg"]').click();renderMsgAdm();$('#t-msg').scrollIntoView({block:'start'})}
+function openMsgFor(u){if(mesAdm()){$('#dbTabs [data-t="msg"]').click();rjBoite.equipe(u);$('#t-msg').scrollIntoView({block:'start'});return}msgSel=u;$('#dbTabs [data-t="msg"]').click();renderMsgAdm();$('#t-msg').scrollIntoView({block:'start'})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-msgto]');if(b){e.preventDefault();openMsgFor(b.dataset.msgto)}});
 /* student */
 function renderMsgStu(){window.rjBoite?.maj()}
@@ -3052,9 +3052,9 @@ function menNots(){const L=(uid===mesWho?me.notifs:mesNot).map(n=>({...n}));let 
   for(const i of subsAll[u]?.items||[]){vers={t:'dep',id:i.id};L.push({id:i.id,at:i.ts,u,ref:vers,kind:'Dépôt',titre:i.titre,message:nom+' a déposé un document.'});(i.annots||[]).forEach(n=>com(n,i.titre))}
   for(const d of travAll[u]||[]){vers={t:'doc',id:d._id};for(const[k,n]of Object.entries(d.fil||{}))com({id:k,...n},d.titre);if(d.retire&&d.retirePar===u&&u!==uid)L.push({id:'sup'+d._id+d.retire,at:d.retire,u,kind:'Document supprimé',ref:{t:'doc',id:d._id},titre:d.titre,message:nom+' a supprimé ce document de travail. Il reste conservé : « Remettre » le fait revenir.'})}}
  return effNots(L,window.rjBoite?.masque()).sort((a,b)=>b.at-a.at)}
-function renderMenNot(){const box=$('#mt-not');if(!box)return;const L=menNots(),vu=window.rjBoite?.vu()||Date.now()-6048e5,neuf=n=>n.at>vu,un=L.filter(neuf).length;if(estMen())cloche(un);$('#menTabs [data-mt="not"]').innerHTML='🔔 Notifications'+(un?` <span class="cnt">${un}</span>`:'');
+function renderMenNot(){const box=$('#mt-not');if(!box)return;const L=menNots(),vu=window.rjBoite?.vu()||Date.now()-6048e5,neuf=n=>n.at>vu,un=L.filter(neuf).length;if(estMen())cloche(un);window.rjBoite?.compte(true,un);$('#menTabs [data-mt="not"]').innerHTML='🔔 Notifications'+(un?` <span class="cnt">${un}</span>`:'');
  box.innerHTML=L.length?effTout('n',L,'Tout effacer')+L.slice(0,60).map(n=>`<div class="card notif notz ${neuf(n)?'new':''}" style="margin-bottom:10px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div>${notBt(n,true,'m')}<br><span class="small mute">${esc(n.kind||'')} · ${esc(fmtD(n.at))}</span></div>${effBtn('n'+n.id,'cette notification')}</div>${n.message?`<p style="margin:8px 0 0">${esc(n.message)}</p>`:''}${window.rjNotif?.suite(n,true)||''}</div>`).join(''):'<p class="mute">Aucune notification.</p>';
- if(un&&!document.hidden&&!$('#p-mentor').classList.contains('quidem')&&!box.classList.contains('hide')&&$('#p-mentor').classList.contains('on')){clearTimeout(renderMenNot.t);renderMenNot.t=setTimeout(()=>{if(!uid||box.classList.contains('hide'))return;rjBoite.garde({vu:Date.now()}).catch(()=>{})},4000)}}
+ if(un&&!document.hidden&&!$('#p-mentor').classList.contains('quidem')&&box.offsetParent&&$('#p-mentor').classList.contains('on')){clearTimeout(renderMenNot.t);renderMenNot.t=setTimeout(()=>{if(!uid||!box.offsetParent)return;rjBoite.garde({vu:Date.now()}).catch(()=>{})},4000)}}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ecrire]');if(b){e.preventDefault();rjBoite.ecrire(b.dataset.ecrire,b.closest('section.page')?.id,b.closest('#msgCt')?$('#msgT').value.trim():'')}});
 
@@ -4851,7 +4851,7 @@ function openSub(u,id,vise){const i=findSub(u,id);if(!i)return;const ap=viewAs&&
 
 /* ---- documents de travail écrits à plusieurs (atelier.html) : atelier/<étudiant>/docs/<id> ---- */
 const travAll={},travOn={},travVu={};
-const travUrl=(u,d,g)=>'atelier.html?v=20261226v#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d)+(g?'&g='+g:''),travMs=t=>t?.toMillis?.()||0;
+const travUrl=(u,d,g)=>'atelier.html?v=20261226w#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d)+(g?'&g='+g:''),travMs=t=>t?.toMillis?.()||0;
 // présent : dernier signe de vie depuis moins de 80 s (reçu en direct, ou selon l'horloge de cet ordinateur)
 const travIci=(d,k)=>{const x=d.la?.[k];if(!x||x.pause)return false;const v=travVu[d._id+k];return Math.abs(Date.now()-travMs(x.at))<80000||(v?.direct&&Date.now()-v.t<80000)};
 const travGens=d=>Object.entries(d.la||{}).filter(([k])=>k!==uid&&travIci(d,k)).map(([k,x])=>({...x,k}));
@@ -5028,10 +5028,10 @@ function mBibRend(){if(!mBib)return;for(const k of BIB_M){mBib[k].replaceWith($(
 function mBibOuvre(){if(mBib)return;mBib={};$('#mt-bib').innerHTML='<p class="mute small">Vos sources, vos notes de lecture et vos tâches. Vos cours et guides pour l\'assistant sont dans « Mon IA de mentor ».</p>'+[['📚 Mes références','ref'],['📝 Mes fiches de lecture','fic'],['✅ Mes tâches','tac']].map(([l,k],i)=>`<details class="card" style="margin-bottom:12px" ${i?'':'open'} data-mbib="${k}"><summary><b>${l}</b></summary></details>`).join('');
  for(const k of BIB_M){const e=$('#st-'+k),c=document.createComment(k);e.replaceWith(c);mBib[k]=c;$(`#mt-bib [data-mbib="${k}"]`).append(e);e.classList.add('on')}}
 function mGive(){if(!document.getElementById('mt-emb'))return;mBibRend();if(!mBor)return;$('#p-'+mBor).append(...$('#mt-emb').children);mBor=null}
-function mTab(t){mGive();if(t==='outils')mBibOuvre();$('#mt-bib').classList.toggle('hide',t!=='outils');
+function mTab(t){if(t==='not'&&window.rjBoite){mTab('msg');rjBoite.notes(true);return}if(t==='msg')window.rjBoite?.accueil(true);mGive();if(t==='outils')mBibOuvre();$('#mt-bib').classList.toggle('hide',t!=='outils');
  for(const b of $$('#menTabs [data-mt]'))b.setAttribute('aria-selected',b.dataset.mt===t);
- const emb=t.startsWith('x-');$('#mt-stu').classList.toggle('hide',t!=='stu');$('#mt-mia').classList.toggle('hide',t!=='mia');$('#mt-not').classList.toggle('hide',t!=='not');$('#mt-msg').classList.toggle('hide',t!=='msg');$('#mt-emb').classList.toggle('hide',!emb);
- if(t==='msg')window.rjBoite?.maj();if(t==='not')renderMenNot();
+ const emb=t.startsWith('x-');$('#mt-stu').classList.toggle('hide',t!=='stu');$('#mt-mia').classList.toggle('hide',t!=='mia');$('#mt-msg').classList.toggle('hide',t!=='msg');$('#mt-emb').classList.toggle('hide',!emb);
+ if(t==='msg')window.rjBoite?.maj();
  if(emb){mBor=t.slice(2);$('#mt-emb').append(...$('#p-'+mBor).children)}}
 $('#menTabs').onclick=e=>{const b=e.target.closest('[data-mt]');if(b)mTab(b.dataset.mt)};
 {const m=$('#st-mia');m.classList.remove('stp');$('#mt-mia').append(m);$('#stuTabs [data-st="mia"]').style.display='none'}
@@ -5208,10 +5208,10 @@ rjbShow();
 <script src="qda-outils.js?v=20261225c"></script>
 <script src="qda-concepts.js?v=20261225c"></script>
 <script src="tests-conseil.js?v=20261225c"></script>
-<script src="messagerie.js?v=20261226v"></script>
-<script src="notifs.js?v=20261226v"></script>
+<script src="messagerie.js?v=20261226w"></script>
+<script src="notifs.js?v=20261226w"></script>
 <script src="livre-doc.js?v=20261226f"></script>
-<script src="livre-com.js?v=20261226v"></script>
+<script src="livre-com.js?v=20261226w"></script>
 <script src="livre.js?v=20261226f"></script>
 
 </body>
