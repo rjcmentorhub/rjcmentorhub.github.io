@@ -48,7 +48,7 @@ const assets = {
     if (!type) throw { code: 'unsupported_type', message: 'Type de fichier refusé : envoyez un PDF, un Word (.docx), un PowerPoint (.pptx), une image ou un .txt.' };
     if (file.size > MAX) throw { code: 'unsupported_type', message: 'Fichier trop lourd : 10 Mo au maximum.' };
     const u = auth.currentUser, ref = db.collection('files').doc(), n = Math.ceil(file.size / PART);
-    await ref.set({ owner: u.uid, pub: !!o.pub && !o.for && await user.canEdit(), name: file.name, size: file.size, n, at: Date.now(), ...(o.for ? { for: String(o.for) } : {}) });
+    await ref.set({ owner: u.uid, pub: !!o.pub && !o.for && await user.canEdit(), name: file.name, size: file.size, n, at: Date.now(), ...(o.for ? { for: String(o.for) } : {}), ...(o.dep ? { dep: 1 } : {}) }); // dep : fichier d'un dépôt, que l'étudiant ne peut plus effacer
     try {
       for (let i = 0; i < n; i++) {
         const b = new Uint8Array(await file.slice(i * PART, (i + 1) * PART).arrayBuffer());
