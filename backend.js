@@ -116,24 +116,17 @@ async function sample(msgs, { onText, json, md, wait: w } = {}) {
 // alerte e-mail à l'équipe (script Google « Alertes e-mail RJC MentorHub », destinataire fixe, 40 par heure au plus)
 const ALERTE = 'https://script.google.com/macros/s/AKfycbzM5_TTC606NObjwMT9TFMYMk3U-A6AAHNhkaYwvVkQ0_1sUF59y3UDKYaFYWQWJEXTHw/exec';
 window.rjcNotify = o => fetch(ALERTE, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o) }).catch(() => {});
-// e-mail à la personne : le script relit lui-même sa dernière notification (notif/<uid>) avec la session de l'expéditeur, donc seuls l'équipe et son mentor peuvent écrire
-const MAIL_PERSONNES = false; // passer à true quand la version du script qui connaît l'action « notif » est en ligne
-window.rjcMail = async uid => { // true : parti ; false : échec ; null : pas d'envoi prévu
-  if (!MAIL_PERSONNES) return null;
-  try {
-    const u = auth.currentUser; if (!u || u.uid === uid) return false;
-    const r = await fetch(ALERTE, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'notif', uid, idToken: await u.getIdToken() }) });
-    return (await r.json()).ok === true;
-  } catch { return false }
+// e-mails aux personnes (script Google « Courriels RJC MentorHub ») : il relit tout dans la base avec la session de l'appelant et garde les adresses, jamais renvoyées au site
+const COURRIELS = 'https://script.google.com/macros/s/AKfycbxusmXHPmKMVHCd8Ytl6EEbd1sNHvnVOiq5PQc4XMy5ffrl33lqDr1UMfsXlRne8tEe/exec';
+const courriel = async o => { // réponse du script, ou null s'il ne répond pas
+  try { const r = await fetch(COURRIELS, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...o, idToken: await auth.currentUser.getIdToken() }) }); return await r.json() } catch { return null }
 };
-// e-mail au mentor à chaque dépôt (appelé par l'étudiant), puis quand les commentaires sont préparés (appelé par le mentor) ; true : parti, et adresse où il veut être prévenu : gardée par le script, jamais montrée aux étudiants
-const MAIL_MENTORS = true; // sans réponse du script (permission Google absente, limite), l'équipe reçoit l'alerte à la place
-const alerteMentor = async o => {
-  if (!MAIL_MENTORS) return null;
-  try { const r = await fetch(ALERTE, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...o, idToken: await auth.currentUser.getIdToken() }) }); return (await r.json()).ok === true } catch { return false }
-};
-window.rjcPret = (u, dep) => alerteMentor({ action: 'pret', u, dep });
-window.rjcAdresse = () => alerteMentor({ action: 'adresse' });
+// dernière notification de la personne ; true : parti ; false : refusé ; null : envoi d'e-mails indisponible
+window.rjcMail = async uid => { const r = uid === auth.currentUser?.uid ? { ok: false } : await courriel({ action: 'notif', uid }); return !r || r.raison === 'erreur' ? null : r.ok === true };
+// e-mail au mentor : à chaque dépôt (appelé par l'étudiant), puis quand les commentaires sont préparés (appelé par le mentor) ; si rien ne part, l'équipe est prévenue
+window.rjcPret = async (u, dep) => (await courriel({ action: 'pret', u, dep }))?.ok === true;
+// enregistre dans le script l'adresse de « Mon e-mail personnel » ; m : aussi pour ma fiche de mentor
+window.rjcAdresse = async m => (await courriel({ action: 'adresse', m: m || '' }))?.ok === true;
 // documents de travail dans Google Docs (script « Documents Google RJC MentorHub ») : le script revérifie le droit de la personne dans la base avant chaque action
 const GDOCS = 'https://script.google.com/macros/s/AKfycbx2V9L3y7YSISSU4kiVzHNWR78I7U-HT5NijBxNlUq95hy3l5GcQS10JLK5o7Ad-0_E/exec';
 window.rjcGoogle = GDOCS ? async (action, u, d, plus) => { const r = await fetch(GDOCS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, u, d, idToken: await auth.currentUser.getIdToken(), ...plus }) }); return r.json() } : null;
