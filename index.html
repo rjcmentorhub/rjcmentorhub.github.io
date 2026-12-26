@@ -1444,7 +1444,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" integrity="sha384-+qAK62g9QN3/svEPVxD7iHwif8nebCQV1sf/iTpd2MAi6+M44jT/dtvLhVKmWuwg" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" integrity="sha384-1D+psA9+eBh0sZb1dZzMtrc8jF+cpBwReO4zJHZjsV8DapiJu8UfYWk9i47mMDeo" crossorigin="anonymous"></script>
-<script src="backend.js?v=20261226b"></script>
+<script src="backend.js?v=20261226d"></script>
 <script>
 /* ---- Contact: fill in real values ---- */
 const CONTACT={email:"rjcmentorhub@gmail.com",whatsapp:"+886 972 267 544"}; // e.g. whatsapp:"+50912345678"
@@ -2688,7 +2688,7 @@ function showMenDet(k){const j=k.indexOf('|'),u=k.slice(0,j),id=k.slice(j+1);con
  $('#mdAiGen')?.addEventListener('click',async e=>{const b=e.target;b.disabled=true;if(await runSubAi(u,s)&&$('#mdAi'))showMenDet(k);b.disabled=false});
  let pick=r.statut||'';
  box.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;pick=b.dataset.act;if(isTpl($('#mdC').value,MSG_DEP))$('#mdC').value=MSG_DEP[pick];for(const x of box.querySelectorAll('[data-act]')){x.classList.toggle('cur',x===b);x.setAttribute('aria-pressed',x===b)}$('#mdMsg').textContent=`« ${pick} » choisi, pas encore envoyé. Cliquez sur ✓ Valider.`};
- $('#mdOk').onclick=async()=>{const st=pick;if(!st){$('#mdMsg').textContent='Choisissez d\'abord une décision.';return}const c=$('#mdC').value.trim();const b=brDe(u,findSub(u,id)||s);if(b){const mot=isTpl(c,MSG_DEP)||c===(r.commentaire||'')||(b.bilan||'').includes(c)?'':c;$('#mdMsg').textContent='Ouverture du document : vérifiez les commentaires, puis cliquez sur « Sauvegarder et envoyer à l\'étudiant ».';try{await brSave(id,{...b,statut:st,muet:!$('#mdNo').checked,bilan:[mot,b.bilan].filter(Boolean).join('\n\n'),at:Date.now()});openSub(u,id)}catch(k){console.warn('Décision',k);$('#mdMsg').textContent=errTxt(k)}return}
+ $('#mdOk').onclick=async()=>{const st=pick;if(!st){$('#mdMsg').textContent='Choisissez d\'abord une décision.';return}const c=$('#mdC').value.trim();const b=brDe(u,findSub(u,id)||s);if(b){const mot=isTpl(c,MSG_DEP)||c===(r.commentaire||'')||(b.bilan||'').includes(c)?'':c;$('#mdMsg').textContent='Ouverture du document : vérifiez les commentaires, puis cliquez sur « Envoyer à l\'étudiant ».';try{await brSave(id,{...b,statut:st,muet:!$('#mdNo').checked,bilan:[mot,b.bilan].filter(Boolean).join('\n\n'),at:Date.now()});openSub(u,id)}catch(k){console.warn('Décision',k);$('#mdMsg').textContent=errTxt(k)}return}
   $('#mdMsg').textContent='Envoi…';
   try{await comEcrit(u,id,d=>({statut:st,commentaire:c,at:Date.now(),by:uid,hist:rjCom.histo(d,{statut:st,commentaire:c,at:Date.now(),nom:signeNom()})}));$('#mdP').className='pill '+pillC(st);$('#mdP').textContent=st;if($('#mdTrain')?.checked&&c&&s.texte)aiAddEx({type:s.type,extrait:s.texte.slice(0,1500),commentaire:c,ia:s.ai||''}).catch(()=>{});const ntf=$('#mdNo').checked;let ok=null,ko=false;if(ntf)try{ok=await pushNotif(u,{kind:'Dépôt',titre:s.titre,statut:st,message:c})}catch(k){console.warn('Notification',k);ko=true}if(!ntf){$('#mdWa').innerHTML='';$('#mdMsg').textContent=`« ${st} » enregistré sans notification ni WhatsApp.`;renderMen();return}{const p=personOf(u);const wa=waUrl(p.tel,`Bonjour ${first(p.nom)}, votre mentor a répondu à votre dépôt « ${s.titre} » : ${st}.${c?' '+c:''} Détails dans votre Espace étudiant RJC MentorHub.`);$('#mdWa').innerHTML=wa?`<a class="btn sm" style="background:#1c8a5a" target="_blank" rel="noopener" href="${esc(wa)}">Prévenir l'étudiant sur WhatsApp</a>`:'<span class="small mute">Pas de numéro WhatsApp pour cet étudiant.</span>'}$('#mdMsg').textContent=`✓ Envoyé à l'étudiant à ${brH(Date.now())} : « ${st} ».${ko?' Il le voit dans son espace, mais la notification n\'est pas partie.':mailTxt(ok)}${st==='À corriger'?' Complétez le commentaire puis recliquez si besoin.':''}`;renderMen()}catch(k){console.warn('Décision',k);$('#mdMsg').textContent=errTxt(k)}};
  box.scrollIntoView({block:'nearest'})}
@@ -4461,7 +4461,7 @@ function aiBlock(i,admin,u=uid){const k=u+'|'+i.id,key=esc(k);let h='';const rv=
  if(admin&&aiBusy.has(k))h+=`<div class="aibox small" role="status">Préparation des commentaires… Gardez cette page ouverte une à deux minutes.</div>`;
  else if(admin&&aiKo[k])h+=`<div class="aibox small">Commentaires non faits : ${esc(aiKo[k])}. <button type="button" class="btn ghost sm" data-air="${key}">Réessayer</button></div>`;
  const b=admin&&!aiBusy.has(k)&&brDe(u,i);
- if(b)h+=`<div class="aibox"><b class="small">${b.notes.length} commentaire${b.notes.length>1?'s':''} à vérifier</b> <span class="small mute">Pas encore envoyés : l'étudiant ne les voit pas.</span><div class="row" style="gap:8px;margin-top:8px">${travDoc(i)?`<button type="button" class="btn sm" data-trd="${key}" data-g="0">Vérifier dans l'éditeur du site</button>${window.rjcGoogle?`<button type="button" class="btn ghost sm" data-trd="${key}" data-g="1">Vérifier dans Google Docs</button>`:''}`:`<button type="button" class="btn sm" data-fc="${key}">Vérifier dans le document</button>`}</div></div>`;
+ if(b)h+=`<div class="aibox"><b class="small">${b.notes.length?`${b.notes.length} commentaire${b.notes.length>1?'s':''} à vérifier`:'Commentaires validés, décision à envoyer'}</b> <span class="small mute">${b.notes.length?'Pas encore envoyés : l\'étudiant ne les voit pas.':'L\'étudiant sera prévenu quand vous enverrez.'}</span><div class="row" style="gap:8px;margin-top:8px">${travDoc(i)?`<button type="button" class="btn sm" data-trd="${key}" data-g="0">Vérifier dans l'éditeur du site</button>${window.rjcGoogle?`<button type="button" class="btn ghost sm" data-trd="${key}" data-g="1">Vérifier dans Google Docs</button>`:''}`:`<button type="button" class="btn sm" data-fc="${key}">Vérifier dans le document</button>`}</div></div>`;
  return h}
 // le seul endroit d'où un commentaire préparé part chez l'étudiant (le document de travail fait la même chose dans atelier.js)
 async function brEnvoie(u,id,b,v,statut,muet){const at=Date.now(),nom=signeNom(),N=v.notes.map(n=>({id:nid(),q:n.q||'',c:n.c,...(b.pages?{p:n.p}:{}),at,by:uid,nom}));
@@ -4476,7 +4476,7 @@ function textIdx(T){let s='';const at=[];T.forEach((t,i)=>{for(let k=0;k<t.lengt
 // Chacun écrit dans son propre document : l'étudiant dans subs/<uid> (items[].annots), l'encadreur et l'équipe dans review/<uid> ([dépôt].annots).
 // Les règles d'accès déjà en place suffisent, et personne ne peut modifier les commentaires de l'autre.
 const comSub=(v,id)=>((v===uid?me.subs:subsAll[v])?.items||[]).find(x=>x.id===id),comRev=(v,id)=>(v===uid?me.rev:reviews[v])?.[id];
-function comListe(v,id){const r=comRev(v,id)||{},s=comSub(v,id)||{},br=v!==uid&&brDe(v,s),ok={},L=[...(br?br.notes.map((n,k)=>({id:'br'+k,kb:k,role:'ia',br:true,nom:'À vérifier, pas encore envoyé',p:n.p,q:n.q,c:n.c,at:br.at})):[]),...(s.annots||[]).map(n=>({...n,role:'etudiant',nom:(v===uid?me.subs:subsAll[v])?.nom||'',mien:v===uid})),...(r.annots||[]).map(n=>({...n,role:'encadreur',mien:v!==uid&&n.by===uid}))];
+function comListe(v,id){const r=comRev(v,id)||{},s=comSub(v,id)||{},br=v!==uid&&brDe(v,s),ok={},L=[...(br&&window.rjCom?.listeBr(br)||[]),...(s.annots||[]).map(n=>({...n,role:'etudiant',nom:(v===uid?me.subs:subsAll[v])?.nom||'',mien:v===uid})),...(r.annots||[]).map(n=>({...n,role:'encadreur',mien:v!==uid&&n.by===uid}))];
  for(const k of s.traites||[])ok[k]=v===uid;for(const k of r.traites||[])ok[k]=ok[k]||v!==uid;const quand={...s.tAt,...r.tAt};return L.map(n=>n.id in ok?{...n,fait:true,faitMien:ok[n.id],faitLe:quand[n.id]}:n)}
 const comLu=id=>{try{return+localStorage.getItem('rjComLu:'+uid+id)||0}catch{return 0}};
 const filListe=(v,d)=>Object.values(d?.fil||{}).map(n=>({...n,mien:n.by===uid})); // commentaires écrits dans le texte du document de travail
@@ -4491,15 +4491,18 @@ function openSub(u,id){const i=findSub(u,id);if(!i)return;const ap=viewAs&&u===u
    if(!mien&&!n.re&&!comPrev.has(v+id)){comPrev.add(v+id);pushNotif(v,{kind:'Dépôt',titre:i.titre||'',statut:'Commenté',message:'Votre encadreur a écrit des commentaires dans votre document. Ouvrez-le dans Mes dépôts pour les lire et y répondre.'}).catch(()=>{})}return x.id},
   modifie:(k,c)=>comEcrit(v,id,d=>({annots:(d.annots||[]).map(n=>n.id===k&&n.by===uid?{...n,c,mod:Date.now(),av:[...(n.av||[]),{c:n.c,at:n.mod||n.at}].slice(-10)}:n)})),
   ...(mien||ap||!isMentor()&&!mesAdm()?{}:{brouillon:{de:()=>brDe(v,findSub(v,id)||i),statut:()=>brDe(v,findSub(v,id)||i)?.statut||reviews[v]?.[id]?.statut||'À corriger',statuts:ACT_DEP.map(a=>a[0]),nom:signeNom,
-   change:(k,c)=>{const b=brDe(v,findSub(v,id)||i);return brSave(id,{...b,notes:b.notes.flatMap((n,x)=>x!==k?[n]:c?[{...n,c}]:[]),at:Date.now()})},bilan:t=>brSave(id,{...brDe(v,findSub(v,id)||i),bilan:t,at:Date.now()}),
-   sauve:async(statut,bilan)=>{const b=brDe(v,findSub(v,id)||i);if(!b)return;if(!b.notes.length&&!bilan)throw{m:'Il ne reste aucun commentaire à envoyer.'};await brEnvoie(v,id,b,{...b,bilan},statut,b.muet);aiShow(v,id)},jette:async()=>{await brSave(id,{fait:true,at:Date.now()});aiShow(v,id)}}}),
+   change:(n,c)=>rjCom.enFile(()=>{const b=brDe(v,findSub(v,id)||i),k=rjCom.ouBr(b,n);return brSave(id,{...b,notes:b.notes.flatMap((n,x)=>x!==k?[n]:c?[{...n,c}]:[]),at:Date.now()})}),bilan:t=>rjCom.enFile(()=>{const b=brDe(v,findSub(v,id)||i);return b&&brSave(id,{...b,bilan:t,at:Date.now()})}),
+   valide:n=>rjCom.enFile(async()=>{const b=brDe(v,findSub(v,id)||i),k=rjCom.ouBr(b,n),x=b.notes[k];let a={id:'v'+rjCom.idBr(x),q:x.q||'',c:x.c,...(b.pages?{p:x.p}:{}),at:Date.now(),by:uid,nom:signeNom()};
+    await comEcrit(v,id,d=>{const L=d.annots||[],deja=L.find(y=>y.id===a.id);if(deja&&!deja.sup)return{};if(deja)a={...a,id:nid()};if(L.length>=200)throw{m:'200 commentaires au maximum par document'};return{annots:[...L,a]}});
+    const notes=b.notes.filter((_,j)=>j!==k);await brSave(id,{...b,notes,valides:(b.valides||0)+1,at:Date.now()});aiShow(v,id)}),
+   sauve:(statut,bilan)=>rjCom.enFile(async()=>{const b=brDe(v,findSub(v,id)||i);if(!b)return;if(!b.notes.length&&!bilan&&!b.valides)throw{m:'Il ne reste aucun commentaire à envoyer.'};await brEnvoie(v,id,b,{...b,bilan},statut,b.muet);aiShow(v,id)}),jette:async()=>{await brSave(id,{fait:true,at:Date.now()});aiShow(v,id)}}}),
   retire:k=>comEcrit(v,id,d=>({annots:(d.annots||[]).map(n=>n.id===k&&n.by===uid?{...n,sup:Date.now()}:n)})),
   remet:k=>comEcrit(v,id,d=>({annots:(d.annots||[]).map(n=>n.id===k&&n.by===uid?{...n,sup:0}:n)})),
   traite:(k,oui)=>comEcrit(v,id,d=>({traites:(d.traites||[]).filter(x=>x!==k).concat(oui?[k]:[]),tAt:{...d.tAt,[k]:Date.now()}}))})}
 
 /* ---- documents de travail écrits à plusieurs (atelier.html) : atelier/<étudiant>/docs/<id> ---- */
 const travAll={},travOn={},travVu={};
-const travUrl=(u,d,g)=>'atelier.html?v=20261226c#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d)+(g?'&g='+g:''),travMs=t=>t?.toMillis?.()||0;
+const travUrl=(u,d,g)=>'atelier.html?v=20261226d#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d)+(g?'&g='+g:''),travMs=t=>t?.toMillis?.()||0;
 // présent : dernier signe de vie depuis moins de 80 s (reçu en direct, ou selon l'horloge de cet ordinateur)
 const travIci=(d,k)=>{const x=d.la?.[k];if(!x||x.pause)return false;const v=travVu[d._id+k];return Math.abs(Date.now()-travMs(x.at))<80000||(v?.direct&&Date.now()-v.t<80000)};
 const travGens=d=>Object.entries(d.la||{}).filter(([k])=>k!==uid&&travIci(d,k)).map(([k,x])=>({...x,k}));
@@ -4514,7 +4517,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261226c';let saisi=false,verVue=0;
+const VERSION='20261226d';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
@@ -4774,9 +4777,9 @@ rjbShow();
 <script src="qda-outils.js?v=20261225c"></script>
 <script src="qda-concepts.js?v=20261225c"></script>
 <script src="tests-conseil.js?v=20261225c"></script>
-<script src="livre-doc.js?v=20261226b"></script>
-<script src="livre-com.js?v=20261226b"></script>
-<script src="livre.js?v=20261226b"></script>
+<script src="livre-doc.js?v=20261226d"></script>
+<script src="livre-com.js?v=20261226d"></script>
+<script src="livre.js?v=20261226d"></script>
 
 </body>
 </html>
