@@ -126,7 +126,7 @@ window.rjcMail = async uid => { // true : parti ; false : échec ; null : pas d'
     return (await r.json()).ok === true;
   } catch { return false }
 };
-// e-mail au mentor quand un dépôt est prêt (true : parti), et adresse où il veut être prévenu : gardée par le script, jamais montrée aux étudiants
+// e-mail au mentor à chaque dépôt (appelé par l'étudiant), puis quand les commentaires sont préparés (appelé par le mentor) ; true : parti, et adresse où il veut être prévenu : gardée par le script, jamais montrée aux étudiants
 const MAIL_MENTORS = true; // sans réponse du script (permission Google absente, limite), l'équipe reçoit l'alerte à la place
 const alerteMentor = async o => {
   if (!MAIL_MENTORS) return null;

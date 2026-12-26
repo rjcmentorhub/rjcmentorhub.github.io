@@ -1289,7 +1289,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <details style="margin-top:14px"><summary>Mes critiques gardées (<span id="ctCn">0</span>)</summary><div id="ctCl"></div></details></div>
 <div class="card" style="margin-bottom:16px"><h3>Ma base de documents (<span id="ctRn">0 / 30</span>)</h3><p class="mute small">Ajoutez vos cours, guides, normes, livres et exemples d'évaluation. L'assistant s'appuie sur eux pour évaluer les documents de vos étudiants. Vous seul voyez cette base.</p><div id="ctRl"></div>
 <form id="fCtR" style="margin-top:12px"><div class="grid"><div><label for="ctRk">Type de document</label><select id="ctRk"><option value="ref">Cours, guide, norme, livre ou article</option><option value="ex">Exemple d'évaluation ou de critique</option></select></div><div><label for="ctRf">Word (.docx), PDF ou texte, 10 Mo au plus</label><input type="file" id="ctRf" multiple accept="application/pdf,.docx,.txt"></div></div><p class="small mute" style="margin:8px 0">Pendant une évaluation, des passages de ces documents sont envoyés à Gemini (Google), qui peut les utiliser pour améliorer ses services. Dans les exemples, retirez les noms des étudiants.</p><div class="row" style="gap:8px"><button class="btn sm" type="submit" id="ctRb">Ajouter à ma base</button><span class="small" id="ctRm" role="status"></span></div></form></div>
-<div class="card" style="margin-bottom:16px"><h3>Préparer les commentaires à ma place</h3><label class="chk2"><input type="checkbox" id="iaOn" disabled><span>Mon assistant prépare les commentaires de chaque nouveau dépôt, je vérifie et je soumets</span></label><p class="small mute" style="margin:6px 0 0">Il suit votre méthode, votre façon de commenter et tous les cours de Méthodologie. Vous recevez un e-mail quand c'est prêt ; l'étudiant ne voit rien avant que vous ayez soumis. Les documents sont lus par Gemini (Google). <span id="iaOnM" role="status"></span></p><label for="iaSg" style="margin-top:12px">Commentaires signés</label><div class="row" style="gap:8px"><input id="iaSg" maxlength="80" placeholder="Votre nom" style="flex:1;min-width:180px"><button type="button" class="btn ghost sm" id="iaSgB">Enregistrer</button></div><label for="iaMl" style="margin-top:12px">E-mail où me prévenir</label><div class="row" style="gap:8px"><input id="iaMl" type="email" maxlength="120" autocomplete="email" placeholder="Votre adresse personnelle" style="flex:1;min-width:180px"><button type="button" class="btn ghost sm" id="iaMlB">Enregistrer</button></div><p class="small mute" style="margin:6px 0 0">Vos étudiants ne voient pas cette adresse. <span id="iaMlM" role="status"></span></p></div>
+<div class="card" style="margin-bottom:16px"><h3>Préparer les commentaires à ma place</h3><label class="chk2"><input type="checkbox" id="iaOn" disabled><span>Mon assistant prépare les commentaires de chaque nouveau dépôt, je vérifie et je soumets</span></label><p class="small mute" style="margin:6px 0 0">Il suit votre méthode, votre façon de commenter et tous les cours de Méthodologie. Vous recevez un e-mail à chaque dépôt. La préparation commence quand vous ouvrez le site avec votre compte et prend une à deux minutes. L'étudiant ne voit rien avant que vous ayez soumis. Les documents sont lus par Gemini (Google). <span id="iaOnM" role="status"></span></p><label for="iaSg" style="margin-top:12px">Commentaires signés</label><div class="row" style="gap:8px"><input id="iaSg" maxlength="80" placeholder="Votre nom" style="flex:1;min-width:180px"><button type="button" class="btn ghost sm" id="iaSgB">Enregistrer</button></div><label for="iaMl" style="margin-top:12px">E-mail où me prévenir</label><div class="row" style="gap:8px"><input id="iaMl" type="email" maxlength="120" autocomplete="email" placeholder="Votre adresse personnelle" style="flex:1;min-width:180px"><button type="button" class="btn ghost sm" id="iaMlB">Enregistrer</button></div><p class="small mute" style="margin:6px 0 0">Vos étudiants ne voient pas cette adresse. <span id="iaMlM" role="status"></span></p></div>
 <div class="card" style="margin-bottom:16px"><h3>Ma méthode</h3>
 <details><summary>Lecture critique</summary><p class="small mute">Suivie aussi pour commenter les dépôts de vos étudiants. N'y mettez aucun nom d'étudiant.</p><textarea id="ctMe" style="min-height:260px" maxlength="9000" aria-label="Méthode de lecture critique"></textarea><div class="row" style="gap:8px;margin-top:6px"><button type="button" class="btn sm" data-ctsave="methode">Enregistrer</button><span class="small" role="status"></span></div></details>
 <details><summary>Modèle d'évaluation pour un proforma</summary><p class="small mute">Visible par vous seul.</p><textarea id="ctEv" style="min-height:260px" maxlength="9000" aria-label="Modèle d'évaluation"></textarea><div class="row" style="gap:8px;margin-top:6px"><button type="button" class="btn sm" data-ctsave="evaluation">Enregistrer</button><span class="small" role="status"></span></div></details></div>
@@ -1446,7 +1446,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" integrity="sha384-+qAK62g9QN3/svEPVxD7iHwif8nebCQV1sf/iTpd2MAi6+M44jT/dtvLhVKmWuwg" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" integrity="sha384-1D+psA9+eBh0sZb1dZzMtrc8jF+cpBwReO4zJHZjsV8DapiJu8UfYWk9i47mMDeo" crossorigin="anonymous"></script>
-<script src="backend.js?v=20261225o"></script>
+<script src="backend.js?v=20261226a"></script>
 <script>
 /* ---- Contact: fill in real values ---- */
 const CONTACT={email:"rjcmentorhub@gmail.com",whatsapp:"+886 972 267 544"}; // e.g. whatsapp:"+50912345678"
@@ -2061,7 +2061,6 @@ async function fileText(f){if(!f)return'';const n=f.name.toLowerCase();try{if(/\
  if(n.endsWith('.docx')){const x=await zipEntry(buf,'word/document.xml');return x?x.replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,' ').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").trim():''}
  if(n.endsWith('.pdf')){const t=await pdfText(buf);const letters=(t.match(/[a-zA-Zàâçéèêëîïôûùüÿœ]/g)||[]).length;return letters>t.length*.5?t:''}}catch{}return''}
 /* mise à jour d'un dépôt de l'étudiant avec l'avis IA */
-async function setSubAi(u,id,patch){if(!me.subs)return;const r=db.doc('subs/'+u),doc=await db.runTransaction(async t=>{const x=await t.get(r),d=x.data();if(!(d?.items||[]).some(i=>i.id===id))throw{m:'dépôt retiré'};const n={items:d.items.map(i=>i.id===id?{...i,...patch}:i),updated:Date.now()};t.update(r,n);return{...d,...n}});me.subs=doc;if(!viewAs){mySubs=doc;renderDep();renderNotif()}}
 /* page d'entraînement (Administration) */
 function renderAiAdm(){if(!isAdmin)return;['consignes','grille','erreurs','ton','longueur'].forEach(k=>{const el=$('#ai_'+k);if(el&&document.activeElement!==el)el.value=aiC(k)});
  $('#aiExN').textContent=aiEx.length;$('#aiExList').innerHTML=aiEx.length?aiEx.slice().reverse().map(e=>`<div class="li"><div class="row" style="justify-content:space-between"><b class="small">${esc(e.type||'Document')} · ${esc(e.by||'mentor')} · ${esc(fmtD(e.at))}</b><button class="btn ghost sm" type="button" data-aixd="${esc(e.id)}">Retirer</button></div><p class="small mute" style="margin:4px 0">Extrait : ${esc(String(e.extrait||'').slice(0,220))}…</p><p class="small" style="margin:0"><b>Commentaire :</b> ${esc(String(e.commentaire||'').slice(0,400))}</p></div>`).join(''):'<p class="mute small">Aucun exemple pour l\'instant. Chaque fois qu\'un mentor valide un retour sur un dépôt, il peut l\'ajouter ici d\'un clic.</p>'}
@@ -2093,9 +2092,9 @@ $('#fDep').onsubmit=async e=>{e.preventDefault();const er=$('#dErr');const t=$('
  if(f&&f.size>10*1024*1024){er.textContent='Fichier trop lourd : 10 Mo au maximum.';return}
  const btn=$('#dBtn');btn.disabled=true;er.textContent=f?'Envoi du fichier…':'Envoi…';
  try{const item={id:nid(),ts:Date.now(),titre:t,type:$('#d_type').value,seance:$('#d_ses').value,message:$('#d_m').value.trim(),lien:l};
-  const txt=$('#d_txt').value.trim(),wantAi=await iaAuto(me.mentor);if(txt&&!f)item.texte=txt.slice(0,15000);if(wantAi&&(f||txt))item.aiWant=true;
+  const txt=$('#d_txt').value.trim();if(txt&&!f)item.texte=txt.slice(0,15000);
   if(f){const as=await getAssets();const tx=/\.(docx|txt)$/i.test(f.name);try{if(!as)throw{code:'noassets'};const up=await as.upload(f);item.fileId=up.id;item.fileUrl=up.url;item.fileName=f.name;item.fileType=up.contentType||f.type}catch(x){if(!(tx&&item.texte))throw x;item.fileName=f.name+' (texte transmis)'}}
-  await pushSub(item);$('#fDep').reset();if(item.aiWant)iaSeul({},async()=>{if(iaReste(item.id)&&await runSubAi(uid,item,f))brMail(uid,item)});er.textContent='Dépôt envoyé à votre mentor sur la plateforme.';{const mt=mentors.find(x=>x._id===myMentor);const txt=`Bonjour${mt?' '+mt.nom:''}, je viens de déposer « ${item.titre} » (${item.type}) sur RJC MentorHub, dans mon Espace étudiant. Merci de le consulter. ${member?.nom||''}`;const wa=waUrl(mt?.whatsapp||'+886972267544',txt);$('#dWa').innerHTML=wa?`<a class="btn sm" style="background:#1c8a5a" target="_blank" rel="noopener" href="${esc(wa)}">Prévenir ${mt?'mon mentor':'l\'équipe'} sur WhatsApp</a><span class="small mute">Le message est déjà écrit : il suffit d'appuyer sur Envoyer dans WhatsApp.</span>`:''}}
+  await pushSub(item);$('#fDep').reset();window.rjcPret?.(uid,item.id);er.textContent='Dépôt envoyé à votre mentor sur la plateforme.';{const mt=mentors.find(x=>x._id===myMentor);const txt=`Bonjour${mt?' '+mt.nom:''}, je viens de déposer « ${item.titre} » (${item.type}) sur RJC MentorHub, dans mon Espace étudiant. Merci de le consulter. ${member?.nom||''}`;const wa=waUrl(mt?.whatsapp||'+886972267544',txt);$('#dWa').innerHTML=wa?`<a class="btn sm" style="background:#1c8a5a" target="_blank" rel="noopener" href="${esc(wa)}">Prévenir ${mt?'mon mentor':'l\'équipe'} sur WhatsApp</a><span class="small mute">Le message est déjà écrit : il suffit d'appuyer sur Envoyer dans WhatsApp.</span>`:''}}
  catch(x){er.textContent=x?.code==='noassets'?'L\'envoi de fichiers n\'est pas ouvert pour votre accès : collez plutôt un lien Google Drive ou Docs.':x?.code==='unsupported_type'?(x.message||'Ce type de fichier est refusé.'):x?.code==='loading'?'Votre espace se charge, réessayez dans un instant.':'Envoi impossible, réessayez.'}
  btn.disabled=false};
 $('#depList').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b||!mySubs)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer le retrait';return}
@@ -4156,8 +4155,7 @@ const mUid=mentorId=>mentors.find(m=>m._id===mentorId)?.uid||'';
 // compte du mentor d'un étudiant : pour soi, pour un étudiant de l'espace mentor ouvert, ou selon les affectations (administrateur)
 const mentorDe=u=>u===uid?mUid(me.mentor):mesU.includes(u)?mesWho:mUid(mOf(u));
 /* « commenter à ma place » : mentorAi/<uid>.auto = date d'activation ; seuls les dépôts faits après sont préparés tout seuls */
-const iaCfg={},autoDe=s=>(s.exists&&s.data().auto)??1798200000000; // sans choix du mentor : préparé pour tout dépôt fait après le 25 décembre 2026 ; 0 = désactivé
-async function iaAuto(mentorId){const u=mUid(mentorId);if(!u)return 0;if(!(u in iaCfg))iaCfg[u]=db.doc('mentorAi/'+u).get().then(s=>autoDe(s)).catch(()=>{delete iaCfg[u];return 0});return iaCfg[u]}
+const autoDe=s=>(s.exists&&s.data().auto)??1798200000000; // sans choix du mentor : préparé pour tout dépôt fait après le 25 décembre 2026 ; 0 = désactivé
 var miaAuto=0,miaSigne='',iaTour=false;
 // nom que l'étudiant voit sur les commentaires faits avec ce compte
 // les commentaires déjà faits par ce compte prennent aussi la signature choisie
@@ -4171,14 +4169,19 @@ function avisBoot(){if(self!==top||!isMentor())return;const mien=firebase.auth?.
 $('#iaMlB').onclick=async()=>{const M=$('#iaMlM'),c=$('#iaMl'),v=c.value.trim();if(!v||!c.checkValidity()){M.textContent='Écrivez une adresse e-mail complète.';return}try{await db.doc('data/users/'+uid+'/avis').set({mail:v,at:Date.now()});M.textContent='Enregistré.';avisInscrit(v).catch(()=>{})}catch{M.textContent='Échec de l\'enregistrement.'}};
 $('#iaSgB').onclick=async()=>{const M=$('#iaOnM'),v=$('#iaSg').value.trim();try{await db.doc('mentorAi/'+uid).set({signe:v,docs:miaDocs,updated:Date.now()},{merge:true});miaSigne=v;M.textContent=`Commentaires signés « ${signeNom()} ».`}catch{M.textContent='Échec de l\'enregistrement.'}};
 $('#iaOn').onchange=async e=>{const c=e.target,M=$('#iaOnM'),v=c.checked?Date.now():0;c.disabled=true;try{await db.doc('mentorAi/'+uid).set({auto:v,docs:miaDocs,updated:Date.now()},{merge:true});M.textContent=v?'Activé pour les dépôts à venir.':'Arrêté.'}catch{c.checked=!v;M.textContent='Échec de l\'enregistrement.'}c.disabled=false};
-// côté mentor : reprend les dépôts que le navigateur de l'étudiant n'a pas pu commenter (page fermée trop tôt)
-async function iaRonde(){if(iaTour||!miaAuto||mesWho!==uid||!isMentor())return;iaTour=true;
- try{for(const u of mesU.slice())for(const{id}of subsAll[u]?.items||[]){const i=findSub(u,id),r=reviews[u]?.[id];if(!i||!(i.fileUrl||i.texte)||i.ts<miaAuto||i.notes||brDe(u,i)||iaBr[id]||r?.statut||r?.annots?.length||aiKo[u+'|'+id]||(i.aiWant&&Date.now()-i.ts<6e5))continue;if(await runSubAi(u,i))brMail(u,i)}}finally{iaTour=false}}
-if(self===top){setInterval(iaRonde,60000);setTimeout(iaRonde,12000)}
-/* brouillons de commentaires : rien n'arrive chez l'étudiant avant « Soumettre ». Les anciens commentaires jamais vérifiés (subs.items[].notes, écrits aussi par une page restée ouverte sur une ancienne version) sont des brouillons comme les autres. Préparé par le navigateur de l'étudiant : subs.items[].iaB (jamais affiché chez lui) ;
-   préparé ou modifié par le mentor : data/users/<mentor>/iaBr {m:{<dépôt>:brouillon}}, privé. Le plus récent compte ; {fait} : soumis ou jeté. */
+// les commentaires se préparent seulement dans le navigateur du mentor : ni sa méthode, ni un brouillon ne passent chez l'étudiant
+async function iaRonde(){if(iaTour||mesWho!==uid||!isMentor()||!iaPret.br)return;iaTour=true;
+ try{await brRange();if(!miaAuto)return;for(const u of mesU.slice())for(const{id}of subsAll[u]?.items||[]){const i=findSub(u,id),r=reviews[u]?.[id];if(!i||!(i.fileUrl||i.texte)||i.ts<miaAuto||brDe(u,i)||iaBr[id]||r?.statut||r?.annots?.length||aiKo[u+'|'+id])continue;if(await runSubAi(u,i))brMail(u,i)}}finally{iaTour=false}}
+if(self===top){setInterval(iaRonde,15000);setTimeout(iaRonde,12000)}
+/* brouillons de commentaires : dans data/users/<mentor>/iaBr {m:{<dépôt>:brouillon}}, que le mentor seul peut lire, jusqu'à « Soumettre ». {fait} : soumis ou jeté.
+   Anciens brouillons gardés dans le dossier de l'étudiant (subs.items[].iaB ou .notes) : brRange les déplace chez le mentor. */
 var iaBr={},brBoot=false,iaPret={}; // iaPret : données du mentor déjà chargées
-function brDe(u,i){if(!i?.id||u===uid)return null;const p=iaBr[i.id],V=i.notes?.length?{bilan:i.ai||'',notes:i.notes,at:i.aiAt||0,pages:/\.(pdf|pptx)$/i.test(i.fileName||'')||/^image\//.test(i.fileType||'')}:null,b=p||[i.iaB,V].filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0))[0];return b&&!b.fait&&b.at>(reviews[u]?.[i.id]?.soumis||0)?b:null}
+function brDe(u,i){if(!i?.id||u===uid)return null;const b=iaBr[i.id]||brVieux(i);return b&&!b.fait&&b.at>(reviews[u]?.[i.id]?.soumis||0)?b:null}
+const brVieux=i=>[i.iaB,i.notes?.length&&{bilan:i.ai||'',notes:i.notes,at:i.aiAt||1,pages:/\.(pdf|pptx)$/i.test(i.fileName||'')||/^image\//.test(i.fileType||'')}].filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+const BR_CHAMPS=['iaB','notes','ai','aiAt','aiStyle','aiWant'];
+async function brRange(){if(!isAdmin)return;for(const u of mesU.slice()){const L=(subsAll[u]?.items||[]).filter(i=>BR_CHAMPS.some(k=>k in i));if(!L.length)continue;
+ try{for(const i of L){const b=brVieux(i);if(b&&!iaBr[i.id])await brSave(i.id,{...b,at:b.at||1})}
+  const vu=Object.fromEntries(L.map(i=>[i.id,brVieux(i)?.at||0]));await subsEcrit(u,D=>D.map(i=>{if(!(i.id in vu)||(brVieux(i)?.at||0)!==vu[i.id])return i;const n={...i};BR_CHAMPS.forEach(k=>delete n[k]);return n}))}catch(e){console.warn('Brouillons',e)}}}
 async function brSave(id,b){const r=db.doc('data/users/'+uid+'/iaBr');try{await r.update({['m.'+id]:b})}catch(e){if(e?.code!=='not-found')throw e;await r.set({m:{[id]:b}})}iaBr={...iaBr,[id]:b}}
 // e-mail privé : l'adresse d'alerte de l'équipe est fixée dans le script Google
 async function brMail(u,i){const nom=(u===uid?member?.nom:mesMem[u]?.nom||stuName(u))||'Un étudiant',m=mentors.find(x=>x.uid===mentorDe(u));if(await window.rjcPret?.(u,i.id))return; // sinon : l'équipe est prévenue
@@ -4213,9 +4216,9 @@ $('#fMia').onsubmit=async e=>{e.preventDefault();const M=$('#miaM'),L=[...$('#mi
 $('#miaList').onclick=async e=>{const b=e.target.closest('[data-miad]');if(!b)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer';return}try{await miaSave(miaDocs.filter(d=>d.id!==b.dataset.miad))}catch{b.textContent='Échec'}};
 $('#miaT').onclick=async()=>{const t=$('#miaX').value.trim(),o=$('#miaO');if(t.length<80){o.textContent='Collez au moins quelques lignes.';return}$('#miaT').disabled=true;o.textContent='L\'assistant lit l\'extrait…';
  try{o.textContent=await aiReview(t,{titre:'Extrait de test',type:'Chapitre',style:miaAll({methode:ctMeth,docs:miaDocs})},x=>o.textContent=x)}catch{o.textContent='Le test a échoué, réessayez.'}$('#miaT').disabled=false};
-function miaBoot(){if(!brBoot){brBoot=true;db.doc('data/users/'+uid+'/iaBr').onSnapshot(s=>{iaBr=s.exists?s.data().m||{}:{};iaPret.br=1;renderMes()},()=>{});avisBoot()}ctBoot();renderMes();sdBoot();db.doc('mentorAi/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;miaDocs=s.exists?s.data().docs||[]:[];ctMeth=s.exists?s.data().methode||'':'';miaAuto=autoDe(s);miaSigne=s.exists&&s.data().signe||'';mesU.forEach(signeRefait);if(document.activeElement!==$('#iaSg'))$('#iaSg').value=miaSigne;iaCfg[uid]=Promise.resolve(miaAuto);$('#iaOn').checked=!!miaAuto;$('#iaOn').disabled=false;miaOk=true;renderMia();ctFill()},()=>{})}
+function miaBoot(){if(!brBoot){brBoot=true;db.doc('data/users/'+uid+'/iaBr').onSnapshot(s=>{iaBr=s.exists?s.data().m||{}:{};iaPret.br=1;renderMes()},()=>{});avisBoot()}ctBoot();renderMes();sdBoot();db.doc('mentorAi/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;miaDocs=s.exists?s.data().docs||[]:[];ctMeth=s.exists?s.data().methode||'':'';miaAuto=autoDe(s);miaSigne=s.exists&&s.data().signe||'';mesU.forEach(signeRefait);if(document.activeElement!==$('#iaSg'))$('#iaSg').value=miaSigne;$('#iaOn').checked=!!miaAuto;$('#iaOn').disabled=false;miaOk=true;renderMia();ctFill()},()=>{})}
 /* ---- Critiquer un document : lecture critique et évaluation pour proforma, selon la méthode du mentor ---- */
-// La méthode est dans mentorAi/<uid> (lue aussi par l'assistant de ses étudiants, donc sans nom). Le modèle d'évaluation, les documents
+// La méthode est dans mentorAi/<uid> (lisible par lui et l'équipe seulement). Le modèle d'évaluation, les documents
 // de référence et les critiques gardées sont dans data/users/<uid>, lisibles par le mentor seul.
 var ctMeth='',ctPriv={},ctSrc=null,ctName='',ctBusy=false; // var : lus par des fonctions placées plus haut
 const ctDoc=k=>db.doc('data/users/'+uid+'/'+k);
@@ -4415,7 +4418,7 @@ window.rjIA={
 function admBadge(){const k=members.filter(m=>admAsk(m,m._id)).length,n=siteApps.filter(r=>st(r)==='Nouveau').length+k;$('#dbTabs [data-t=mem]').textContent='Inscrits et admins'+(k?` (${k} à confirmer)`:'');$('#navdb').innerHTML=(document.body.classList.contains('intern')?'Espace stagiaire':'Administration')+(n?` <span class="cnt" aria-label="${n} nouvelle(s) demande(s)">${n}</span>`:'');document.title=(n?`(${n}) `:'')+'RJC MentorHub'}
 
 /* ---- commentaires de l'assistant placés dans le document déposé ---- */
-// Tout se passe dans un navigateur (pas de serveur) : celui de l'étudiant au moment du dépôt, sinon celui de son mentor dès qu'il ouvre le site (iaRonde). Le résultat est un brouillon (brDe) que le mentor vérifie et soumet.
+// Tout se passe dans un navigateur (pas de serveur) : celui du mentor, dès qu'il ouvre le site (iaRonde), jamais celui de l'étudiant. Le résultat est un brouillon (brDe) que le mentor vérifie et soumet.
 const CDN='https://cdn.jsdelivr.net/npm/',PDFJS=CDN+'pdfjs-dist@6.5.438/',libs={};
 const addJs=(u,h)=>libs[u]??=new Promise((y,n)=>{const s=document.createElement('script');s.src=CDN+u;s.integrity='sha256-'+h;s.crossOrigin='anonymous';s.onload=y;s.onerror=()=>{delete libs[u];n({m:'lecteur indisponible, vérifiez votre connexion'})};document.head.append(s)});
 const openPdf=async f=>{const m=await(libs.pdf??=import(PDFJS+'legacy/build/pdf.min.mjs').catch(e=>{delete libs.pdf;throw e}));m.GlobalWorkerOptions.workerSrc=PDFJS+'legacy/build/pdf.worker.min.mjs';
@@ -4449,13 +4452,13 @@ async function iaNotes(item,file,mu,prive){const s=await getSample();if(!s)throw
  if(!notes.length)throw{m:'réponse incomplète'};
  return{b:{bilan:String(r.bilan||'').slice(0,4000)+(cut?'\n\nDocument très long : seul le début a été commenté.':''),notes,pages:k==='pdf'||k==='pptx'||k==='img',at:Date.now()},texte:item.texte||L.join('\n').slice(0,1500)}} // extrait gardé pour les exemples de l'assistant
 const iaErr=x=>x?.m||(x?.code==='rate_limited'?'l\'assistant est très demandé, réessayez dans une minute':'lecture impossible, réessayez');
-async function runSubAi(u,item,file){const key=u+'|'+item.id;if(aiBusy.has(key)||(u===uid&&viewAs))return false;aiBusy.add(key);delete aiKo[key];aiShow(u,item.id);let R;
- try{const mu=mentorDe(u);R=await iaNotes(item,file,mu,mu===uid&&u!==uid)}catch(x){console.warn('Commentaires',x);aiKo[key]=iaErr(x)}
- if(R)try{if(u===uid)await setSubAi(u,item.id,{iaB:R.b,aiWant:false,texte:R.texte});else await brSave(item.id,R.b)}catch{aiKo[key]='enregistrement impossible, réessayez'}
+async function runSubAi(u,item,file){const key=u+'|'+item.id;if(aiBusy.has(key)||u===uid)return false;aiBusy.add(key);delete aiKo[key];aiShow(u,item.id);let R;
+ try{const mu=mentorDe(u);R=await iaNotes(item,file,mu,mu===uid)}catch(x){console.warn('Commentaires',x);aiKo[key]=iaErr(x)}
+ if(R)try{await brSave(item.id,R.b)}catch{aiKo[key]='enregistrement impossible, réessayez'}
  aiBusy.delete(key);aiShow(u,item.id);return !aiKo[key]}
 const brH=t=>new Date(t).toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'});
 function aiBlock(i,admin,u=uid){const k=u+'|'+i.id,key=esc(k);let h='';const rv=admin&&reviews[u]?.[i.id];if(rv?.soumis){const n=(rv.annots||[]).filter(a=>a.at===rv.soumis).length;h+=`<p class="small" style="margin:8px 0;color:var(--ok);font-weight:600">✓ Envoyé à l'étudiant le ${esc(fmtD(rv.soumis))} à ${brH(rv.soumis)} : ${n} commentaire${n>1?'s':''}</p>`}
- if(aiBusy.has(k))h+=`<div class="aibox small" role="status">${admin?'Préparation des commentaires… Gardez cette page ouverte une à deux minutes.':'Votre document est en cours de préparation pour votre mentor. Gardez cette page ouverte une à deux minutes.'}</div>`;
+ if(admin&&aiBusy.has(k))h+=`<div class="aibox small" role="status">Préparation des commentaires… Gardez cette page ouverte une à deux minutes.</div>`;
  else if(admin&&aiKo[k])h+=`<div class="aibox small">Commentaires non faits : ${esc(aiKo[k])}. <button type="button" class="btn ghost sm" data-air="${key}">Réessayer</button></div>`;
  const b=admin&&!aiBusy.has(k)&&brDe(u,i);
  if(b)h+=`<div class="aibox"><b class="small">${b.notes.length} commentaire${b.notes.length>1?'s':''} à vérifier</b> <span class="small mute">Pas encore envoyés : l'étudiant ne les voit pas.</span><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn sm" ${travDoc(i)?'data-trd':'data-fc'}="${key}">Vérifier dans le document</button><button type="button" class="btn ghost sm" data-br="${key}">Voir la liste</button></div></div>`;
@@ -4481,12 +4484,6 @@ $('#bv').onclick=async e=>{const t=e.target,x=t.closest('[data-bx]');if(x){x.clo
   else{const statut=$('#bvS').value,{at,n,ko}=await brEnvoie(u,id,b,v,statut,brMuet);
    $('#bv').classList.add('envoye');M.textContent=`✓ Envoyé à l'étudiant à ${brH(at)} : ${n} commentaire${n>1?'s':''}, décision « ${statut} ».${brMuet?' Sans notification.':ko}`;B.forEach(z=>z.disabled=false);renderMen();aiShow(u,id);return}
   brFerme();aiShow(u,id)}catch(k){console.warn('Commentaires',k);M.textContent=errTxt(k)}B.forEach(z=>z.disabled=false)};
-/* côté étudiant : une préparation coupée (page fermée, assistant trop demandé) reprend seule, au retour sur le site puis toutes les deux minutes.
-   Un seul onglet travaille à la fois ; l'éditeur ouvre index.html dans un cadre caché pour que la préparation continue pendant l'écriture. */
-const iaEssais={},iaSeul=(o,f)=>navigator.locks?navigator.locks.request('rjcIa',o,l=>l&&f()):f(),iaReste=id=>{const i=(me.subs?.items||[]).find(x=>x.id===id);return i?.aiWant&&!i.iaB&&!me.rev?.[id]?.statut&&Date.now()-i.ts<12096e5?i:null};
-async function aiReprend(){if(viewAs||!uid||!(me.subs?.items||[]).some(i=>iaReste(i.id)))return;await iaSeul({ifAvailable:true},async()=>{for(const{id}of me.subs.items||[]){const i=iaReste(id);if(!i||viewAs||(iaEssais[id]||0)>=8)continue;iaEssais[id]=(iaEssais[id]||0)+1;if(await runSubAi(uid,i))brMail(uid,i)}})}
-let aiResumed=false;
-function aiResume(){if(aiResumed||!me.subs)return;aiResumed=true;setTimeout(aiReprend,5000);setInterval(aiReprend,120000)}
 const splitKey=k=>{const j=k.indexOf('|');return[k.slice(0,j),k.slice(j+1)]};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-air]'),c=e.target.closest('[data-fc]'),g=e.target.closest('[data-br]');if(g)brOpen(...splitKey(g.dataset.br));else if(a){const[u,id]=splitKey(a.dataset.air),s=findSub(u,id);if(s)runSubAi(u,s)}else if(c)openSub(...splitKey(c.dataset.fc))});
 /* retrouver un extrait : on compare seulement lettres et chiffres, sans accents ni espaces */
@@ -4519,7 +4516,7 @@ function openSub(u,id){const i=findSub(u,id);if(!i)return;const ap=viewAs&&u===u
 
 /* ---- documents de travail écrits à plusieurs (atelier.html) : atelier/<étudiant>/docs/<id> ---- */
 const travAll={},travOn={},travVu={};
-const travUrl=(u,d)=>'atelier.html?v=20261225n#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d),travMs=t=>t?.toMillis?.()||0;
+const travUrl=(u,d)=>'atelier.html?v=20261226a#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d),travMs=t=>t?.toMillis?.()||0;
 // présent : dernier signe de vie depuis moins de 80 s (reçu en direct, ou selon l'horloge de cet ordinateur)
 const travIci=(d,k)=>{const x=d.la?.[k];if(!x||x.pause)return false;const v=travVu[d._id+k];return Math.abs(Date.now()-travMs(x.at))<80000||(v?.direct&&Date.now()-v.t<80000)};
 const travGens=d=>Object.entries(d.la||{}).filter(([k])=>k!==uid&&travIci(d,k)).map(([k,x])=>({...x,k}));
@@ -4665,7 +4662,7 @@ ready.then(()=>{
   db.doc('pubSubs/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;const d=s.exists?s.data():{};myPubSubs={...d,items:[...(d.items||[])]};renderPubMine()},()=>{});
   db.doc('pubReview/'+uid).onSnapshot(s=>{myPubRev=s.exists?{...s.data()}:{};renderPubMine()},()=>{});
   db.doc('assign/'+uid).onSnapshot(s=>{me.mentor=s.exists?s.data().mentorId||'':'';applyView()},()=>{});
-  db.doc('subs/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;const d=s.exists?s.data():{};me.subs={...d,items:[...(d.items||[])]};applyView();renderNotif();aiResume();},()=>{$('#depList').textContent='Dépôts indisponibles.'});
+  db.doc('subs/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;const d=s.exists?s.data():{};me.subs={...d,items:[...(d.items||[])]};applyView();renderNotif();},()=>{$('#depList').textContent='Dépôts indisponibles.'});
   travSuit(uid);
   db.doc('review/'+uid).onSnapshot(s=>{me.rev=s.exists?{...s.data()}:{};applyView()},()=>{});
   db.doc('notif/'+uid).onSnapshot(s=>{me.notifs=s.exists?[...(s.data().items||[])]:[];applyView()},()=>{});

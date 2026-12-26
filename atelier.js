@@ -349,7 +349,7 @@ let bientotCom = null; const majCom = () => { bientotCom ??= setTimeout(() => { 
 async function suisCommentaires() { contexte(); $('assM').hidden = etudiant; fiches0.pret = majCom; ydoc.on('update', majCom); sd?.on('comments-update', majCom);
   const o = []; if (!etudiant) { o.push(new Promise(y => db.doc('data/users/' + moi + '/iaBr').onSnapshot(s => { mesBr = s.data()?.m || {}; majCom(); y() }, y))); }
   if (DEP) o.push(new Promise(y => db.doc('subs/' + U).onSnapshot(s => { depS = (s.data()?.items || []).find(x => x.id === DEP) || null; majCom(); y() }, y)), new Promise(y => db.doc('review/' + U).onSnapshot(s => { depR = s.data()?.[DEP] || {}; majCom(); y() }, y)));
-  await Promise.all(o); if (etudiant && depS?.aiWant && !depS.iaB) { const c = el('iframe'); c.hidden = true; c.title = ''; c.src = 'index.html#student'; document.body.append(c) } // la lecture du dépôt continue pendant que l'étudiant écrit
+  await Promise.all(o);
   if (signe && depR.annots?.some(n => n.by === moi && n.nom !== signe)) depEcrit(d => ({ annots: (d.annots || []).map(n => n.by === moi ? { ...n, nom: signe } : n) })).catch(() => {});
   if (!MODE) await filGarde(true).catch(e => console.warn('Fil', e)); dessineCom(); if (!MODE && innerWidth >= 1100 && !cote && listeCom().some(n => !n.fait && !n.sup)) panneau('com') } // la liste est là dès l'ouverture quand il y a quelque chose à lire
 $('bLis').onclick = () => { panneau(cote === 'com' ? null : 'com') };
