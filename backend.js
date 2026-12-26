@@ -119,8 +119,10 @@ window.rjcNotify = o => fetch(ALERTE, { method: 'POST', mode: 'no-cors', keepali
 // e-mails aux personnes (script Google « Courriels RJC MentorHub ») : il relit tout dans la base avec la session de l'appelant et garde les adresses, jamais renvoyées au site
 const COURRIELS = 'https://script.google.com/macros/s/AKfycbxusmXHPmKMVHCd8Ytl6EEbd1sNHvnVOiq5PQc4XMy5ffrl33lqDr1UMfsXlRne8tEe/exec';
 const courriel = async o => { // réponse du script, ou null s'il ne répond pas
-  try { const r = await fetch(COURRIELS, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...o, idToken: await auth.currentUser.getIdToken() }) }); return await r.json() } catch { return null }
+  try { const r = await fetch(COURRIELS, { method: 'POST', keepalive: !o.fichier, /* 64 Ko au plus avec keepalive */ headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...o, idToken: await auth.currentUser.getIdToken() }) }); return await r.json() } catch { return null }
 };
+// e-mail écrit par la personne ; vers : 'mentor' (le sien), 'equipe' ou le compte d'un de ses étudiants. Le script trouve l'adresse et vérifie le droit.
+window.rjcCourrier = o => courriel({ action: 'courrier', ...o });
 // dernière notification de la personne ; true : parti ; false : refusé ; null : envoi d'e-mails indisponible
 window.rjcMail = async uid => { const r = uid === auth.currentUser?.uid ? { ok: false } : await courriel({ action: 'notif', uid }); return !r || r.raison === 'erreur' ? null : r.ok === true };
 // e-mail au mentor : à chaque dépôt (appelé par l'étudiant), puis quand les commentaires sont préparés (appelé par le mentor) ; si rien ne part, l'équipe est prévenue
