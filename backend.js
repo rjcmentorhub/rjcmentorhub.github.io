@@ -121,8 +121,8 @@ const COURRIELS = 'https://script.google.com/macros/s/AKfycbxusmXHPmKMVHCd8Ytl6E
 const courriel = async o => { // réponse du script, ou null s'il ne répond pas
   try { const r = await fetch(COURRIELS, { method: 'POST', keepalive: !o.fichier, /* 64 Ko au plus avec keepalive */ headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...o, idToken: await auth.currentUser.getIdToken() }) }); return await r.json() } catch { return null }
 };
-// e-mail écrit par la personne ; vers : 'mentor' (le sien), 'equipe' ou le compte d'un de ses étudiants. Le script trouve l'adresse et vérifie le droit.
-window.rjcCourrier = o => courriel({ action: 'courrier', ...o });
+// copie par e-mail d'un message de la messagerie ({ fil, id, fichier? }) : le script relit le message dans la base, trouve l'adresse et vérifie que l'appelant l'a écrit
+window.rjcBoite = o => courriel({ action: 'boite', ...o });
 // dernière notification de la personne ; true : parti ; false : refusé ; null : envoi d'e-mails indisponible
 window.rjcMail = async uid => { const r = uid === auth.currentUser?.uid ? { ok: false } : await courriel({ action: 'notif', uid }); return !r || r.raison === 'erreur' ? null : r.ok === true };
 // e-mail au mentor : à chaque dépôt (appelé par l'étudiant), puis quand les commentaires sont préparés (appelé par le mentor) ; si rien ne part, l'équipe est prévenue

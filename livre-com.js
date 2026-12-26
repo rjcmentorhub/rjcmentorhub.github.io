@@ -139,7 +139,8 @@ function monte(L, C) {
     B.textContent = '💬 ' + (etroit() ? N.length || '' : 'Commentaires' + (N.length ? ' (' + N.length + ')' : '')); B.setAttribute('aria-label', 'Commentaires : ' + N.length) }
   function choisit(id, page) { cur = id; const n = N.find(x => x.id === id); if (!n) return; ouvre(true); for (const c of ls.querySelectorAll('.lv-c')) c.classList.toggle('on', c.dataset.id === id); const c = [...ls.querySelectorAll('.lv-c')].find(x => x.dataset.id === id); if (page) c?.scrollIntoView({ block: 'nearest' }); else if (n.l) { L.aller(n.l.p); setTimeout(() => { for (const [p, i] of L.feuilles()) if (p === n.l.p) i.querySelector('.lv-mk.on')?.scrollIntoView({ block: 'center', inline: 'nearest' }) }, 900) } redessine() }
   async function maj() { const moi = ++tour, tout = C.liste(), M = fils(tout); await Promise.all(M.map(async n => { n.l = await situe(n).catch(() => null) })); if (mort || moi !== tour) return;
-    N = M.sort((a, b) => !!b.br - !!a.br || (a.l?.p ?? 1e9) - (b.l?.p ?? 1e9) || (a.l?.R[0]?.y ?? 0) - (b.l?.R[0]?.y ?? 0) || (a.at || 0) - (b.at || 0)); N.forEach((n, i) => n.k = i + 1); liste(); redessine(); C.vu?.() }
+    N = M.sort((a, b) => !!b.br - !!a.br || (a.l?.p ?? 1e9) - (b.l?.p ?? 1e9) || (a.l?.R[0]?.y ?? 0) - (b.l?.R[0]?.y ?? 0) || (a.at || 0) - (b.at || 0)); N.forEach((n, i) => n.k = i + 1); liste(); redessine(); C.vu?.();
+    const v = C.vise && N.find(n => n.id === C.vise || n.R?.some(r => r.id === C.vise)); if (v) { C.vise = null; setTimeout(() => { if (mort) return; choisit(v.id); [...ls.querySelectorAll('.lv-c')].find(x => x.dataset.id === v.id)?.scrollIntoView({ block: 'nearest' }) }, 400) } }
 
   /* ---- choisir un passage ---- */
   let trait = null;
