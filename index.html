@@ -1445,7 +1445,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" integrity="sha384-+qAK62g9QN3/svEPVxD7iHwif8nebCQV1sf/iTpd2MAi6+M44jT/dtvLhVKmWuwg" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" integrity="sha384-1D+psA9+eBh0sZb1dZzMtrc8jF+cpBwReO4zJHZjsV8DapiJu8UfYWk9i47mMDeo" crossorigin="anonymous"></script>
-<script src="backend.js?v=20261226e"></script>
+<script src="backend.js?v=20261226f"></script>
 <script>
 /* ---- Contact: fill in real values ---- */
 const CONTACT={email:"rjcmentorhub@gmail.com",whatsapp:"+886 972 267 544"}; // e.g. whatsapp:"+50912345678"
@@ -4164,6 +4164,8 @@ const signeFait={};
 async function signeRefait(u){const v=miaSigne;if(!v||signeFait[u]===v||!Object.values(reviews[u]||{}).some(d=>d?.annots?.some(n=>n.by===uid&&n.nom!==v)))return;signeFait[u]=v;const r=db.doc('review/'+u);
  try{await db.runTransaction(async t=>{const d=(await t.get(r)).data();if(d)t.set(r,Object.fromEntries(Object.entries(d).map(([k,x])=>[k,x?.annots?{...x,annots:x.annots.map(n=>n.by===uid?{...n,nom:v}:n)}:x])))})}catch(e){console.warn('Signature',e)}}
 const signeNom=()=>miaSigne||mentors.find(m=>m.uid===uid)?.nom||member?.nom||'Équipe RJC MentorHub';
+/* La base gratuite permet 50 000 lectures par jour, et chaque fiche d'une liste compte : les longues listes ne se chargent qu'à l'approche de leur place à l'écran. */
+function quandVu(L,f){const o=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting)){o.disconnect();f()}},{rootMargin:'1200px'});L.forEach(s=>{const e=$(s);if(e)o.observe(e)})}
 /* « Mon e-mail personnel » : gardé dans la fiche privée de la personne, puis donné au script d'e-mails (une fois par changement).
    Pour un mentor, l'adresse de la liste des mentors (Administration) vaut tant qu'il n'a rien confirmé, et de nouveau si elle change ensuite. */
 let monAvis=null;
@@ -4512,7 +4514,7 @@ function openSub(u,id){const i=findSub(u,id);if(!i)return;const ap=viewAs&&u===u
 
 /* ---- documents de travail écrits à plusieurs (atelier.html) : atelier/<étudiant>/docs/<id> ---- */
 const travAll={},travOn={},travVu={};
-const travUrl=(u,d,g)=>'atelier.html?v=20261226e#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d)+(g?'&g='+g:''),travMs=t=>t?.toMillis?.()||0;
+const travUrl=(u,d,g)=>'atelier.html?v=20261226f#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d)+(g?'&g='+g:''),travMs=t=>t?.toMillis?.()||0;
 // présent : dernier signe de vie depuis moins de 80 s (reçu en direct, ou selon l'horloge de cet ordinateur)
 const travIci=(d,k)=>{const x=d.la?.[k];if(!x||x.pause)return false;const v=travVu[d._id+k];return Math.abs(Date.now()-travMs(x.at))<80000||(v?.direct&&Date.now()-v.t<80000)};
 const travGens=d=>Object.entries(d.la||{}).filter(([k])=>k!==uid&&travIci(d,k)).map(([k,x])=>({...x,k}));
@@ -4527,7 +4529,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261226e';let saisi=false,verVue=0;
+const VERSION='20261226f';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
@@ -4649,12 +4651,12 @@ ready.then(()=>{
  setAdminUI();
  if(!db||!uid){accessKnown=true;route(true)}
  if(!db){$('#libList').innerHTML='<p class="mute">Les documents ne peuvent pas être chargés pour le moment.</p>';return}
- db.collection('pubs').onSnapshot(s=>{pubs=docs(s);renderPubs();renderPubMgr()},()=>{$('#pubList').innerHTML='<p class="mute">Publications indisponibles.</p>'});
+ quandVu(['#pubList','#pubMgr'],()=>db.collection('pubs').onSnapshot(s=>{pubs=docs(s);renderPubs();renderPubMgr()},()=>{$('#pubList').innerHTML='<p class="mute">Publications indisponibles.</p>'}));
  db.collection('methodo').onSnapshot(s=>{clearTimeout(timer);libPub=docs(s);mergeLib();ctResumes()},()=>{clearTimeout(timer);$('#libList').innerHTML='<p class="mute">Documents indisponibles.</p>'});
  if(isAdmin){db.collection('pubsHidden').onSnapshot(s=>{pubsHid=docs(s);renderPubMgr()},()=>{});db.collection('methodoDrafts').onSnapshot(s=>{libHid=docs(s);mergeLib()},()=>{});db.collection('methodoFiles').onSnapshot(s=>{libFiles={};s.docs.forEach(d=>libFiles[d.id]=d.data());renderLib()},()=>{})}
  db.collection('methodoDl').onSnapshot(s=>{libDl={};s.docs.forEach(d=>libDl[d.id]=d.data());renderLib()},()=>{});
  db.collection('mentors').onSnapshot(s=>{mentors=docs(s).sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr'));if(isAdmin&&!menInit){menInit=true;const mm=mentors.find(m=>m.uid&&m.uid===uid);if(mm)menSel=mm._id}renderOv();renderMen();renderMia();renderMes();renderDep();asgFix();courrielBoot()},()=>{});
- db.collection('library').onSnapshot(s=>{bib=docs(s);renderBib();phiImpCount()},()=>{$('#bibList').innerHTML='<p class="mute">Bibliothèque indisponible.</p>'});
+ quandVu(['#bibList','#bibAdmin'],()=>db.collection('library').onSnapshot(s=>{bib=docs(s);renderBib();phiImpCount()},()=>{$('#bibList').innerHTML='<p class="mute">Bibliothèque indisponible.</p>'}));
  db.collection('roles').onSnapshot(s=>{roles={};s.docs.forEach(d=>roles[d.id]=d.data());setAdminUI();ctResumes();if(isAdmin)renderMem();if(member)fillReg()},()=>{});
  if(uid){
   $('#stuOff').classList.add('hide');$('#stuOn').classList.remove('hide');
@@ -4689,7 +4691,7 @@ ready.then(()=>{
   db.collection('subs').onSnapshot(s=>{subsAll={};s.docs.forEach(d=>subsAll[d.id]=d.data());renderMen();fillPv();if(viewAs)applyView()},()=>{});
   db.collection('review').onSnapshot(s=>{reviews={};s.docs.forEach(d=>reviews[d.id]=d.data());renderMen();if(viewAs)applyView()},()=>{});
   renderDb();
-  db.collection('imported').onSnapshot(s=>{imported=s.docs.map(d=>({...d.data(),_k:d.id,source:'Google Form'}));renderDb()},()=>{});
+  quandVu(['#dbRows'],()=>db.collection('imported').onSnapshot(s=>{imported=s.docs.map(d=>({...d.data(),_k:d.id,source:'Google Form'}));renderDb()},()=>{}));
   db.collection('applications').onSnapshot(s=>{siteApps=[];s.docs.forEach(d=>(d.data().items||[]).forEach(it=>siteApps.push({...it,source:'Site',_k:d.id+'-'+it.id,_u:d.id,_id:it.id})));appsAll={};s.docs.forEach(d=>appsAll[d.id]=d.data().items||[]);renderDb()},()=>{});
   db.collection('status').onSnapshot(s=>{statuses={};s.docs.forEach(d=>statuses[d.id]=d.data());renderDb()},()=>{});
   db.collection('members').onSnapshot(s=>{members=docs(s).sort((a,b)=>(b.created||0)-(a.created||0));renderMem();renderMen();fillPv();renderMsgAdm()},()=>{});
@@ -4787,9 +4789,9 @@ rjbShow();
 <script src="qda-outils.js?v=20261225c"></script>
 <script src="qda-concepts.js?v=20261225c"></script>
 <script src="tests-conseil.js?v=20261225c"></script>
-<script src="livre-doc.js?v=20261226e"></script>
-<script src="livre-com.js?v=20261226e"></script>
-<script src="livre.js?v=20261226e"></script>
+<script src="livre-doc.js?v=20261226f"></script>
+<script src="livre-com.js?v=20261226f"></script>
+<script src="livre.js?v=20261226f"></script>
 
 </body>
 </html>
