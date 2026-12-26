@@ -125,6 +125,8 @@ const courriel = async o => { // réponse du script, ou null s'il ne répond pas
 window.rjcMail = async uid => { const r = uid === auth.currentUser?.uid ? { ok: false } : await courriel({ action: 'notif', uid }); return !r || r.raison === 'erreur' ? null : r.ok === true };
 // e-mail au mentor : à chaque dépôt (appelé par l'étudiant), puis quand les commentaires sont préparés (appelé par le mentor) ; si rien ne part, l'équipe est prévenue
 window.rjcPret = async (u, dep) => (await courriel({ action: 'pret', u, dep }))?.ok === true;
+// e-mail au mentor quand son étudiant lui écrit (rien de plus), commente ou répond ({ dep } ou { doc }) : appelé par l'étudiant, un e-mail toutes les 10 minutes au plus, tenu par le script
+window.rjcEcrit = ou => courriel({ action: 'ecrit', ...ou });
 // enregistre dans le script l'adresse de « Mon e-mail personnel » ; m : aussi pour ma fiche de mentor
 window.rjcAdresse = async m => (await courriel({ action: 'adresse', m: m || '' }))?.ok === true;
 // documents de travail dans Google Docs (script « Documents Google RJC MentorHub ») : le script revérifie le droit de la personne dans la base avant chaque action

@@ -32,8 +32,7 @@ const V = M.v, MODE = M.mode || '', membre = (await db.doc('members/' + moi).get
 const nom = membre.nom || firebase.auth().currentUser?.displayName || (etudiant ? 'Étudiant' : 'Encadreur');
 const ROLE = etudiant ? 'Étudiant' : 'Encadreur', couleur = etudiant ? '#1f6fb2' : '#c8402b';
 let prevu = etudiant ? null : { nom: M.nom || 'Étudiant', role: 'Étudiant' }; // la personne attendue, même si elle n'est jamais venue
-// nom choisi par l'encadreur pour signer ses commentaires (Mon IA de mentor > Commentaires signés)
-const signe = etudiant ? '' : (await db.doc('mentorAi/' + moi).get().catch(() => null))?.data()?.signe || '';
+const signe = etudiant ? '' : 'MentorHub'; // tous les commentaires des encadreurs sont signés MentorHub
 if (etudiant) try { const a = (await db.doc('assign/' + U).get()).data(), m = a?.mentorId && (await db.doc('mentors/' + a.mentorId).get()).data(); if (m) prevu = { nom: m.nom, role: 'Encadreur' } } catch {}
 $('titre').value = M.titre || 'Sans titre'; document.title = (M.titre || 'Document') + ' · RJC MentorHub';
 
@@ -141,8 +140,9 @@ async function notifie(o, unique) { const r = db.doc('notif/' + U);
 async function previent() { if (prevenu) return; prevenu = true; await notifie({ kind: 'Document', titre: M.titre || '', statut: 'Modifié', message: nom + ' travaille sur votre document. Ouvrez-le dans Mes documents de travail.' }, true) }
 
 /* chaque réponse est signalée : à l'étudiant par une notification, à l'encadreur par le compteur « nouveau » et un e-mail (au plus un toutes les 10 minutes par document) */
-async function annonce(c, reponse) { const t = c.length > 160 ? c.slice(0, 160) + '…' : c;
+async function annonce(c, reponse, dep) { const t = c.length > 160 ? c.slice(0, 160) + '…' : c;
   if (!etudiant) { if (reponse) await notifie({ kind: 'Commentaire', titre: M.titre || '', statut: 'Réponse', message: (signe || nom) + ' a répondu : « ' + t + ' »' }); else previent(); return }
+  filGarde().catch(() => {}).then(() => window.rjcEcrit?.(dep ? { dep } : { doc: D })); // le script relit le commentaire dans la fiche : elle doit être à jour
   const k = 'rjcComAl' + D; try { if (Date.now() - (+localStorage.getItem(k) || 0) < 6e5) return; localStorage.setItem(k, Date.now()) } catch {}
   window.rjcNotify?.({ kind: (reponse ? 'Réponse' : 'Commentaire') + ' d\'un étudiant dans un document', nom, detail: ['Document : ' + (M.titre || ''), '« ' + t + ' »', 'Ouvrir : https://rjcmentorhub.github.io/#mentor (Mes étudiants). Ce qui est écrit dans les 10 minutes qui suivent n\'a pas d\'e-mail séparé, mais tout est dans le document.'].join('\n') }) }
 
@@ -332,7 +332,7 @@ let filVol = null; async function filGarde(tous) { while (filVol) await filVol.c
 async function filChange(k, fn) { const id = k.slice(2), n = listeCom().find(x => x.id === k); if (!n) throw { m: 'Ce commentaire n\'existe plus.' }; await db.runTransaction(async t => { const f = (await t.get(ref)).data()?.fil?.[id] || enFil(n); t.update(ref, new FP('fil', id), { ...f, ...fn(f) }) }) }
 const retouche = (n, c) => ({ c, mod: Date.now(), av: [...(n.av || []), { c: n.c, at: n.mod || n.at }].slice(-10) });
 function contexte() { C = { moi: etudiant ? 'etudiant' : 'encadreur', ecrire: true, liste: listeCom, vu() { if (DEP) try { localStorage.setItem('rjComLu:' + moi + DEP, Date.now()) } catch {} else try { localStorage.setItem('rjComLu:' + moi + D, Date.now()) } catch {} }, lu: (() => { try { return +localStorage.getItem('rjComLu:' + moi + (DEP || D)) || 0 } catch { return 0 } })(), sansTexte: () => !!MODE,
-  async ajoute(n) { if (n.re?.startsWith('d:')) { const id = nid(); await depEcrit(d => { const L = d.annots || []; if (L.length >= 200) throw { m: '200 commentaires au maximum par document' }; return { annots: [...L, { id, re: n.re.slice(2), c: n.c, at: Date.now(), by: moi, ...(etudiant ? {} : { nom: signe || nom }) }] } }); annonce(n.c, true); return 'd:' + id }
+  async ajoute(n) { if (n.re?.startsWith('d:')) { const id = nid(); await depEcrit(d => { const L = d.annots || []; if (L.length >= 200) throw { m: '200 commentaires au maximum par document' }; return { annots: [...L, { id, re: n.re.slice(2), c: n.c, at: Date.now(), by: moi, ...(etudiant ? {} : { nom: signe || nom }) }] } }); annonce(n.c, true, DEP); return 'd:' + id }
     if (n.re && !sienne(n.re)) { const id = nid(); await db.runTransaction(async t => { await t.get(ref); t.update(ref, new FP('fil', id), { c: n.c, at: Date.now(), by: moi, role: C.moi, nom: signe || nom, re: n.re.slice(2) }) }); annonce(n.c, true); return 't:' + id } // le commentaire n'est plus dans le texte : la réponse va dans la fiche
     const S = magasin(); let lieu = null; if (!n.re) { const doc = pe.editor.state.doc, [a, b] = n.lieu || []; lieu = n.lieu && b <= doc.content.size && doc.textBetween(a, b, ' ', '').slice(0, 600) === n.q ? n.lieu : cherche(n.q); if (!lieu) throw { m: 'Ce passage n\'est plus dans le document. Choisissez-le à nouveau.' }; const e = pe.editor; e.commands.setTextSelection({ from: lieu[0], to: lieu[1] }) }
     const c = S.getPendingComment({ documentId: 'atelier', parentCommentId: n.re ? sienne(n.re).commentId : null, commentText: enHtml(n.c) }); nes.add(String(c.commentId)); S.addComment({ superdoc: sd, comment: c }); lieux = { doc: null }; if (lieu) pe.editor.commands.setTextSelection({ from: lieu[1], to: lieu[1] }); filGarde().catch(() => {}); if (!n.muet) annonce(n.c, !!n.re); return 't:' + c.commentId },
