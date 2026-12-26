@@ -456,7 +456,7 @@ dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:
 
 <div class="band hm-wel"><div class="in">
 <div><h2>Bienvenue chez RJC&nbsp;MentorHub</h2>
-<p>Un mémoire, ça ne s'écrit pas seul. Installez-vous : que vous ayez déjà un sujet ou à peine une idée, nous avançons avec vous.</p>
+<p>Vous écrivez votre mémoire. Nous vous accompagnons à chaque étape.</p>
 <div class="row"><a class="btn" href="#apply">Commencer avec un mentor</a><a class="btn ghost" href="#education">Découvrir la formation</a></div></div>
 <div class="hm-pic"><img src="img/formation.webp" alt="Étudiants qui travaillent ensemble dans un amphithéâtre" loading="lazy" width="1600" height="900"></div>
 </div></div>
@@ -4745,7 +4745,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261226p';let saisi=false,verVue=0;
+const VERSION='20261226q';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
