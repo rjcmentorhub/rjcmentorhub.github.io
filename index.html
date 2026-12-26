@@ -357,7 +357,7 @@ ol.plan li{margin:0 0 12px}
 #rjBack{position:fixed;left:16px;bottom:16px;z-index:90;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:600 15px Outfit,sans-serif;box-shadow:0 4px 14px rgba(13,27,66,.3);cursor:pointer}#rjBack:hover{background:#2b4c8c}#rjBack.hide{display:none}@media print{#rjBack{display:none}}
 .pmlist{display:grid;gap:8px}.pmrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.pmrow .pmc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pmrow select{width:auto;min-height:36px;padding:4px 8px;font-size:14px}.pmrow label{margin:0;font-size:14px;display:flex;gap:4px;align-items:center}.pmst{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--paper)}.pmst.Publié{background:#d8efe3;color:#145c3c}.pmst.Retiré{background:#f6dcd6;color:#8a3324}@media(max-width:760px){.pmrow{grid-template-columns:1fr}}
 .acclist2{display:grid;gap:8px}.acclist2{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.accsw{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:var(--paper);margin:0;cursor:pointer}.accsw input{width:22px;height:22px;margin:0}.accsw b{flex:1}.accsw em{font-style:normal;font-size:13px;color:var(--mute)}
-body.intern #dbTabs [data-t=mem],body.intern #dbTabs [data-t=acc],body.intern #dbTabs [data-t=ia],body.intern #t-mem,body.intern #t-acc,body.intern #t-ia,body.intern #demoDel,body.intern label[for=dbFile],body.intern #pubMgr,body.intern #libAdmin,body.intern #bibAdmin,body.intern #libAdminNote,body.intern [data-pub],body.intern [data-del],body.intern [data-to],body.intern [data-bdel],body.intern [data-pdel],body.intern [data-role],body.intern [data-stg],body.intern #dbTabs [data-t=pub]{display:none!important}
+body.intern #dbTabs [data-t=eq],body.intern #t-eq,body.intern #dbTabs [data-t=mem],body.intern #dbTabs [data-t=acc],body.intern #dbTabs [data-t=ia],body.intern #t-mem,body.intern #t-acc,body.intern #t-ia,body.intern #demoDel,body.intern label[for=dbFile],body.intern #pubMgr,body.intern #libAdmin,body.intern #bibAdmin,body.intern #libAdminNote,body.intern [data-pub],body.intern [data-del],body.intern [data-to],body.intern [data-bdel],body.intern [data-pdel],body.intern [data-role],body.intern [data-stg],body.intern #dbTabs [data-t=pub]{display:none!important}
 #vBody{display:block;overflow-y:auto;position:relative;outline:0}.vp{position:relative;width:calc(min(1000px,100%)*var(--z,1));margin:0 auto 14px;aspect-ratio:var(--r,1/1.414);background:#1b2648;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}#vBody .vp img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0}
 .pro [data-st="for"],.pro [data-go="for"],.pro .tfe{display:none}
 dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px))}dialog.login::backdrop{background:rgba(10,19,48,.6)}.bar{flex-wrap:wrap}#nav{order:9;flex-basis:100%}#authBtn{margin-left:auto}@media(min-width:700px){#nav{flex-wrap:wrap;overflow:visible}}
@@ -1360,7 +1360,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div id="dbYes" class="hide">
 <details class="how"><summary>Comment ça marche ? (suivi des demandes, dépôts et publications)</summary><ol><li><b>Demandes d'accompagnement</b> : cliquez sur une ligne, puis sur <b>Accepter</b>, <b>En cours</b>, <b>Relancer</b>, <b>Refuser</b> ou <b>Terminer</b>. Un message est préparé automatiquement (modifiable). Rien n'est enregistré ni compté tant que vous n'avez pas cliqué sur <b>✓ Valider</b>. Si la personne a fait sa demande sur le site, elle reçoit la réponse dans son Espace étudiant ; sinon, envoyez-la par WhatsApp ou e-mail en un clic.</li><li><b>Mentors et dépôts</b> : ouvrez un dépôt, lisez-le, choisissez une décision, puis cliquez sur ✓ Valider. L'étudiant reçoit une notification avec votre commentaire.</li><li><b>Publications</b> (Éducation › Publications) : publiez, mettez en relecture, demandez des corrections ou refusez. L'auteur est prévenu.</li><li>Dans l'<b>Espace étudiant</b>, choisissez « Voir l'espace de… » pour voir exactement ce que l'étudiant reçoit.</li></ol></details>
 <div class="note small row" id="demoBar" style="margin-bottom:16px;justify-content:space-between;gap:10px"><span>Les éléments marqués « Exemple » sont des démonstrations fictives pour tester le suivi. Supprimez-les quand vous n'en avez plus besoin.</span><button type="button" class="btn ghost sm" id="demoDel">Supprimer les exemples</button></div>
-<div class="tabs" role="tablist" id="dbTabs"><button role="tab" aria-selected="true" data-t="apps">Demandes d'accompagnement</button><button role="tab" aria-selected="false" data-t="men">Mentors et dépôts</button><button role="tab" aria-selected="false" data-t="mem">Inscrits et admins</button><button role="tab" aria-selected="false" data-t="cpt">👤 Comptes créés seulement</button><button role="tab" aria-selected="false" data-t="msg">Messagerie</button><button role="tab" aria-selected="false" data-t="ia">🤖 Assistant IA des mentors</button><button role="tab" aria-selected="false" data-t="pub">📚 Publications</button><button role="tab" aria-selected="false" data-t="acc">🔓 Accès et visibilité</button></div>
+<div class="tabs" role="tablist" id="dbTabs"><button role="tab" aria-selected="true" data-t="apps">Demandes d'accompagnement</button><button role="tab" aria-selected="false" data-t="men">Mentors et dépôts</button><button role="tab" aria-selected="false" data-t="eq">👥 Mentors et propriétaires</button><button role="tab" aria-selected="false" data-t="mem">Inscrits et admins</button><button role="tab" aria-selected="false" data-t="cpt">👤 Comptes créés seulement</button><button role="tab" aria-selected="false" data-t="msg">Messagerie</button><button role="tab" aria-selected="false" data-t="ia">🤖 Assistant IA des mentors</button><button role="tab" aria-selected="false" data-t="pub">📚 Publications</button><button role="tab" aria-selected="false" data-t="acc">🔓 Accès et visibilité</button></div>
 <div id="t-apps">
 <div class="stats" id="stats"></div>
 <div class="row" style="margin-bottom:12px"><input id="dbQ" placeholder="Rechercher (nom, e-mail, filière, sujet…)" style="max-width:360px" aria-label="Rechercher"><select id="dbS" style="max-width:200px" aria-label="Statut"><option value="">Tous les statuts</option></select><button class="btn ghost sm" type="button" id="dbCopy">Copier en CSV</button><label class="btn ghost sm" for="dbFile" style="margin:0">Importer un CSV Google Forms</label><input type="file" id="dbFile" accept=".csv,text/csv" class="hide"></div>
@@ -1369,7 +1369,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="card hide" id="dbDet" style="margin-top:20px"></div>
 </div>
 <div id="t-men" class="hide">
-<p class="mute small">Chaque mentor a son espace : il y voit les dépôts de ses étudiants, les ouvre sur la plateforme et leur répond. Pour qu'un mentor accède à cette page, donnez-lui le rôle admin dans l'onglet Inscrits et admins.</p>
+<p class="mute small">Chaque mentor a son espace : il y voit les dépôts de ses étudiants, les ouvre sur la plateforme et leur répond. Les mentors se définissent dans l'onglet « Mentors et propriétaires ».</p>
 <div class="row" id="menPick" style="margin-bottom:18px;gap:8px"></div>
 <div id="menView">
 <div id="menHead"></div>
@@ -1379,21 +1379,25 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="card hide" id="menDet" style="margin-top:20px"></div>
 </div>
 <div id="menManage" class="hide">
+<h3>Affecter un mentor à chaque étudiant</h3>
+<div class="scroll"><table class="stack plain"><thead><tr><th>Étudiant</th><th>Études</th><th>Mentor</th></tr></thead><tbody id="asgRows"></tbody></table></div>
+</div>
+</div>
+<div id="t-eq" class="hide">
+<p class="mute">Entrez le mentor avec son e-mail personnel. Il s'inscrit avec cette adresse, la confirme, et son accès s'ouvre tout seul. Ses notifications vont à cette adresse.</p>
 <div class="two" style="align-items:start">
 <div class="card"><h3 id="mfTitle">Ajouter un mentor</h3>
 <form id="fMen">
-<div><label class="req" for="m_nom">Nom complet</label><input id="m_nom"></div>
-<div class="grid"><div><label for="m_email">E-mail</label><input id="m_email" type="email"></div><div><label for="m_wa">WhatsApp</label><input id="m_wa" placeholder="+509 …"></div></div>
-<div><label for="m_spe">Spécialité</label><input id="m_spe" placeholder="Sciences économiques, méthodes quantitatives…"></div>
-<div><label for="m_uid">Compte inscrit du mentor (facultatif)</label><select id="m_uid"><option value="">— Aucun compte lié —</option></select></div>
+<div class="grid"><div><label class="req" for="m_prenom">Prénom</label><input id="m_prenom" autocomplete="off"></div><div><label class="req" for="m_nom">Nom</label><input id="m_nom" autocomplete="off"></div></div>
+<div><label class="req" for="m_email">E-mail personnel</label><input id="m_email" type="email" autocomplete="off"></div>
+<fieldset style="border:0;padding:0;margin:0"><legend class="q req" style="padding:0">Accès</legend><div class="opts" style="grid-template-columns:1fr">
+<label class="opt"><input type="radio" name="m_role" value="mentor" checked><span><b>Mentor</b><br><span class="small mute">Son Espace mentor et ses étudiants, rien d'autre.</span></span></label>
+<label class="opt"><input type="radio" name="m_role" value="proprietaire"><span><b>Mentor et propriétaire</b><br><span class="small mute">En plus, toute l'administration, comme le compte RJC MentorHub.</span></span></label></div></fieldset>
+<details><summary class="small">WhatsApp et spécialité (facultatif)</summary><div class="grid"><div><label for="m_wa">WhatsApp</label><input id="m_wa" placeholder="+509 …"></div><div><label for="m_spe">Spécialité</label><input id="m_spe"></div></div></details>
 <div class="err" id="mErr" role="status"></div>
 <div class="row"><button class="btn" type="submit">Enregistrer</button><button class="btn ghost" type="button" id="mCancel">Annuler</button></div>
 </form></div>
-<div class="card"><h3>Mentors</h3><div id="menList"></div></div>
-</div>
-<h3 style="margin-top:28px">Affecter un mentor à chaque étudiant</h3>
-<div class="scroll"><table class="stack plain"><thead><tr><th>Étudiant</th><th>Études</th><th>Mentor</th></tr></thead><tbody id="asgRows"></tbody></table></div>
-</div>
+<div class="card"><h3>Liste des mentors</h3><div id="menList"></div></div></div>
 </div>
 <div id="t-mem" class="hide">
 <p class="mute">Les administrateurs voient la base de données. Un nouvel admin y accède dès qu'il recharge la page.</p>
@@ -1865,7 +1869,7 @@ var dbGrp='all';$('#stats').onclick=e=>{const b=e.target.closest('[data-grp]');i
 $('#dbRows').onclick=e=>{const t=e.target.closest('tr[data-k]');if(t)showDet(t.dataset.k)};
 $('#dbRows').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.closest('tr[data-k]');if(t)showDet(t.dataset.k)}};
 $('#dbQ').oninput=renderDb;$('#dbS').onchange=renderDb;
-$$('#dbTabs button').forEach(b=>b.onclick=()=>{$$('#dbTabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const t of ['apps','men','mem','msg','ia','acc','pub','cpt'])$('#t-'+t).classList.toggle('hide',b.dataset.t!==t);if(b.dataset.t==='cpt')renderCpt();if(b.dataset.t==='men')renderMen();if(b.dataset.t==='ia')renderAiAdm();if(b.dataset.t==='msg')renderMsgAdm();if(b.dataset.t==='acc')renderAcc()});
+$$('#dbTabs button').forEach(b=>b.onclick=()=>{$$('#dbTabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const t of ['apps','men','eq','mem','msg','ia','acc','pub','cpt'])$('#t-'+t).classList.toggle('hide',b.dataset.t!==t);if(b.dataset.t==='cpt')renderCpt();if(b.dataset.t==='men')renderMen();if(b.dataset.t==='eq')renderMenList();if(b.dataset.t==='ia')renderAiAdm();if(b.dataset.t==='msg')renderMsgAdm();if(b.dataset.t==='acc')renderAcc()});
 const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 $('#dbCopy').onclick=async()=>{const t=[FIELDS.map(f=>f[1]).concat(['Source','Statut','Note']).map(csvCell).join(',')].concat(allRows().map(r=>FIELDS.map(f=>r[f[0]]).concat([r.source==='Site'?'Site':'Google Form',st(r),statuses[key(r)]?.note||'']).map(csvCell).join(','))).join('\n');
  try{await navigator.clipboard.writeText(t);$('#dbMsg').textContent='Copié : collez dans Excel ou Google Sheets.'}catch{$('#dbMsg').textContent='Copie refusée par le navigateur.'}};
@@ -2202,9 +2206,9 @@ const mOf=u=>{const a=assigns[u]?.mentorId||'';return mentors.some(m=>m._id===a)
 function renderMen(){if(!isAdmin)return;window.rjLivre?.maj();const subs=allSubs();
  const cnt=f=>subs.filter(s=>f(mOf(s._u))&&rs(s._u,s.id)==='Reçu').length;
  const B=(k,l,n)=>`<button type="button" class="btn sm ${menSel===k?'navy':'ghost'}" data-men="${esc(k)}">${esc(l)}${n?` <span class="cnt">${n}</span>`:''}</button>`;
- $('#menPick').innerHTML=B('all','Tous les dépôts',cnt(()=>true))+mentors.map(m=>B(m._id,m.nom,cnt(x=>x===m._id))).join('')+B('none','Sans mentor',cnt(x=>!x))+B('manage','➕ Ajouter un mentor / affecter un étudiant');
+ $('#menPick').innerHTML=B('all','Tous les dépôts',cnt(()=>true))+mentors.map(m=>B(m._id,m.nom,cnt(x=>x===m._id))).join('')+B('none','Sans mentor',cnt(x=>!x))+B('manage','➕ Affecter un étudiant');
  const man=menSel==='manage';$('#menManage').classList.toggle('hide',!man);$('#menView').classList.toggle('hide',man);
- if(man){renderMenList();renderAsg();return}
+ renderMenList();if(man){renderAsg();return}
  if(menSel!=='all'&&menSel!=='none'&&!mentors.some(m=>m._id===menSel)){menSel='all';return renderMen()}
  const m=mentors.find(x=>x._id===menSel);const inSel=u=>menSel==='all'||(menSel==='none'?!mOf(u):mOf(u)===menSel);
  const L=subs.filter(s=>inSel(s._u)),studs=menSel==='all'?[]:stuList().filter(s=>inSel(s.u));
@@ -2215,8 +2219,14 @@ function renderMen(){if(!isAdmin)return;window.rjLivre?.maj();const subs=allSubs
 $('#menPick').onclick=e=>{const b=e.target.closest('[data-men]');if(!b)return;menSel=b.dataset.men;$('#menDet').classList.add('hide');renderMen()};
 $('#menRows').onclick=e=>{const t=e.target.closest('tr[data-mk]');if(t)showMenDet(t.dataset.mk)};
 $('#menRows').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.closest('tr[data-mk]');if(t)showMenDet(t.dataset.mk)}};
-function renderMenList(){$('#menList').innerHTML=mentors.length?mentors.map(m=>{const n=stuList().filter(s=>mOf(s.u)===m._id).length;return`<div class="li"><b>${esc(m.nom)}</b> <span class="small mute">· ${n} étudiant(s)</span><br><span class="small mute">${esc([m.specialite,m.email,m.whatsapp].filter(Boolean).join(' · '))}</span><div class="row" style="gap:6px;margin-top:6px"><button class="btn ghost sm" type="button" data-me="${esc(m._id)}">Modifier</button><button class="btn ghost sm" type="button" data-md="${esc(m._id)}">Supprimer</button></div></div>`}).join(''):'<p class="mute">Aucun mentor. Ajoutez le premier avec le formulaire.</p>';
- const s=$('#m_uid');if(document.activeElement!==s){const v=s.value;s.innerHTML='<option value="">— Aucun compte lié —</option>'+members.map(m=>`<option value="${esc(m._id)}">${esc(m.nom)} (${esc(m.email)})</option>`).join('');s.value=v}}
+/* mentors et propriétaires : la fiche est mentors/<id> ; tant que la personne n'a pas de compte lié, equipe/<e-mail> {fiche,role} garde son invitation.
+   À sa première connexion avec cette adresse confirmée, son navigateur prend l'invitation (equipePrend) ; les règles Firebase vérifient tout. Propriétaire = roles/<uid>.admin. */
+const PRINCIPAL='rjcmentorhub@gmail.com',ROLE_N={mentor:'Mentor',proprietaire:'Mentor et propriétaire'};let equipe={};
+const eqMail=v=>String(v||'').trim().toLowerCase(),eqCpt=u=>comptes.find(c=>c._id===u)?.email||'',eqInv=m=>Object.entries(equipe).find(([,x])=>x.fiche===m._id);
+const eqRole=m=>m.uid?(roles[m.uid]?.admin?'proprietaire':'mentor'):eqInv(m)?.[1].role||'mentor';
+function eqEtat(m){if(m.uid)return['Terminé','Actif'];const i=eqInv(m);if(!i)return['Reçu','Sans accès : cliquez sur Modifier et entrez son e-mail personnel'];return['En cours',comptes.some(c=>c.email===i[0])?'En attente : compte créé, l\'accès s\'ouvre à sa prochaine connexion, adresse confirmée':'En attente de son inscription']}
+function renderMenList(){if(!isAdmin)return;const box=$('#menList');if(box.contains(document.activeElement)&&document.activeElement.matches('select'))return;
+ box.innerHTML=mentors.length?mentors.map(m=>{const n=stuList().filter(s=>mOf(s.u)===m._id).length,r=eqRole(m),[c,t]=eqEtat(m),cm=m.uid?eqCpt(m.uid):'',fixe=m.uid===uid||cm===PRINCIPAL;return`<div class="li"><b>${esc(m.nom)}</b>${m.uid===uid?' <span class="small mute">(vous)</span>':''} <span class="pill ${c}">${esc(t)}</span><br><span class="small mute">${esc([m.email,n+' étudiant(s)',m.specialite,m.whatsapp].filter(Boolean).join(' · '))}</span>${cm&&cm!==eqMail(m.email)?`<br><span class="small mute">Se connecte avec ${esc(cm)}</span>`:''}<div class="row" style="gap:6px;margin-top:6px"><select data-mrole="${esc(m._id)}" aria-label="Accès de ${esc(m.nom)}" style="max-width:220px" ${fixe||(!m.uid&&!eqInv(m))?'disabled':''}>${Object.entries(ROLE_N).map(([k,l])=>`<option value="${k}" ${k===r?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="btn sm hide" style="background:var(--ok)" data-mrok="${esc(m._id)}">✓ Valider</button><button class="btn ghost sm" type="button" data-me="${esc(m._id)}">Modifier</button>${fixe?'':`<button class="btn ghost sm" type="button" data-md="${esc(m._id)}">Retirer</button>`}</div></div>`}).join(''):'<p class="mute">Aucun mentor. Ajoutez le premier avec le formulaire.</p>'}
 function renderAsg(){if($('#asgRows').contains(document.activeElement))return;const opts=v=>'<option value="">— Aucun —</option>'+mentors.map(m=>`<option value="${esc(m._id)}" ${m._id===v?'selected':''}>${esc(m.nom)}</option>`).join('');
  $('#asgRows').innerHTML=stuList().map(s=>`<tr><td><b>${esc(s.nom)}</b><br><span class="small mute">${esc(s.email)}</span></td><td>${esc(s.filiere)}<br><span class="small mute">${esc(s.etab)}</span></td><td><select data-asg="${esc(s.u)}" aria-label="Mentor de ${esc(s.nom)}" style="min-width:180px">${opts(mOf(s.u))}</select> <button type="button" class="btn sm hide" style="background:var(--ok)" data-asgok="${esc(s.u)}">✓ Valider</button><br><span class="small mute" data-asgmsg role="status">${esc(asgSay[s.u]||'')}</span></td></tr>`).join('')||'<tr><td colspan="3" class="mute">Aucun étudiant inscrit pour le moment.</td></tr>'}
 const asgSay={}; // garde le résultat affiché quand la liste se redessine
@@ -2229,13 +2239,35 @@ $('#asgRows').onclick=async e=>{const b=e.target.closest('[data-asgok]');if(!b)r
  let a=false,c=false;try{a=await pushNotif(u,{kind:'Mentor',titre:'Votre mentor : '+m.nom,statut:'Affecté',message:`${m.nom} suit maintenant votre travail. Déposez vos travaux dans « Mes dépôts » et écrivez-lui dans « Messages ».`})}catch{say('Mentor enregistré, mais l\'étudiant n\'a pas pu être prévenu.');return}
  if(m.uid)try{c=await pushNotif(m.uid,{kind:'Étudiant',titre:'Nouvel étudiant : '+stuName(u),statut:'Affecté',message:`${stuName(u)} vous est confié(e). Ouvrez votre Espace mentor pour voir ses dépôts et lui écrire.`})}catch{}
  say('Enregistré. '+(a===null?'Étudiant prévenu sur le site. ':a?'Étudiant prévenu par e-mail. ':'L\'e-mail à l\'étudiant n\'est pas parti. ')+(!m.uid?'Ce mentor n\'a pas de compte lié : prévenez-le vous-même.':m.uid===uid?'':c===null?'Mentor prévenu sur le site.':c?'Mentor prévenu par e-mail.':'L\'e-mail au mentor n\'est pas parti.'))};
-const MF=[['m_nom','nom'],['m_email','email'],['m_wa','whatsapp'],['m_spe','specialite'],['m_uid','uid']];
-function resetMen(){$('#fMen').reset();menEdit=null;$('#mfTitle').textContent='Ajouter un mentor'}
-$('#fMen').onsubmit=async e=>{e.preventDefault();const o={};for(const[i,k]of MF)o[k]=$('#'+i).value.trim();if(!o.nom){$('#mErr').textContent='Le nom est obligatoire.';$('#m_nom').focus();return}
- const id=menEdit||nid();try{await db.doc('mentors/'+id).set({...o,updated:Date.now()});resetMen();$('#mErr').textContent='Mentor enregistré.'}catch{$('#mErr').textContent='Échec de l\'enregistrement.'}};
+const MF=[['m_email','email'],['m_wa','whatsapp'],['m_spe','specialite']];
+function resetMen(){$('#fMen').reset();menEdit=null;$('#mfTitle').textContent='Ajouter un mentor';for(const x of $$('[name=m_role]'))x.disabled=false}
+$('#fMen').onsubmit=async e=>{e.preventDefault();const er=$('#mErr'),p=$('#m_prenom').value.trim(),f=$('#m_nom').value.trim(),o={prenom:p,famille:f,nom:(p+' '+f).trim()};for(const[i,k]of MF)o[k]=$('#'+i).value.trim();o.email=eqMail(o.email);
+ if(!f||(!p&&!menEdit)){er.textContent='Le prénom et le nom sont obligatoires.';return}
+ if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(o.email)){er.textContent='Entrez son e-mail personnel.';$('#m_email').focus();return}
+ const old=mentors.find(m=>m._id===menEdit),id=menEdit||nid(),role=$('[name=m_role]:checked').value,pris=mentors.find(m=>m._id!==id&&(eqMail(m.email)===o.email||(m.uid&&eqCpt(m.uid)===o.email)));
+ if(pris){er.textContent='Cette adresse est déjà celle de '+pris.nom+' dans la liste.';return}
+ if(!old?.uid&&o.email===PRINCIPAL){er.textContent='C\'est l\'adresse commune du site. Entrez l\'e-mail personnel du mentor.';return}
+ try{const w=db.batch(),i=old&&eqInv(old);w.set(db.doc('mentors/'+id),{...o,uid:old?.uid||'',updated:Date.now()},{merge:true});
+  if(!old?.uid){if(i&&i[0]!==o.email)w.delete(db.doc('equipe/'+i[0]));w.set(db.doc('equipe/'+o.email),{fiche:id,role,at:Date.now(),by:uid})}
+  await w.commit();resetMen();er.textContent=old?.uid?'Fiche enregistrée.':`Enregistré. ${o.nom} doit maintenant s'inscrire avec ${o.email}.`}catch(x){console.warn('Mentor',x);er.textContent='Échec de l\'enregistrement.'}};
 $('#mCancel').onclick=()=>{resetMen();$('#mErr').textContent=''};
-$('#menList').onclick=async e=>{let b;if(b=e.target.closest('[data-me]')){const m=mentors.find(x=>x._id===b.dataset.me);if(!m)return;menEdit=m._id;for(const[i,k]of MF)$('#'+i).value=m[k]||'';$('#mfTitle').textContent='Modifier : '+m.nom;$('#m_nom').focus()}
- else if(b=e.target.closest('[data-md]')){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer la suppression';return}try{await db.doc('mentors/'+b.dataset.md).delete()}catch{b.textContent='Échec'}}};
+$('#menList').onchange=e=>{const s=e.target.closest('[data-mrole]');if(!s)return;const m=mentors.find(x=>x._id===s.dataset.mrole);s.parentElement.querySelector('[data-mrok]').classList.toggle('hide',s.value===eqRole(m))};
+$('#menList').onclick=async e=>{let b;
+ if(b=e.target.closest('[data-me]')){const m=mentors.find(x=>x._id===b.dataset.me);if(!m)return;resetMen();menEdit=m._id;$('#m_prenom').value=m.prenom||'';$('#m_nom').value=m.famille||m.nom||'';for(const[i,k]of MF)$('#'+i).value=m[k]||'';for(const x of $$('[name=m_role]')){x.checked=x.value===eqRole(m);x.disabled=!!m.uid}$('#mErr').textContent='';$('#mfTitle').textContent='Modifier : '+m.nom;$('#m_nom').focus()}
+ else if(b=e.target.closest('[data-mrok]')){const m=mentors.find(x=>x._id===b.dataset.mrok),v=b.parentElement.querySelector('select').value,i=eqInv(m);b.disabled=true;
+  try{if(m.uid)await db.doc('roles/'+m.uid).set({admin:v==='proprietaire',mentor:m._id,by:uid,at:Date.now()},{merge:true});else await db.doc('equipe/'+i[0]).set({role:v,at:Date.now(),by:uid},{merge:true});b.blur();renderMenList()}catch{b.disabled=false;b.textContent='Échec, réessayez'}}
+ else if(b=e.target.closest('[data-md]')){const m=mentors.find(x=>x._id===b.dataset.md),i=m&&eqInv(m);if(!m)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=eqRole(m)==='proprietaire'&&m.uid?'Confirmer : il perd aussi l\'administration':'Confirmer le retrait';return}b.disabled=true;
+  const S=Object.keys(assigns).filter(u=>assigns[u].mentorId===m._id);
+  try{const w=db.batch();w.delete(db.doc('mentors/'+m._id));if(i)w.delete(db.doc('equipe/'+i[0]));if(m.uid&&roles[m.uid])w.set(db.doc('roles/'+m.uid),{admin:false,mentor:'',by:uid,at:Date.now()},{merge:true});for(const u of S)w.set(db.doc('assign/'+u),{mentorUid:''},{merge:true});await w.commit();if(menEdit===m._id)resetMen();
+   if(window.rjcGoogle)(async()=>{for(const u of S)for(const d of(await db.collection('atelier/'+u+'/docs').get()).docs)if(d.data().g)await rjcGoogle('menage',u,d.id)})().catch(x=>console.warn('Accès Google Docs',x))}catch{b.disabled=false;b.textContent='Échec'}}};
+// à la connexion : la personne inscrite avec l'adresse d'une invitation la prend. Une seule fois : l'invitation disparaît en même temps.
+async function equipePrend(){const c=firebase.auth().currentUser,em=eqMail(c?.email);if(!em)return;const r=db.doc('equipe/'+em),i=(await r.get({source:'server'})).data();if(!i)return;
+ if(!c.emailVerified){const n=document.createElement('div');n.className='note';n.setAttribute('role','status');n.style.cssText='margin:12px auto;max-width:900px';n.innerHTML='<b>Votre accès mentor est prêt.</b> Confirmez d\'abord votre adresse e-mail. <button type="button" class="btn sm">Recevoir le lien</button> <span class="small"></span>';$('main').prepend(n);
+  n.querySelector('button').onclick=async e=>{e.target.disabled=true;try{await c.sendEmailVerification();n.querySelector('span').textContent='Lien envoyé à '+em+'. Cliquez dessus, puis rechargez cette page. Regardez aussi dans les spams.'}catch{e.target.disabled=false;n.querySelector('span').textContent='Envoi impossible, réessayez dans quelques minutes.'}};return}
+ const w=db.batch();w.update(db.doc('mentors/'+i.fiche),{uid,updated:Date.now()});w.set(db.doc('roles/'+uid),{mentor:i.fiche,...(i.role==='proprietaire'?{admin:true}:{}),by:uid,at:Date.now()},{merge:true});w.delete(r);await w.commit();
+ dispatchEvent(new Event('rjc:login'));location.hash='#mentor';location.reload()}
+// étudiants confiés avant l'inscription du mentor : son compte est ajouté à leur affectation
+function asgMien(){const f=roles[uid]?.mentor;if(!f||asgMien.on===f)return;asgMien.on=f;db.collection('assign').where('mentorId','==',f).get().then(s=>{for(const d of s.docs)if(d.data().mentorUid!==uid)d.ref.update({mentorUid:uid}).catch(()=>{})}).catch(x=>console.warn('Affectations',x))}
 
 /* ---- library ---- */
 let bib=[],bibType='';
@@ -4584,8 +4616,8 @@ const mesOpen=new Set();
 function renderMes(){window.rjLivre?.maj();const ok=isMentor()||mesAdm();$('#navMen').classList.toggle('hide',!ok);$('#menTabs').classList.toggle('hide',!ok);const box=$('#mesList');
  if(!ok){box.innerHTML='<p class="mute">Cet espace est réservé aux mentors. L\'administrateur désigne les mentors.</p>';return}mesBoot();
  const P=mentors.filter(m=>m.uid);$('#mesPick').classList.toggle('hide',!mesAdm()||!P.length);if(mesAdm()&&document.activeElement!==$('#mesSel'))$('#mesSel').innerHTML=P.map(m=>`<option value="${esc(m.uid)}" ${m.uid===mesWho?'selected':''}>${esc(m.nom)}${m.uid===uid?' (moi)':''}</option>`).join('');
- if(mesAdm()&&!P.length){box.innerHTML='<p class="mute">Aucun mentor pour le moment. Désignez-en un dans Administration, onglet « Inscrits et admins », bouton « Rendre mentor ».</p>';return}if(box.contains(document.activeElement)&&document.activeElement.matches('textarea,input,select')){mesDu=true;return}mesDu=false;
- if(!mesU.length){box.innerHTML='<p class="mute">Aucun étudiant affecté pour le moment. L\'administrateur les affecte dans Administration, onglet « Mentors et dépôts », bouton « ➕ Ajouter un mentor / affecter un étudiant ».</p>';return}
+ if(mesAdm()&&!P.length){box.innerHTML='<p class="mute">Aucun mentor pour le moment. Ajoutez-en un dans Administration, onglet « Mentors et propriétaires ».</p>';return}if(box.contains(document.activeElement)&&document.activeElement.matches('textarea,input,select')){mesDu=true;return}mesDu=false;
+ if(!mesU.length){box.innerHTML='<p class="mute">Aucun étudiant affecté pour le moment. L\'administrateur les affecte dans Administration, onglet « Mentors et dépôts », bouton « ➕ Affecter un étudiant ».</p>';return}
  const garde=mesGarde();box.innerHTML=mesU.map(u=>{const m=mesMem[u]||{},L=(subsAll[u]?.items||[]).slice().sort((a,b)=>b.ts-a.ts),R=reviews[u]||{},st=i=>R[i.id]?.statut||'Reçu';
   const M=(msgAll[u]?.items||[]).slice(-15),nv=(msgAll[u]?.items||[]).filter(x=>x.from!=='equipe'&&x.at>(msgAll[u]?.seenEq||0)).length,tel=String(m.tel||'').replace(/\D/g,'');
   return`<details class="card" style="margin-bottom:12px" data-mesu="${esc(u)}" ${mesOpen.has(u)?'open':''}><summary style="cursor:pointer"><b>${esc(m.nom||subsAll[u]?.nom||'(sans nom)')}</b> <span class="small mute">· ${esc([m.filiere,m.etab,m.niveau].filter(Boolean).join(' · '))}</span><br><span class="small">${L.length} dépôt(s) · ${L.filter(i=>st(i)==='Validé').length} validé(s) · <b>${L.filter(i=>st(i)==='Reçu').length} à lire</b><span data-trla="${esc(u)}">${travBadge(u)}</span>${nv?` · <b style="color:var(--acc2)">${nv} message(s) non lu(s)</b>`:''}</span></summary>
@@ -4659,7 +4691,7 @@ var comptes=[];
 // l'e-mail de la fiche est écrit par la personne : signaler quand le compte utilise une autre adresse
 function cptMail(m){const c=(comptes||[]).find(x=>x._id===m._id);return c?.email&&c.email!==String(m.email||'').trim().toLowerCase()?`<br><b class="small err">⚠ Compte : ${esc(c.email)}</b>`:''}
 function elvBoot(){if(!isAdmin||elvBoot.on)return;elvBoot.on=1;db.collection('eleves').onSnapshot(s=>{elvSet=new Set(s.docs.map(d=>d.id));try{renderMem()}catch{}renderCpt()},()=>{elvBoot.on=0});
- db.collection('comptes').onSnapshot(s=>{comptes=docs(s);renderCpt();try{renderMem()}catch{}},()=>{})}
+ db.collection('comptes').onSnapshot(s=>{comptes=docs(s);renderCpt();renderMenList();try{renderMem()}catch{}},()=>{})}
 function cptOnly(){const seen=new Set(),L=[];for(const c of comptes.concat(members.map(m=>({...m,profil:m.profil,_m:1})))){const u=c._id,em=String(c.email||'').toLowerCase();if(seen.has(u))continue;seen.add(u);
  if((appsAll[u]||[]).length||elvSet.has(em)||roles[u]?.admin||roles[u]?.stagiaire||mentors.some(x=>x.uid===u))continue;L.push(c)}return L.sort((a,b)=>(b.created||0)-(a.created||0))}
 function renderCpt(){const tb=$('#cptRows');if(!tb)return;const L=cptOnly(),t=$('#dbTabs [data-t=cpt]');if(t)t.textContent='👤 Comptes créés seulement ('+L.length+')';
@@ -4679,8 +4711,9 @@ ready.then(()=>{
  db.collection('methodoDl').onSnapshot(s=>{libDl={};s.docs.forEach(d=>libDl[d.id]=d.data());renderLib()},()=>{});
  db.collection('mentors').onSnapshot(s=>{mentors=docs(s).sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr'));if(isAdmin&&!menInit){menInit=true;const mm=mentors.find(m=>m.uid&&m.uid===uid);if(mm)menSel=mm._id}renderOv();renderMen();renderMia();renderMes();renderDep();asgFix();courrielBoot()},()=>{});
  quandVu(['#bibList','#bibAdmin'],()=>db.collection('library').onSnapshot(s=>{bib=docs(s);renderBib();phiImpCount()},()=>{$('#bibList').innerHTML='<p class="mute">Bibliothèque indisponible.</p>'}));
- db.collection('roles').onSnapshot(s=>{roles={};s.docs.forEach(d=>roles[d.id]=d.data());setAdminUI();ctResumes();if(isAdmin)renderMem();if(member)fillReg()},()=>{});
+ db.collection('roles').onSnapshot(s=>{roles={};s.docs.forEach(d=>roles[d.id]=d.data());setAdminUI();if(uid)asgMien();renderMenList();ctResumes();if(isAdmin)renderMem();if(member)fillReg()},()=>{});
  if(uid){
+  equipePrend().catch(x=>console.warn('Invitation mentor',x));
   $('#stuOff').classList.add('hide');$('#stuOn').classList.remove('hide');
   db.doc('members/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;member=s.exists?s.data():null;accessKnown=true;route(true);renderPubGate();fillReg();$('#accPw').classList.remove('hide');
    if(!member){$('#regState').classList.remove('hide');$('#regState').textContent='Votre compte est ouvert. Dernière étape : complétez vos informations pour voir vos sections.';const pr=sessionStorage.getItem('rjcProf'),rb=$(`input[name=r_profil][value=${pr}]`);if(rb){rb.checked=true;regProfUI()}if(!$('#r_email').value)$('#r_email').value=firebase.auth().currentUser?.email||''}else sessionStorage.removeItem('rjcProf');
@@ -4707,6 +4740,7 @@ ready.then(()=>{
   renderProg();
  }
  if(isAdmin){
+  db.collection('equipe').onSnapshot(s=>{equipe={};s.docs.forEach(d=>equipe[d.id]=d.data());renderMenList()},()=>{});
   db.collection('pubSubs').onSnapshot(s=>{pubSubsAll={};s.docs.forEach(d=>pubSubsAll[d.id]=d.data());renderPubAdmin()},()=>{});
   db.collection('pubReview').onSnapshot(s=>{pubRevAll={};s.docs.forEach(d=>pubRevAll[d.id]=d.data());renderPubAdmin()},()=>{});
   db.collection('assign').onSnapshot(s=>{assigns={};s.docs.forEach(d=>assigns[d.id]=d.data());renderMen();asgFix();if(viewAs)applyView()},()=>{});
