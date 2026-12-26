@@ -1873,7 +1873,7 @@ function hasFull(){try{return !!(isAdmin||roles[uid]?.stagiaire||isMentor()||(me
 function hasUid(){try{return !!uid}catch{return false}}
 function route(skip){let h=location.hash.slice(1);let target=null;if(h==='apply'||h==='contact'){target=h;h='home'}if(!PAGES.includes(h)||h==='lock')h='home';
  const rq=(()=>{try{return{sans:commun()&&!qui(),autre:quiAutre(),vide:!esp()&&commun()}}catch{return{}}})(); // premier passage : le compte n'est pas encore connu
- if(h==='student'&&(rq.sans||rq.autre)||h==='laboratory'&&rq.vide){if(h==='laboratory'&&rq.sans)sessionStorage.setItem('rjVers','#laboratory');h='mentor';history.replaceState(null,'','#mentor')}
+ if((h==='student'||h==='registration')&&(rq.sans||rq.autre)||h==='laboratory'&&rq.vide){if(h==='laboratory'&&rq.sans)sessionStorage.setItem('rjVers','#laboratory');h='mentor';history.replaceState(null,'','#mentor')}
  const staff=hasAdm();if(h==='database'&&accessKnown&&!staff){h='home';history.replaceState(null,'','#home')}
  const full=hasFull(),lite=h==='student'&&hasUid()&&accessKnown&&!full&&!siteOpen.student,pro=full&&!hasAdm()&&member?.profil==='Professionnel',closed=siteOff['p:'+h]&&!isAdmin,locked=h==='database'?!staff:closed||(LOCKED.includes(h)&&!full&&!siteOpen[h]&&!lite),show=locked?'lock':h;if(typeof applyOff==='function')try{applyOff()}catch{}
  document.body.classList.toggle('co',!!(accessKnown&&hasUid()&&member));try{document.body.classList.toggle('eqp',!!(isAdmin||isMentor()))}catch{}if(h==='education')try{renderProg()}catch{}
@@ -1882,7 +1882,7 @@ function route(skip){let h=location.hash.slice(1);let target=null;if(h==='apply'
  for(const p of PAGES)$('#p-'+p).classList.toggle('on',p===show);
  if(locked)renderLock(h);
  const grp=grpOf(h),visLab=!(full||siteOpen.laboratory),navH=grp==='laboratory'&&visLab?'datahub':grp||h,sub=grp?GRP[grp].filter(([k])=>full||!LOCKED.includes(k)||siteOpen[k]):[],subK=grp+sub.map(x=>x[0]);
- {const L=$('#navLab');L.classList.remove('hide');L.setAttribute('href',visLab?'#datahub':'#laboratory');L.textContent=visLab?'Database':'Rechercher'}$('#navStu').classList.toggle('hide',!(full||siteOpen.student||hasUid())||rq.sans||rq.autre);document.body.classList.toggle('espautre',!!(rq.sans||rq.autre));$('#navStu').textContent=$('#p-student h1').textContent=pro?'Mon espace':'Espace étudiant';document.body.classList.toggle('pro',pro);if(accessKnown&&uid)$('#navReg').textContent=$('#p-registration h1').textContent='Mon compte';
+ {const L=$('#navLab');L.classList.remove('hide');L.setAttribute('href',visLab?'#datahub':'#laboratory');L.textContent=visLab?'Database':'Rechercher'}$('#navStu').classList.toggle('hide',!(full||siteOpen.student||hasUid())||rq.sans||rq.autre);document.body.classList.toggle('espautre',!!(rq.sans||rq.autre));$('#navReg').classList.toggle('hide',!!(rq.sans||rq.autre));$('#navStu').textContent=$('#p-student h1').textContent=pro?'Mon espace':'Espace étudiant';document.body.classList.toggle('pro',pro);if(accessKnown&&uid)$('#navReg').textContent=$('#p-registration h1').textContent='Mon compte';
  if(grp&&$('#subLinks').dataset.g!==subK){$('#subLinks').dataset.g=subK;$('#subLinks').setAttribute('aria-label',grp==='education'?'Se former':'Rechercher');$('#subLinks').innerHTML=sub.map(([k,l])=>`<a href="#${k}">${l}</a>`).join('')}
  for(const a of $$('#nav a')){if(a.getAttribute('href')==='#'+navH)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  $('#eduNav').classList.toggle('hide',sub.length<2);
@@ -1909,6 +1909,8 @@ const quiAutre=()=>!!qui()&&qui().u!==uid; // l'espace d'une autre personne que 
 const espIA=()=>qui()?qui().u:uid; // compte dont on montre la méthode et la base de documents
 const esp=()=>commun()&&!qui()?'':espIA(); // compte dont on ouvre fiches, références, tâches et projets ; '' : personne n'est encore choisi
 const espFiche=()=>qui()?mentors.find(m=>m._id===qui().f)||null:commun()?null:mentors.find(m=>m.uid&&m.uid===uid)||null;
+// nom affiché partout : celui de la personne choisie, jamais celui du compte connecté quand un autre espace est ouvert
+const quiCache=()=>commun()&&(!qui()||quiAutre()),quiNom=()=>commun()?espFiche()?.nom||(qui()?'':'RJC MentorHub'):member?.nom||'';
 function quiPrend(m){try{sessionStorage.setItem('rjQui',JSON.stringify({c:uid,f:m._id,u:m.uid||''}));const v=sessionStorage.getItem('rjVers');sessionStorage.removeItem('rjVers');history.replaceState(null,'',v&&m.uid?v:'#mentor')}catch{}location.reload()}
 const ready=(async()=>{
  try{user=await window.claude?.use?.('user')}catch{}
@@ -1983,8 +1985,8 @@ function setTel(cc,id,m){if(m.cc&&[...$(cc).options].some(o=>o.value===m.cc)){$(
 function admAsk(m,id){return !!m.demandeAdmin&&!roles[id]?.admin}
 function fillReg(){if(!member)return;{const r=$(`input[name="r_profil"][value="${member.demandeAdmin?'Administrateur':member.profil||'Étudiant'}"]`);if(r)r.checked=true;$('#r_org').value=member.organisation||'';$('#r_fon').value=member.profession||'';regProfUI()}$('#r_prenom').value=member.prenom||'';$('#r_nom').value=member.nomFamille||(member.prenom?'':member.nom||'');setTel('#r_cc','#r_tel',member);$('#r_email').value=member.email||'';$('#r_fil').value=member.filiere||'';setEtab('#r_etab',member.etab);if(member.niveau)$('#r_niv').value=member.niveau;
  $('#rBtn').textContent='Mettre à jour';const st=$('#regState');st.classList.remove('hide');st.classList.add('ok');st.textContent='Vous êtes inscrit(e) comme '+(member.profil||'Étudiant').toLowerCase()+(roles[uid]?.admin?' · administrateur':'')+'.'+(admAsk(member,uid)?' Votre demande pour devenir administrateur est envoyée : un administrateur doit la confirmer.':'')+(member.profil==='Visiteur'?' Pour ouvrir toute la plateforme, envoyez une demande d\'accompagnement (Accueil).':'');
- if(!$('#a_nom').value){$('#a_prenom').value=member.prenom||'';$('#a_nom').value=member.nomFamille||(member.prenom?'':member.nom||'');setTel('#a_cc','#a_tel',member);$('#a_email').value=member.email||'';$('#a_fil').value=member.filiere||'';setEtab('#a_etab',member.etab)}
- $('#who').textContent=member.nom||''}
+ if(!$('#a_nom').value&&!quiCache()){$('#a_prenom').value=member.prenom||'';$('#a_nom').value=member.nomFamille||(member.prenom?'':member.nom||'');setTel('#a_cc','#a_tel',member);$('#a_email').value=member.email||'';$('#a_fil').value=member.filiere||'';setEtab('#a_etab',member.etab)}
+ $('#who').textContent=quiNom()}
 $('#fReg').onsubmit=async e=>{e.preventDefault();const g=id=>$(id).value.trim();const er=$('#rErr');
  const prof=$('input[name="r_profil"]:checked')?.value||'Étudiant';
  for(const id of ['#r_prenom','#r_nom','#r_email'].concat(prof==='Visiteur'?[]:['#r_tel']))if(!g(id)){er.textContent='Merci de remplir les champs obligatoires.';$(id).focus();return}
@@ -2579,7 +2581,7 @@ $('#pubList').onclick=async e=>{let b;if(b=e.target.closest('[data-pv]')){const 
  else if(b=e.target.closest('[data-pdel]')){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer le retrait';return}const p=pubs.find(x=>x._id===b.dataset.pdel);try{await db.doc('pubs/'+b.dataset.pdel).delete();if(p?.uid)await setPubRev(p.uid,p._id,{statut:'Retiré',commentaire:''})}catch{b.textContent='Échec'}}};
 function renderPubGate(){const ok=isAdmin||(member&&member.profil!=='Visiteur');$('#fPub').classList.toggle('hide',!ok);$('#pubGate').classList.toggle('hide',ok);$('#pubAdminNote').classList.toggle('hide',!isAdmin);$('#pbBtn').textContent=isAdmin?'Publier sur le site':'Soumettre pour publication';
  if(!ok)$('#pubGate').innerHTML=!uid?'<a href="#" data-login>Connectez-vous</a>, puis créez un compte étudiant ou professionnel pour publier votre travail.':`Pour publier votre travail, créez un compte étudiant ou professionnel. <a href="#registration" data-asstu>Créer mon compte</a>`;
- if(ok&&!$('#pb_a').value&&member?.nom)$('#pb_a').value=member.nom}
+ if(ok&&!$('#pb_a').value&&quiNom())$('#pb_a').value=quiCache()&&!qui()?'':quiNom()}
 function renderPubMine(){const L=(myPubSubs?.items||[]).slice().sort((a,b)=>b.ts-a.ts);$('#pubMine').innerHTML=L.length?'<h3>Mes soumissions</h3>'+L.map(i=>{const r=myPubRev[i.id];const s=r?.statut||'En attente';return`<div class="li"><b>${esc(i.titre)}</b> <span class="pill ${s==='Publié'?'Validé':s==='Refusé'?'Reçu':''}">${esc(s)}</span><br><span class="small mute">${esc(i.type)} · ${esc(fmtD(i.ts))}</span>${r?.commentaire?`<p class="small" style="margin:4px 0 0">${esc(r.commentaire)}</p>`:''}</div>`}).join(''):''}
 $('#fPub').onsubmit=async e=>{e.preventDefault();const g=id=>$(id).value.trim(),er=$('#pbErr');const f=$('#pb_f').files[0],l=g('#pb_l'),etab=etabV('#pb_etab');
  const need=[['#pb_t','le titre'],['#pb_a','les auteurs'],['#pb_an','l\'année'],['#pb_res','le résumé']].filter(([i])=>!g(i)).map(x=>x[1]);if(!etab)need.push('l\'université');
@@ -4399,7 +4401,7 @@ const lnEtat=m=>{const p=learnP[m.id]||{};return p.ok?'ok':p.best!=null?'en':''}
 const lnSegs=()=>`<div class="ln-seg" aria-hidden="true">${LEARN.map(m=>`<i class="${lnEtat(m)}"></i>`).join('')}</div>`;
 function renderLearn(){const n=learnDone(),N=LEARN.length,i=LEARN.findIndex(m=>!learnP[m.id]?.ok),m=LEARN[i];
  $('#lnBar').innerHTML=m?`<div class="ln-top"><img src="img/espace-etudiant.webp" alt="" width="1600" height="1068"><div><span class="fm-k">${n||lnEtat(m)?'Votre prochaine étape':'Commencez ici'}</span><h2>${esc(m.t)}</h2><ul>${m.obj.map(o=>`<li>${lnIc('check')}<span>${esc(o)}</span></li>`).join('')}</ul><button type="button" class="btn" data-lm="${m.id}">${lnEtat(m)?'Reprendre':'Commencer'} le module ${i+1}</button><div class="ln-prog"><p class="small"><b>${n} module${n>1?'s':''} validé${n>1?'s':''}</b> sur ${N}</p>${lnSegs()}</div></div></div>`:`<p><b>${N} modules validés sur ${N}</b></p>${lnSegs()}`;
- $('#lnCert').classList.toggle('hide',n<N);if(n===N)$('#lnCertName').textContent=member?.nom||'';
+ $('#lnCert').classList.toggle('hide',n<N);if(n===N)$('#lnCertName').textContent=quiNom();
  $('#lnGrid').innerHTML=LEARN.map((m,i)=>{const p=learnP[m.id]||{},e=lnEtat(m);return`<button type="button" class="card lmod ${p.ok?'done':''}" data-lm="${m.id}"><span class="lm-t">${lnIc(LN_IC[i])}<em>${i+1}</em></span><span class="lm-b"><b>${esc(m.t)}</b><ul>${m.obj.map(o=>`<li>${esc(o)}</li>`).join('')}</ul><span class="lm-f"><span class="small mute">${m.min} min</span>${e==='ok'?`<span class="pill Validé">Validé · ${p.best}/5</span>`:e?`<span class="pill En">En cours · ${p.best}/5</span>`:'<strong>Commencer</strong>'}</span></span></button>`}).join('');
  if(learnCur)renderLesson()}
 function lnCote(){const S=$('#lnSide');if(S)S.innerHTML=`<button type="button" class="btn ghost sm" id="lnBack">← Tous les modules</button>`+LEARN.map((m,i)=>`<button type="button" data-lm="${m.id}" ${m.id===learnCur?'aria-current="true"':''} aria-label="Module ${i+1} : ${esc(m.t)}${lnEtat(m)==='ok'?', validé':''}"><i class="${lnEtat(m)==='ok'?'ok':''}">${lnEtat(m)==='ok'?'✓':i+1}</i><span>${esc(m.t)}</span></button>`).join('');
@@ -4914,7 +4916,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).filter(d=>!d.retire).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):document.body.classList.contains('mentorseul')?'Écrivez vos documents ici, comme dans Word.':memActif(u)||(memSubs(u).items||[]).length?'Créez ou importez d\'autres documents : vous y écrivez comme dans Word, avec votre encadreur.':'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261226v';let saisi=false,verVue=0;
+const VERSION='20261226w';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
@@ -4962,7 +4964,7 @@ const mesOpen=new Set();
 /* entrée de l'Espace mentor : le choix du nom, puis l'espace de cette personne. Rend false tant que personne n'est choisi. */
 const mesNomme=()=>mentors.filter((m,i,a)=>!m.uid||a.findIndex(x=>x.uid===m.uid)===i);
 let mesDem=false; // « Changer de personne » : le choix est rouvert
-function mesEntree(){const q=qui(),F=espFiche(),box=$('#mesQui'),dem=mesDem||commun()&&!q;
+function mesEntree(){if(member&&commun())$('#who').textContent=quiNom();const q=qui(),F=espFiche(),box=$('#mesQui'),dem=mesDem||commun()&&!q;
  if(q&&mentors.length&&(!F||(F.uid||'')!==q.u)){sessionStorage.removeItem('rjQui');location.reload();return false} // fiche retirée, ou compte créé depuis
  $('#p-mentor').classList.toggle('quidem',dem);box.classList.toggle('hide',!dem);
  if(dem){const L=mesNomme(),h=`<h1 style="margin-bottom:.2em">Qui êtes-vous ?</h1><p class="mute">Choisissez votre nom pour ouvrir votre espace : vos étudiants, vos messages, votre bibliothèque et votre e-mail.</p><div class="quil">${L.map(m=>`<button type="button" class="card" data-qui="${esc(m._id)}"><b>${esc(m.nom)}</b><span class="small mute">${esc(ROLE_N[eqRole(m)])}</span></button>`).join('')||'<p class="mute">Aucun mentor pour le moment. Ajoutez-en un dans Administration, onglet « Mentors et propriétaires ».</p>'}</div>`;if(box._h!==h){box._h=h;box.innerHTML=h}return false}
