@@ -372,6 +372,36 @@ dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:
 .tcv{display:grid;gap:10px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}.tcv label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tcs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:16px}.tcs>b{grid-column:1/-1}.tcs button{display:grid;gap:2px;align-content:start;text-align:left;font:inherit;color:var(--ink);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer;overflow-wrap:anywhere}.tcs button:hover{border-color:var(--ink)}
 .tcx{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);padding:11px 0;cursor:pointer}.tcx:hover{text-decoration:underline}
+/* accueil : bienvenue, services en photos, parcours, contact */
+.hm-wel{background:light-dark(#fdeee9,#1a2350)}
+.hm-wel .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hm-wel h2{font-size:clamp(32px,4.4vw,52px)}.hm-wel p{font-size:clamp(17px,1.5vw,20px);margin-bottom:1.4em}
+.hm-pic{position:relative;padding:0 0 22px 22px}.hm-pic::before{content:"";position:absolute;left:0;bottom:0;width:62%;height:70%;background:var(--acc);border-radius:24px}
+.hm-pic img{position:relative;display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:24px}
+.hm-tiles{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(250px,auto);margin-top:24px}
+.hm-t{position:relative;overflow:hidden;border-radius:20px;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;color:#fff;text-decoration:none;background:#0d1b42;isolation:isolate}
+.hm-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;z-index:-2;transition:transform .5s}
+.hm-t::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(13,27,66,.1) 0%,rgba(13,27,66,.78) 55%,rgba(13,27,66,.95) 100%)}
+.hm-t:hover img{transform:scale(1.05)}.hm-t h3{margin:0 0 6px}.hm-t p{margin:0;font-size:15px;line-height:1.4;color:#e6eaf5}
+.hm-t:first-child{grid-column:span 2;grid-row:span 2;padding:28px}.hm-t:first-child h3{font-size:clamp(26px,2.8vw,36px)}.hm-t:first-child p{font-size:18px}
+.hm-t:last-child{grid-column:1/-1}.hm-t:last-child h3{font-size:26px}.hm-t:last-child p{font-size:17px}
+.hm-t em{font-style:normal;font-weight:600;margin-top:16px;align-self:flex-start;background:var(--acc);border-radius:10px;padding:10px 18px}
+.hm-how{background:var(--navy2);color:#fff;border-bottom:1px solid #26335c}
+.hm-path{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.hm-path li{position:relative}.hm-path span{position:relative;z-index:1;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:var(--acc);margin-bottom:18px}
+.hm-path svg{width:36px;height:36px}.hm-path b{display:block;font-size:20px;line-height:1.25;margin-bottom:6px}.hm-path p{margin:0;color:#c9d0e4}
+.hm-path li:not(:last-child)::before{content:"";position:absolute;top:37px;left:88px;right:-16px;border-top:3px dashed #5a6ba6}
+#apply{background:var(--paper);color:var(--ink)}#apply .hm-side p{color:var(--mute)}
+.hm-side ul{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:16px}.hm-side li{display:flex;gap:14px;align-items:center}.hm-side li svg{flex:none;width:46px;height:46px;padding:11px;border-radius:50%;background:var(--acc);color:#fff}
+#fApply .opts{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}@media(min-width:601px){#fApply .opts label:last-child:nth-child(odd){grid-column:1/-1}}
+.hm-cgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.hm-c{border-radius:20px;padding:clamp(22px,3vw,36px);color:#fff;background:#0d1b42}.hm-c.wa{background:#14704a}:root .hm-c.em{background:light-dark(#0d1b42,#1f2f68)}
+.hm-c h3{font-weight:500;margin:0 0 4px}.hm-c .v{display:block;font-size:clamp(21px,2.6vw,32px);font-weight:700;line-height:1.2;overflow-wrap:anywhere;margin-bottom:20px}.hm-c .blank{color:#fff}
+.hm-c .btn:not(.ghost){background:#fff;color:#0d1b42}
+.hm-soc{display:flex;flex-wrap:wrap;gap:24px 56px;margin-top:32px}.hm-soc h3{margin-bottom:10px}
+@media(min-width:901px){.hm-side{position:sticky;top:110px}}
+@media(max-width:900px){.hm-wel .in{grid-template-columns:minmax(0,1fr)}.hm-tiles,.hm-path{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-t:first-child{grid-row:auto;min-height:340px}.hm-path li:nth-child(2)::before{display:none}}
+@media(max-width:560px){.hm-tiles{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(200px,auto)}.hm-t:first-child{grid-column:auto}.hm-path{grid-template-columns:minmax(0,1fr);gap:0}.hm-path li{padding:0 0 28px 78px}.hm-path span{position:absolute;left:0;top:0;width:56px;height:56px}.hm-path svg{width:28px;height:28px}.hm-path li:not(:last-child)::before,.hm-path li:nth-child(2)::before{display:block;top:62px;bottom:6px;left:27px;right:auto;border-top:0;border-left:3px dashed #5a6ba6}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -424,36 +454,34 @@ dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:
 </svg>
 </div></div>
 
-<div class="band"><div class="in">
-<h2>Ce que nous couvrons</h2>
+<div class="band hm-wel"><div class="in">
+<div><h2>Bienvenue chez RJC&nbsp;MentorHub</h2>
+<p>Un mémoire, ça ne s'écrit pas seul. Installez-vous : que vous ayez déjà un sujet ou à peine une idée, nous avançons avec vous.</p>
+<div class="row"><a class="btn" href="#apply">Commencer avec un mentor</a><a class="btn ghost" href="#education">Découvrir la formation</a></div></div>
+<div class="hm-pic"><img src="img/formation.webp" alt="Étudiants qui travaillent ensemble dans un amphithéâtre" loading="lazy" width="1600" height="900"></div>
+</div></div>
+
+<div class="band hm-svc"><div class="in">
+<h2>Où en êtes-vous ?</h2>
 <p class="mute">Choisissez un accompagnement complet ou seulement l'étape où vous bloquez.</p>
-<div class="grid" id="svcGrid"></div>
+<div class="hm-tiles" id="svcGrid"></div>
 </div></div>
 
-<div class="band soft"><div class="in">
+<div class="band hm-how"><div class="in">
 <h2>Comment ça marche</h2>
-<div class="steps">
-<div><b>Vous remplissez la demande</b><span class="mute">Quelques minutes pour décrire votre filière, votre sujet et vos besoins.</span></div>
-<div><b>Premier échange</b><span class="mute">Nous vous contactons rapidement, en ligne ou en présentiel, selon vos disponibilités.</span></div>
-<div><b>Plan de travail adapté</b><span class="mute">Un diagnostic de votre travail et un plan d'accompagnement sur mesure.</span></div>
-<div><b>Suivi jusqu'à la soutenance</b><span class="mute">Ateliers, relectures et simulation de soutenance au besoin.</span></div>
-</div>
-</div></div>
-
-<div class="band" id="contact"><div class="in">
-<h2>Nous contacter</h2>
-<div class="contact">
-<div class="card"><span class="mute">Par e-mail</span><span class="v" id="cEmail"></span><div class="row"><a class="btn navy sm" id="cEmailBtn" href="#contact">Écrire un e-mail</a><button class="btn ghost sm" type="button" data-copy="email">Copier l'adresse</button></div></div>
-<div class="card"><span class="mute">Réseaux sociaux</span><span class="v">RJC MentorHub</span><div class="row"><a class="btn navy sm" href="https://www.facebook.com/profile.php?id=61589068935035" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Facebook</a><a class="btn ghost sm" href="https://www.instagram.com/rjcmentorhub/" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:6px"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</a><a class="btn ghost sm" href="https://www.linkedin.com/company/136124419/" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>LinkedIn</a></div><div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-share>🔗 Partager le site</button><a class="btn ghost sm" href="https://wa.me/?text=RJC%20MentorHub%20%3A%20accompagnement%20des%20travaux%20de%20fin%20d%27%C3%A9tudes%2C%20cours%20de%20m%C3%A9thodologie%2C%20biblioth%C3%A8que%20et%20laboratoire%20de%20recherche.%20https%3A//rjcmentorhub.github.io/" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost sm" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Frjcmentorhub.github.io%2F" target="_blank" rel="noopener">Facebook</a><a class="btn ghost sm" href="mailto:?subject=RJC%20MentorHub&amp;body=RJC%20MentorHub%20%3A%20accompagnement%20des%20travaux%20de%20fin%20d%27%C3%A9tudes%2C%20cours%20de%20m%C3%A9thodologie%2C%20biblioth%C3%A8que%20et%20laboratoire%20de%20recherche.%20https%3A//rjcmentorhub.github.io/">E-mail</a></div></div>
-<div class="card"><span class="mute">Par WhatsApp</span><span class="v" id="cWa"></span><div class="row"><a class="btn sm" id="cWaBtn" href="#contact">Ouvrir WhatsApp</a><button class="btn ghost sm" type="button" data-copy="wa">Copier le numéro</button></div></div>
-</div>
+<ol class="hm-path">
+<li><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><b>Vous remplissez la demande</b><p>Quelques minutes pour décrire votre filière, votre sujet et vos besoins.</p></li>
+<li><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12v8H9l-4 3v-3H4z"/><path d="M19 9h1v8h-1v3l-4-3h-4"/></svg></span><b>Premier échange</b><p>Nous vous contactons rapidement, en ligne ou en présentiel, selon vos disponibilités.</p></li>
+<li><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-6 14-4 14-10"/><circle cx="5" cy="19" r="2"/><path d="M19 9s-3-2.6-3-4.5a3 3 0 0 1 6 0C22 6.4 19 9 19 9z"/></svg></span><b>Plan de travail adapté</b><p>Un diagnostic de votre travail et un plan d'accompagnement sur mesure.</p></li>
+<li><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg></span><b>Suivi jusqu'à la soutenance</b><p>Ateliers, relectures et simulation de soutenance au besoin.</p></li>
+</ol>
 </div></div>
 
 <div class="band dark" id="apply"><div class="in two" style="align-items:start">
-<div>
+<div class="hm-side">
 <h2>Demander un accompagnement</h2>
-<p>Accompagnement pour votre TFE. Vous souhaitez un soutien pour réussir votre travail de fin d'études ? Remplissez ce formulaire pour nous permettre de mieux comprendre vos besoins. Nous vous contacterons rapidement pour un premier échange et pour établir un plan de travail adapté.</p>
-<p class="small mute">Les questions marquées * sont obligatoires. Vos réponses ne sont visibles que par l'équipe RJC MentorHub.</p>
+<p>Parlez-nous de votre travail de fin d'études. Nous vous contacterons rapidement pour un premier échange et pour établir un plan de travail adapté.</p>
+<ul><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Quelques minutes suffisent. Les questions marquées * sont obligatoires.</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Vos réponses ne sont visibles que par l'équipe RJC MentorHub.</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.4 3.4 0 0 1 5 5l-8.5 8.5a1.7 1.7 0 0 1-2.5-2.5L14 8"/></svg><span>Un texte déjà commencé ? Joignez-le à la dernière étape.</span></li></ul>
 </div>
 <div class="fcard">
 <div class="prog" id="prog" aria-label="Sections du formulaire"></div>
@@ -494,6 +522,14 @@ dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:
 </form>
 <div class="note ok hide" id="aDone" role="status"><b>Merci, votre demande est enregistrée.</b><br>Nous vous contacterons rapidement pour un premier échange. Suivez votre demande dans votre <a href="#student">Espace étudiant</a>, onglets Notifications et Mes demandes.<br><br><a class="btn sm" style="background:#1c8a5a" id="aWa" target="_blank" rel="noopener">Prévenir aussi l'équipe sur WhatsApp</a> <button class="btn navy sm" type="button" id="aAgain">Faire une autre demande</button></div>
 </div>
+</div></div>
+<div class="band hm-con" id="contact"><div class="in">
+<h2>Une question ? Écrivez-nous</h2>
+<div class="hm-cgrid">
+<div class="hm-c wa"><h3>WhatsApp</h3><span class="v" id="cWa"></span><div class="row"><a class="btn" id="cWaBtn" href="#contact">Ouvrir WhatsApp</a><button class="btn ghost" type="button" data-copy="wa">Copier le numéro</button></div></div>
+<div class="hm-c em"><h3>E-mail</h3><span class="v" id="cEmail"></span><div class="row"><a class="btn" id="cEmailBtn" href="#contact">Écrire un e-mail</a><button class="btn ghost" type="button" data-copy="email">Copier l'adresse</button></div></div>
+</div>
+<div class="hm-soc"><div><h3>Nous suivre</h3><div class="row"><a class="btn ghost sm" href="https://www.facebook.com/profile.php?id=61589068935035" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Facebook</a><a class="btn ghost sm" href="https://www.instagram.com/rjcmentorhub/" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:6px"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</a><a class="btn ghost sm" href="https://www.linkedin.com/company/136124419/" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>LinkedIn</a></div></div><div><h3>En parler autour de vous</h3><div class="row"><button type="button" class="btn sm" data-share>Partager le site</button><a class="btn ghost sm" href="https://wa.me/?text=RJC%20MentorHub%20%3A%20accompagnement%20des%20travaux%20de%20fin%20d%27%C3%A9tudes%2C%20cours%20de%20m%C3%A9thodologie%2C%20biblioth%C3%A8que%20et%20laboratoire%20de%20recherche.%20https%3A//rjcmentorhub.github.io/" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost sm" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Frjcmentorhub.github.io%2F" target="_blank" rel="noopener">Facebook</a><a class="btn ghost sm" href="mailto:?subject=RJC%20MentorHub&amp;body=RJC%20MentorHub%20%3A%20accompagnement%20des%20travaux%20de%20fin%20d%27%C3%A9tudes%2C%20cours%20de%20m%C3%A9thodologie%2C%20biblioth%C3%A8que%20et%20laboratoire%20de%20recherche.%20https%3A//rjcmentorhub.github.io/">E-mail</a></div></div></div>
 </div></div>
 </section>
 
@@ -1482,7 +1518,10 @@ const STAGES=["Idée de départ","Sujet délimité","Problématique et hypothès
 const AI_PRESETS=["Aide-moi à formuler ma problématique","Propose des mots-clés pour ma recherche","Comment citer un livre en APA ?","Quel plan pour un mémoire en économie ?"];
 
 /* ---- static rendering ---- */
-$('#svcGrid').innerHTML=SVC.map(s=>`<div class="card"><h3>${esc(s[0])}</h3><p class="mute" style="margin:0">${esc(s[1])}</p></div>`).join('');
+/* SVC et OPTS.besoins sont dans le même ordre : la carte choisie coche le besoin correspondant du formulaire */
+const SVC_IMG=['auto-formation','methodologie','bibliotheque','ia','espace-etudiant','publications'];
+$('#svcGrid').innerHTML=SVC.map((s,i)=>`<a class="hm-t" href="#apply" data-besoin="${i}"><img src="img/${SVC_IMG[i]}.webp" alt="" loading="lazy"><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p>${i?'':'<em>Demander un accompagnement</em>'}</a>`).join('');
+$('#svcGrid').addEventListener('click',e=>{const t=e.target.closest('[data-besoin]'),r=t&&$('#o_besoins_'+t.dataset.besoin);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}});
 $('#objList').innerHTML=OBJ.map(o=>`<li>${esc(o)}</li>`).join('');
 $('#toolGrid').innerHTML=TOOLS.map(t=>`<div class="accrow"><b>${esc(t[0])}</b><span class="mute">${esc(t[1])}</span></div>`).join('');
 $('#wsGrid').innerHTML=WS.map(t=>`<div class="accrow"><b>${esc(t[0])}</b><span class="mute">${esc(t[1])}</span></div>`).join('');
@@ -4706,7 +4745,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261226o';let saisi=false,verVue=0;
+const VERSION='20261226p';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
