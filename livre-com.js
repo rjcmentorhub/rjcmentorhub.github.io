@@ -39,7 +39,7 @@ const histo = (d, x) => [...(d.hist || (d.statut || d.commentaire ? [{ statut: d
 const avantHisto = d => { const L = (d.hist || []).slice(0, -1).reverse(); if (!L.length) return []; const x = el('details'); x.append(el('summary', '', 'Décisions précédentes (' + L.length + ')')); for (const h of L) x.append(el('p', '', [h.at ? fmtD(h.at) : '', h.statut, h.nom].filter(Boolean).join(' · ') + (h.commentaire ? '\n' + h.commentaire : ''))); return [x] };
 
 /* ---- fiches : la liste des commentaires, la même dans le lecteur et dans le document de travail (atelier.js) ----
-   C.brouillon (encadreur seulement) : {de() → {notes, bilan} ou null, statut(), statuts, nom(), change(k, texte ou null), bilan(texte), sauve(statut)} ;
+   C.brouillon (encadreur seulement) : {de() → {notes, bilan} ou null, statut(), statuts, nom(), change(k, texte ou null), bilan(texte), sauve(statut, bilan), jette()} ;
    ces commentaires préparés ne partent chez l'étudiant que par le bouton Sauvegarder. */
 const court = q => q.length > 180 ? q.slice(0, 180) + '…' : q;
 // s'enregistre avec le bouton, ou tout seul dès qu'on quitte le champ
@@ -72,7 +72,8 @@ function fiches(ls, C, H) { let rep = null, mod = null, champ = null, N = [], cu
     t.value = b.bilan || ''; t.maxLength = 4000; t.setAttribute('aria-label', 'Appréciation générale'); t.placeholder = 'Appréciation générale'; t.onchange = () => X.bilan(t.value.trim()).catch(() => { e.textContent = 'Modification non gardée, réessayez.' });
     s.setAttribute('aria-label', 'Décision'); for (const x of X.statuts) { const o = el('option', '', x); o.selected = x === X.statut(); s.append(o) }
     a.type = 'button'; a.onclick = async () => { if (ls.querySelector('[data-id] textarea')) { e.textContent = 'Enregistrez ou annulez d\'abord le commentaire en cours.'; return } a.disabled = true; a.textContent = 'Sauvegarde…'; try { await X.sauve(s.value, t.value.trim()); await H.maj() } catch (k) { console.warn('Brouillon', k); a.disabled = false; a.textContent = 'Sauvegarder et envoyer à l\'étudiant'; e.textContent = k?.m || 'Sauvegarde impossible, réessayez.' } };
-    d.append(t, s, a, e); return [d] }
+    const j = bout('Jeter ce brouillon', async () => { if (!j.dataset.ok) { j.dataset.ok = 1; j.textContent = 'Confirmer : tout jeter'; return } j.disabled = true; try { await X.jette(); await H.maj() } catch { j.disabled = false; j.textContent = 'Échec, réessayez' } }); j.className = 'btn ghost sm';
+    d.append(t, s, a, j, e); return [d] }
   function dessine(L, c, box) { N = L; cur = c; tete = box; const h = ls.scrollTop, A = document.activeElement, vieux = ls.querySelector('[data-id] form'), T0 = vieux?.querySelector('textarea'), cle = rep ? 'r' + rep : mod ? 'm' + mod : null, meme = vieux && cle === champ, actif = T0 && T0 === A, k = actif && [T0.selectionStart, T0.selectionEnd]; champ = cle;
     if (vieux) meme ? vieux._laisse() : vieux._envoie(); // même champ redessiné : on garde ce qui est écrit ; autre champ : on l'enregistre
     if (C.brouillon?.de() && A?.closest?.('.lv-br') && ls.contains(A)) return; // on ne coupe pas une appréciation en cours d'écriture
