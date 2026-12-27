@@ -1,7 +1,7 @@
 /* Témoignages. Un étudiant écrit, l'Administration valide, la page publique le montre. L'étudiant choisit si son nom s'affiche. L'équipe peut aussi publier un témoignage elle-même.
    temo/<étudiant> { texte, at, nomOk (afficher mon nom), statut (attente | publie | refuse | retire), pub, nomPub (la version en ligne porte son nom), pubAt (date de publication), motif, by } : privé, lu par lui et l'administration. L'étudiant écrit texte, at, nomOk et statut « attente » ; le reste vient de l'administration.
-   temoPub/<id au hasard> { texte, at, nom } : public. nom est vide si l'étudiant n'a pas choisi de l'afficher ; jamais de compte. Le lien est dans temo/<étudiant>.pub, fermé aux autres. Un document qu'aucun temo ne cite vient de l'équipe.
-   temo/eq_<id> { eq, texte, nom, at } : témoignage de l'équipe masqué, lu par l'administration seulement ; l'afficher le remet dans temoPub/<id>.
+   temoPub/<id au hasard> { texte, at, nom, src, info, photo } : public. src « fb » : commentaire repris de Facebook, montré dans une bulle. info : université, filière. photo : petite image dans le document même (data:), donc effacée avec lui. L'équipe n'écrit nom et photo qu'avec l'accord de la personne. nom est vide si l'étudiant n'a pas choisi de l'afficher ; jamais de compte. Le lien est dans temo/<étudiant>.pub, fermé aux autres. Un document qu'aucun temo ne cite vient de l'équipe.
+   temo/eq_<id> { eq, texte, nom, at, src, info, photo } : témoignage de l'équipe masqué, lu par l'administration seulement ; l'afficher le remet dans temoPub/<id>.
    Afficher ou masquer ne supprime rien et ne prévient personne ; publier ou refuser un texte reçu prévient l'étudiant.
    Un texte modifié repasse en attente ; la version déjà publiée reste en ligne jusqu'à la nouvelle décision, ou jusqu'à ce que l'étudiant la retire. S'il ne veut plus de son nom, la version qui le porte quitte le site tout de suite. */
 (() => {
@@ -17,6 +17,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .tm-c figcaption{display:flex;align-items:center;gap:12px;margin-top:20px;font-weight:600;font-size:15.5px}.tm-c figcaption::before{content:"";flex:none;width:32px;height:3px;border-radius:2px;background:var(--acc)}
 .tm-c.une{padding:clamp(30px,4.5vw,60px);background:linear-gradient(135deg,#0d1b42,#1d3270);border:0;color:#fff}.tm-c.une blockquote{max-width:920px;font-size:clamp(21px,2.3vw,30px);line-height:1.5}.tm-c.une blockquote::before{font-size:clamp(90px,10vw,140px);height:clamp(58px,6.4vw,88px)}.tm-c.une blockquote::after{font-size:1.7em}.tm-c.une figcaption{margin-top:28px;font-size:17px}
 .tm-c .ex{color:#0d1b42;background:#eef0f4;position:absolute;top:18px;right:18px}.tm-ap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 24px;padding:16px 20px;border:2px dashed var(--acc);border-radius:16px}.tm-ap p{margin:0;flex:1 1 320px}.tm-ap+*{margin-top:0}
+.tm-l:has(>:only-child){columns:1;max-width:620px;margin-inline:auto}
+.tm-c.fb{padding:22px;font-family:system-ui,'Segoe UI',Helvetica,Arial,sans-serif}.tm-c.fb figcaption{display:block;margin:0;font:inherit;font-weight:700;font-size:16px}.tm-c.fb figcaption::before,.tm-c.fb blockquote::before,.tm-c.fb blockquote::after{content:none}
+.fb-r{display:flex;gap:10px;align-items:flex-start}.tm-c small{display:block;font-weight:400;font-size:14px;color:var(--mute)}.tm-c.une small{color:#c9d3ef}img.fb-av{object-fit:cover}b.fb-av{display:grid;place-items:center;background:#0d1b42!important;font-size:16px}.fb-av{flex:none;width:44px;height:44px;border-radius:50%;background:light-dark(#ccd0d5,#4a5570);color:#fff}.fb-b{min-width:0;padding:11px 16px 13px;border-radius:20px;background:light-dark(#f0f2f5,#25304f)}
+.tm-c.fb blockquote{font:400 16.5px/1.45 system-ui,'Segoe UI',Helvetica,Arial,sans-serif;margin-top:2px}.fb-s{display:flex;align-items:center;gap:7px;margin:12px 0 0 54px;font-size:14px;color:var(--mute)}.fb-s svg{color:#1877f2;flex:none}
 .tm-a blockquote{margin:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}
 .tm-v{text-align:center;max-width:620px;margin:0 auto;padding:clamp(28px,4vw,48px)}.tm-v p{margin:8px 0 0;color:var(--mute)}
 .tm-f{max-width:760px;margin:0 auto;display:grid;gap:14px}.tm-f h2,.tm-f p{margin:0}.tm-f textarea{min-height:150px}.tm-f .n{text-align:right}
@@ -29,8 +33,13 @@ const EX = [
   ['La simulation de soutenance m\'a beaucoup aidé. J\'ai appris à présenter mon travail en quinze minutes et à répondre calmement au jury.', 'Prénom Nom, si l\'étudiant le choisit'],
   ['Des commentaires précis à chaque dépôt, et toujours une réponse à mes questions.', ''],
 ].map(([texte, nom]) => ({ texte, nom, ex: 1 }));
-const fig = (p, une) => `<figure class="tm-c${une ? ' une' : ''}">${p.ex ? '<span class="pill ex">Exemple</span>' : ''}<blockquote>${esc(p.texte)}</blockquote><figcaption>${esc(p.nom || 'Étudiant du programme')}</figcaption></figure>`;
-const mur = L => fig(L[0], true) + (L.length > 1 ? `<div class="tm-l">${L.slice(1).map(p => fig(p)).join('')}</div>` : '');
+const FB = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
+const image = v => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v || '') ? v : '';
+const avatar = p => image(p.photo) ? `<img class="fb-av" alt="" src="${image(p.photo)}">` : p.nom && !/^(étudiant|équipe)/i.test(p.nom) ? `<b class="fb-av" aria-hidden="true">${ini(p.nom)}</b>` : '<svg class="fb-av" aria-hidden="true" viewBox="0 0 44 44" fill="currentColor"><circle cx="22" cy="17" r="7.5"/><path d="M7 39a15 13 0 0 1 30 0 22 22 0 0 1-30 0z"/></svg>';
+const qui2 = p => `<span>${esc(p.nom || 'Étudiant du programme')}${p.info ? `<small>${esc(p.info)}</small>` : ''}</span>`;
+const bulle = p => `<figure class="tm-c fb">${p.ex ? '<span class="pill ex">Exemple</span>' : ''}<div class="fb-r">${avatar(p)}<div class="fb-b"><figcaption>${qui2(p)}</figcaption><blockquote>${esc(p.texte)}</blockquote></div></div><p class="fb-s">${FB} Commentaire laissé sur Facebook</p></figure>`;
+const fig = (p, une) => p.src === 'fb' ? bulle(p) : `<figure class="tm-c${une ? ' une' : ''}">${p.ex ? '<span class="pill ex">Exemple</span>' : ''}<blockquote>${esc(p.texte)}</blockquote><figcaption>${qui2(p)}</figcaption></figure>`;
+const mur = L => { const une = L.find(p => p.src !== 'fb'), R = L.filter(p => p !== une); return (une ? fig(une, true) : '') + (R.length ? `<div class="tm-l">${R.map(p => fig(p)).join('')}</div>` : '') };
 
 /* ---- page publique ---- */
 async function page() {
@@ -99,7 +108,7 @@ function adm() {
   const recent = (a, b) => b.at - a.at, E = tous.filter(t => !t.eq), G = [['À valider', attend().sort((a, b) => a.at - b.at)], ['Affichés', E.filter(t => t.statut === 'publie').sort(recent)], ['Masqués', E.filter(t => t.statut === 'retire').sort(recent)], ['Refusés', E.filter(t => t.statut === 'refuse').sort(recent)]];
   const liees = new Set(tous.map(t => t.pub).filter(Boolean)), eq = enLigne.filter(p => !liees.has(p._id)).sort((a, b) => b.at - a.at); // une publication d'étudiant arrive par deux lectures : adm() repasse à la seconde
   const cachees = tous.filter(t => t.eq).map(t => ({ ...t, _id: t._id.slice(3), off: 1 })); equipe = eq.filter(p => !cachees.some(c => c._id === p._id)).concat(cachees).sort(recent);
-  $('#tmE').innerHTML = equipe.length ? `<h3>Écrits par l'équipe <span class="chipx">${equipe.length}</span></h3>` + equipe.map(p => `<div class="card tm-a"><div><b>${esc(p.nom)}</b> <span class="small mute">${fmtD(p.at)}</span></div><blockquote>${esc(p.texte)}</blockquote><div class="row">${inter(p._id, !p.off, 'eq')}<button type="button" class="btn sm ghost" data-tme="mod" data-u="${esc(p._id)}">Modifier</button><button type="button" class="btn sm ghost" data-tme="sup" data-u="${esc(p._id)}">Supprimer</button></div></div>`).join('') : '';
+  $('#tmE').innerHTML = equipe.length ? `<h3>Écrits par l'équipe <span class="chipx">${equipe.length}</span></h3>` + equipe.map(p => `<div class="card tm-a"><div><b>${esc(p.nom)}</b> <span class="small mute">${fmtD(p.at)}${p.src === 'fb' ? ' · Commentaire Facebook' : ''}</span></div><blockquote>${esc(p.texte)}</blockquote><div class="row">${inter(p._id, !p.off, 'eq')}<button type="button" class="btn sm ghost" data-tme="mod" data-u="${esc(p._id)}">Modifier</button><button type="button" class="btn sm ghost" data-tme="sup" data-u="${esc(p._id)}">Supprimer</button></div></div>`).join('') : '';
   box.innerHTML = E.length ? G.filter(g => g[1].length).map(([t, L]) => `<h3>${t} <span class="chipx">${L.length}</span></h3>` + L.map(carte).join('')).join('') : '<p class="mute">Aucun témoignage d\'étudiant pour le moment.</p>';
   for (const x of box.querySelectorAll('textarea')) { if (garde[x.dataset.u]) x.value = garde[x.dataset.u]; if (x.dataset.u === foc) x.focus() }
 }
@@ -136,24 +145,32 @@ $('#t-temo').addEventListener('change', async e => {
 function range(id, d, on) { const w = db.batch(), P = db.doc('temoPub/' + id), C = db.doc('temo/eq_' + id); if (on) { w.set(P, d); w.delete(C) } else { w.set(C, { ...d, eq: true, statut: 'retire' }); w.delete(P) } return w.commit() }
 async function montre(id, on) {
   const p = equipe.find(x => x._id === id), dit = x => { $('#tmESay').textContent = x }; if (!p) return false;
-  try { await range(id, { texte: p.texte, nom: p.nom || '', at: p.at }, on) } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Réessayez.'); return false }
+  try { await range(id, { texte: p.texte, nom: p.nom || '', at: p.at, src: p.src || '', info: p.info || '', photo: p.photo || '' }, on) } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Réessayez.'); return false }
   pubs = null; dit(on ? '✓ Le témoignage est affiché.' : '✓ Le témoignage est masqué. Le texte est gardé ici.'); return true;
 }
 $('#tmEx').innerHTML = `<p style="margin:0 0 14px"><a class="btn sm" href="#temoignages">Voir la page comme un visiteur</a></p>` + mur(EX);
 
 /* témoignage ajouté par l'équipe : affiché ou masqué, au choix */
-const vide = () => { modif = ''; $('#fTmE').reset(); $('#tmEX').classList.add('hide') };
+let photo = '';
+const photoDit = () => { $('#tmEPv').innerHTML = photo ? `<img alt="Photo choisie" src="${image(photo)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover"><button type="button" class="btn ghost sm" id="tmEPx">Enlever la photo</button>` : '' };
+$('#tmEPv').addEventListener('click', e => { if (e.target.id === 'tmEPx') { photo = ''; $('#tmEP').value = ''; photoDit() } });
+$('#tmEP').onchange = async e => { // réduite à 160 px, carrée
+  const f = e.target.files[0]; if (!f) return;
+  try { const b = await createImageBitmap(f), c = document.createElement('canvas'), k = Math.min(b.width, b.height), n = Math.min(160, k); c.width = c.height = n; c.getContext('2d').drawImage(b, (b.width - k) / 2, (b.height - k) / 2, k, k, 0, 0, n, n); photo = c.toDataURL('image/jpeg', .85); $('#tmESay').textContent = '' } catch { photo = ''; $('#tmESay').textContent = 'Cette image ne s\'ouvre pas. Choisissez une photo JPG ou PNG.' }
+  photoDit();
+};
+const vide = () => { modif = ''; photo = ''; photoDit(); $('#fTmE').reset(); $('#tmEX').classList.add('hide') };
 $('#fTmE').addEventListener('submit', async e => {
   e.preventDefault(); if (!isAdmin) return; const texte = $('#tmET').value.trim(), nom = $('#tmEN').value.trim(), dit = x => { $('#tmESay').textContent = x };
   if (!texte || !nom) return dit('Écrivez le témoignage et sa signature.');
   $('#tmEB').disabled = true; const on = $('#tmEA').checked, id = modif || db.collection('temoPub').doc().id, at = equipe.find(x => x._id === modif)?.at || Date.now();
-  try { await range(id, { texte, nom, at }, on); vide(); pubs = null; dit(on ? '✓ Le témoignage est enregistré et affiché.' : '✓ Le témoignage est enregistré et masqué.') } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Votre texte est toujours ici : réessayez.') }
+  try { await range(id, { texte, nom, at, src: $('#tmES').value, info: $('#tmEI').value.trim(), photo }, on); vide(); pubs = null; dit(on ? '✓ Le témoignage est enregistré et affiché.' : '✓ Le témoignage est enregistré et masqué.') } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Votre texte est toujours ici : réessayez.') }
   $('#tmEB').disabled = false;
 });
 $('#tmEX').onclick = () => { vide(); $('#tmESay').textContent = '' };
 $('#tmE').addEventListener('click', async e => {
   const b = e.target.closest('[data-tme]'), p = b && equipe.find(x => x._id === b.dataset.u); if (!p || !isAdmin) return;
-  if (b.dataset.tme === 'mod') { modif = p._id; $('#tmET').value = p.texte; $('#tmEN').value = p.nom || ''; $('#tmEA').checked = !p.off; $('#tmEX').classList.remove('hide'); $('#tmESay').textContent = ''; $('#tmEq').open = true; $('#tmET').focus(); return }
+  if (b.dataset.tme === 'mod') { modif = p._id; $('#tmET').value = p.texte; $('#tmEN').value = p.nom || ''; $('#tmES').value = p.src || ''; $('#tmEI').value = p.info || ''; photo = p.photo || ''; photoDit(); $('#tmEA').checked = !p.off; $('#tmEX').classList.remove('hide'); $('#tmESay').textContent = ''; $('#tmEq').open = true; $('#tmET').focus(); return }
   if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Oui, supprimer'; return }
   b.disabled = true; try { const w = db.batch(); w.delete(db.doc('temoPub/' + p._id)); w.delete(db.doc('temo/eq_' + p._id)); await w.commit(); if (modif === p._id) vide(); pubs = null; $('#tmESay').textContent = '✓ Le témoignage est supprimé.' } catch (x) { console.warn('Témoignage', x); b.disabled = false; $('#tmESay').textContent = 'La suppression a échoué. Réessayez.' }
 });
