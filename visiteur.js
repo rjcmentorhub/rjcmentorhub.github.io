@@ -64,9 +64,36 @@ function courbe() { // loi normale centrée réduite, tracée par le calcul ; zo
   const X = z => 260 + z * 68, Y = z => 250 - 205 * Math.exp(-z * z / 2), P = (a, b) => { let s = ''; for (let z = a; z <= b + 1e-9; z += (b - a) / 60) s += `L${X(z).toFixed(1)} ${Y(z).toFixed(1)}`; return s.slice(1) };
   return `<svg viewBox="0 0 520 310" role="img" aria-label="Courbe de la loi normale : 95 % des valeurs se trouvent entre moins 1,96 et plus 1,96 écarts-types"><path d="M${X(-1.96)} 250L${P(-1.96, 1.96)}L${X(1.96)} 250Z" fill="#e8553e" opacity=".85"/><path d="M${P(-3.5, 3.5)}" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M16 250H504" stroke="#c9d0e4" stroke-width="1.5"/>${[-3, -2, -1, 0, 1, 2, 3].map(z => `<path d="M${X(z)} 250v7" stroke="#c9d0e4" stroke-width="1.5"/><text x="${X(z)}" y="276" text-anchor="middle" fill="#c9d0e4" font-size="15">${z === 0 ? 'μ' : (z > 0 ? '+' : '−') + Math.abs(z) + 'σ'}</text>`).join('')}<text x="260" y="190" text-anchor="middle" fill="#fff" font-size="40" font-weight="700">95 %</text><text x="260" y="303" text-anchor="middle" fill="#c9d0e4" font-size="15">Ce qu'un intervalle de confiance veut dire</text></svg>`;
 }
-/* ---- chiffres publics : siteCfg/stats { etudiants, maj }, sans aucun nom. Calculé par la page d'un administrateur, qui a déjà la base sous les yeux ; un visiteur ne lit que le total. ---- */
+/* ---- universités : une réponse libre (« ueh », « Univ. Quisqueya », « UEH - FDS ») rapportée à un seul établissement ---- */
+const uNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\b([a-z])\.(?=[a-z]\b)/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim();
+const VIDE = new Set('universite universitaire university univ uni de des du d la le les l a au aux en et of the haiti haitienne institut superieur superieure ecole faculte campus centre national nationale'.split(' '));
+const mots = t => [...new Set(uNorm(t).split(' ').filter(m => m.length > 1 && !VIDE.has(m)).map(m => m.replace(/qu/g, 'k').replace(/ph/g, 'f').replace(/y/g, 'i').replace(/(.)\1/g, '$1')))]; // quisqueya, quiskeya, kiskeya
+const proche = (a, b) => { if (a === b) return true; const n = Math.min(a.length, b.length), max = n > 8 ? 2 : n > 4 ? 1 : 0; if (!max || Math.abs(a.length - b.length) > max) return false;
+  let L = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const M = [i]; for (let j = 1; j <= b.length; j++) M[j] = Math.min(L[j] + 1, M[j - 1] + 1, L[j - 1] + (a[i - 1] !== b[j - 1])); L = M } return L[b.length] <= max };
+const dedans = (A, B) => A.length > 0 && A.every(a => B.some(b => proche(a, b)));
+const UEH = UNIS[0], REPERE = UNIS.map(n => { // les facultés de l'UEH et les écoles de droit de province comptent pour l'UEH
+  const ueh = /^UEH|^(École|Faculté) de Droit/.test(n), sig = [...n.matchAll(/\(([^)]+)\)/g)].map(m => m[1]), nom = n.replace(/^UEH – /, '').replace(/\([^)]*\)/g, '');
+  return { nom: ueh ? UEH : n, sig: sig.filter(x => /^[A-Z]{2,}$/.test(x)), entier: uNorm(nom), mots: mots(nom) } });
+function etablissement(t) { // nom de référence, '' si la réponse ne dit rien
+  const u = uNorm(t), T = u.split(' '); if (!u || /^(aucune?|autre|non|neant|n a|na|rien|x+|test|pas encore.*|je ne.*)$/.test(u)) return '';
+  if (/\bueh\b/.test(u) || /universite d etat|etat d haiti/.test(u)) return UEH;
+  const e = REPERE.find(x => x.entier === u); if (e) return e.nom;
+  // sigle court (UP, UC, FE…) : seulement écrit en capitales ou seul
+  const s = REPERE.filter(x => x.sig.some(g => { const m = g.toLowerCase(); return T.includes(m) && (g.length > 3 || u === m || new RegExp('(^|[^A-Za-z])' + g + '([^A-Za-z]|$)').test(t)) })); if (s.length) return s[0].nom;
+  const M = mots(t), c = REPERE.filter(x => x.mots.length && dedans(x.mots, M)).sort((a, b) => b.mots.length - a.mots.length); if (c.length) return c[0].nom;
+  const i = M.length ? [...new Set(REPERE.filter(x => dedans(M, x.mots)).map(x => x.nom))] : []; if (i.length === 1) return i[0];
+  return M.length ? '?' + M.sort().join(' ') : '';
+}
+function universites(L) { // Map : établissement → réponses regroupées
+  const G = new Map(); for (const t of L) { let k = etablissement(t); if (!k) continue;
+    if (k[0] === '?') { const M = k.slice(1).split(' '), d = [...G.keys()].find(x => { if (x[0] !== '?') return false; const N = x.slice(1).split(' '); return dedans(M, N) || dedans(N, M) }); if (d) k = d }
+    (G.get(k) || G.set(k, new Set()).get(k)).add(String(t).trim()) }
+  return G;
+}
+
+/* ---- chiffres publics : siteCfg/stats { etudiants, universites, maj }, sans aucun nom. Calculé par la page d'un administrateur, qui a déjà la base sous les yeux ; un visiteur ne lit que le total. ---- */
 const NOTRE = () => [[LAB_PH.flatMap(p => p[2]).length, 'instruments d\'analyse au laboratoire'], [DHB.length, 'bases de données répertoriées'], [SESSIONS.length, 'séances de formation']];
-let nEtu = 0; const chiffres = L => `<ul>${(nEtu ? [[nEtu, 'étudiants dans le programme']] : []).concat(L).map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('')}</ul>`;
+let nEtu = 0, nUni = 0; const chiffres = L => `<ul>${(nEtu ? [[nEtu, 'étudiants dans le programme']] : []).concat(nUni ? [[nUni, 'universités différentes']] : [], nUni ? L.slice(0, 2) : L).map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('')}</ul>`;
 const montreStat = () => { $('#hmStat').innerHTML = chiffres(NOTRE()); const v = $('#vtStat'); if (v) v.innerHTML = chiffres(NOTRE()) };
 // Étudiant du programme : adresse de la base (Google Form ou accès donné) ou demande faite sur le site. La même adresse, le même compte ou le même nom complet = une seule personne.
 function total() {
@@ -78,9 +105,14 @@ function total() {
   for (const [u, L] of Object.entries(appsAll)) if (!u.startsWith('demo-') && !roles[u]?.admin && !mentors.some(m => m.uid === u)) for (const a of L) ajoute(a.email, a.nom, u);
   return Object.keys(P).filter(k => P[k] === k).length;
 }
+// dans l'Administration : le détail du compte, pour le vérifier
+function montreUni(G) { let d = $('#uniD'); if (!d) { $('#t-vue').insertAdjacentHTML('beforeend', '<details class="acc" id="uniD" style="margin-top:18px"><summary></summary><div></div></details>'); d = $('#uniD') }
+  d.firstChild.textContent = 'Universités des étudiants (' + G.size + ')'; const nom = (k, V) => k[0] === '?' ? [...V][0] : k;
+  d.lastChild.innerHTML = '<p class="small mute">Ce nombre est affiché aux visiteurs, sans la liste. Les différentes écritures d\'un même établissement comptent une seule fois.</p>' + [...G].sort((a, b) => nom(...a).localeCompare(nom(...b), 'fr')).map(([k, V]) => `<div class="li"><b>${esc(nom(k, V))}</b>${V.size > 1 || nom(k, V) !== [...V][0] ? `<br><span class="small mute">Écrit : ${esc([...V].join(' ; '))}</span>` : ''}</div>`).join('') }
 let cT; function compte() { clearTimeout(cT); if (!isAdmin || !accLu.elv || !accLu.apps || !accLu.cpt || !accLu.men) return; cT = setTimeout(async () => { const t = total(); if (!t) return;
-  try { const r = db.doc('siteCfg/stats'), s = await r.get({ source: 'server' }); if (s.data()?.etudiants !== t) await r.set({ etudiants: t, maj: Date.now() }); nEtu = t; montreStat() } catch (e) { console.warn('Statistique', e) } }, 3000) }
-montreStat(); ready.then(() => db?.doc('siteCfg/stats').get().then(s => { nEtu = +s.data()?.etudiants || nEtu; montreStat() })).catch(() => {});
+  const G = universites([...elvSet].map(em => elvFic[em]?.etab).concat(Object.entries(appsAll).filter(([u]) => !u.startsWith('demo-') && !roles[u]?.admin && !mentors.some(m => m.uid === u)).flatMap(([, L]) => L.map(a => a.etab)))), u = G.size; montreUni(G);
+  try { const r = db.doc('siteCfg/stats'), s = await r.get({ source: 'server' }); if (s.data()?.etudiants !== t || s.data()?.universites !== u) await r.set({ etudiants: t, universites: u, maj: Date.now() }); nEtu = t; nUni = u; montreStat() } catch (e) { console.warn('Statistique', e) } }, 3000) }
+montreStat(); ready.then(() => db?.doc('siteCfg/stats').get().then(s => { nEtu = +s.data()?.etudiants || nEtu; nUni = +s.data()?.universites || nUni; montreStat() })).catch(() => {});
 
 let fait = false;
 function vitrine() {
@@ -105,7 +137,7 @@ el.innerHTML = `<div class="band dark ph vt-hero" style="--img:url(img/laboratoi
 }
 new MutationObserver(() => $('#vitProjB')?.classList.toggle('hide', !$('#vitProj').childElementCount)).observe($('#p-vitrine'), { childList: true, subtree: true });
 
-window.rjVis = { vitrine, demande, compte };
+window.rjVis = { vitrine, demande, compte, universites };
 compte();
 window.rjStg?.lu.then(() => { accLu.stg = 1; route(true) });
 route(true);

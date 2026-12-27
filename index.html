@@ -5071,7 +5071,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).filter(d=>!d.retire).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):document.body.classList.contains('mentorseul')?'Écrivez vos documents ici, comme dans Word.':memActif(u)||(memSubs(u).items||[]).length?'Créez ou importez d\'autres documents : vous y écrivez comme dans Word, avec votre encadreur.':'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261227m';let saisi=false,verVue=0;
+const VERSION='20261227n';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
@@ -5234,7 +5234,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-lie]
 // l'e-mail de la fiche est écrit par la personne : signaler quand le compte utilise une autre adresse
 function cptMail(m){const c=(comptes||[]).find(x=>x._id===m._id);return c?.email&&c.email!==String(m.email||'').trim().toLowerCase()?`<br><b class="small err">⚠ Compte : ${esc(c.email)}</b>`:''}
 function elvBoot(){if(!isAdmin||elvBoot.on)return;elvBoot.on=1;db.collection('eleves').onSnapshot(s=>{elvSet=new Set(s.docs.map(d=>d.id));elvSans=new Set(s.docs.filter(d=>!d.data().fiche).map(d=>d.id));elvFic={};for(const d of s.docs)if(d.data().fiche)elvFic[d.id]=d.data().fiche;if(!s.metadata.fromCache){accLu.elv=1;elvFiches();elvEnvoie()}memTous()},()=>{elvBoot.on=0});
- db.collection('comptes').onSnapshot(s=>{comptes=docs(s);if(!s.metadata.fromCache)accLu.cpt=1;memTous();renderMenList();window.rjStg?.liste()},()=>{})}
+ db.collection('comptes').onSnapshot(s=>{comptes=docs(s);accLu.cpt=1;memTous();renderMenList();window.rjStg?.liste()},()=>{})}
 function cptOnly(){const seen=new Set(),L=[];for(const c of comptes.concat(members.map(m=>({...m,profil:m.profil,_m:1})))){const u=c._id,em=String(c.email||'').toLowerCase();if(seen.has(u))continue;seen.add(u);
  if((appsAll[u]||[]).length||elvSet.has(em)||roles[u]?.admin||window.rjStg?.est(em)||mentors.some(x=>x.uid===u))continue;L.push(c)}return L.sort(ancien('created'))}
 function renderCpt(){const tb=$('#cptRows');if(!tb)return;const L=cptOnly(),t=$('#dbTabs [data-t=cpt]');if(t)t.textContent='👤 Comptes créés seulement ('+L.length+')';
@@ -5395,7 +5395,7 @@ rjbShow();
 <script src="stagiaire.js?v=20261227k"></script>
 <script src="temoignages.js?v=20261227m"></script>
 <script src="recherche-mentor.js?v=20261227l"></script>
-<script src="visiteur.js?v=20261227k"></script>
+<script src="visiteur.js?v=20261227n"></script>
 <script src="livre-doc.js?v=20261226f"></script>
 <script src="livre-com.js?v=20261227b"></script>
 <script src="livre.js?v=20261226f"></script>
