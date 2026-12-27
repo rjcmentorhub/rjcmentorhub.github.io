@@ -9,7 +9,7 @@ const DOS = [['r', '📥', 'Réception'], ['e', '📤', 'Envoyés'], ['b', '📝
 const VIDE = { r: 'Aucun message reçu.', e: 'Aucun message envoyé.', b: 'Aucun brouillon.', a: 'Rien dans les archives.', c: 'La corbeille est vide.' };
 const KO = { limite: 'trop d\'e-mails envoyés en une heure', jour: 'la limite d\'e-mails du jour est atteinte', adresse: 'cette personne n\'a pas d\'adresse e-mail enregistrée', fichier: 'ce fichier ne peut pas partir par e-mail', inscription: 'votre fiche d\'inscription manque' };
 const MAX = 5 * 1024 * 1024, quand = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : fmtD(t) };
-const nomEtu = u => u === uid ? member?.nom || 'Moi' : mesMem[u]?.nom || members.find(m => m._id === u)?.nom || subsAll[u]?.nom || '';
+const nomEtu = u => u === uid ? (window.rjStg?.moi() ? rjStg.moi() + ' (stagiaire)' : member?.nom || 'Moi') : window.rjStg?.nom(u) || mesMem[u]?.nom || members.find(m => m._id === u)?.nom || subsAll[u]?.nom || '';
 const nomCle = (k, c) => k === 'equipe' ? 'L\'équipe RJC MentorHub' : (k[0] === 'm' ? mentors.find(m => m._id === k.slice(2))?.nom : nomEtu(k.slice(2)) || appsAll[k.slice(2)]?.[0]?.nom) || c?.noms?.[k] || '(sans nom)';
 const supprime = () => firebase.firestore.FieldValue.delete();
 const b64 = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = ko; r.readAsDataURL(f) });
@@ -104,11 +104,11 @@ function cree(el, badges, notes, vues) {
     try { const r = await poste(B.cle, c.autre, { texte, f: g, fil: c.id }); T.value = f.value = ''; E.textContent = dit(r); garde('r_' + c.id).catch(() => {}) } catch (x) { console.warn('Messagerie', x); E.textContent = errTxt(x) } b.disabled = false;
   });
 
-  B.maj = maj;
+  B.maj = maj; B.lus = () => pret ? B.fils : null;
   B.ouvre = cle => {
     if (cle === B.cle) return maj(); off.forEach(f => f()); clearTimeout(t); off = []; pret = false; Object.assign(B, { cle, dos: 'r', ouvert: '', q: '', fils: [], etat: {}, vieux: [] }); el.querySelector('input[type=search]').value = ''; M.dataset.c = ''; montre();
     for (const s of badges) for (const b of $$(s)) { b.textContent = ''; b.classList.add('hide') } if (!cle) { D.innerHTML = L.innerHTML = ''; return }
-    let a = 0; const vu = () => { if (++a >= 2) pret = true; if (B.cle === cle) maj() };
+    let a = 0; const vu = () => { if (++a >= 2) pret = true; if (B.cle === cle) maj(); if (pret) window.rjStg?.tableau() };
     // shortcut: toutes les conversations de la boîte sont lues à l'ouverture (une lecture chacune) ; à découper par date avec un index si une boîte en compte des centaines
     off.push(db.collection('boite').where('boites', 'array-contains', cle).onSnapshot(s => { B.fils = s.docs.map(d => ({ ...d.data(), id: d.id })); vu() }, e => { console.warn('Messagerie', e); L.innerHTML = '<p class="mute">Messagerie indisponible pour le moment.</p>' }),
       db.doc('boites/' + cle).onSnapshot(s => { B.etat = s.exists ? s.data() : {}; if (cle[0] === 'm') { renderMenNot() } vu() }, vu));
@@ -137,7 +137,7 @@ async function poste(de, vers, { objet, texte, f, fil }) {
 let dlg, C = null;
 function pour(cle) {
   const L = [], tri = (a, b) => a[1].localeCompare(b[1], 'fr');
-  if (cle[0] === 'u') { if (me.mentor && mentors.some(m => m._id === me.mentor)) L.push(['m_' + me.mentor, nomCle('m_' + me.mentor) + ' (mon mentor)']) }
+  if (cle[0] === 'u') { if (me.mentor && mentors.some(m => m._id === me.mentor)) L.push(['m_' + me.mentor, nomCle('m_' + me.mentor) + ' (mon mentor)']); for (const u of window.rjStg?.etudiants() || []) L.push(['u_' + u, nomCle('u_' + u)]); if (window.rjStg?.etudiants().length) L.push(...mentors.filter(m => m.nom).map(m => ['m_' + m._id, m.nom + ' (mentor)']).sort(tri)) }
   else {
     const E = (cle === 'equipe' ? [...new Set([...members.map(m => m._id), ...Object.keys(appsAll), ...Object.keys(subsAll)])] : mesU).filter(u => u !== uid).map(u => ['u_' + u, nomCle('u_' + u)]).sort(tri); if (cle !== 'equipe' && E.length > 1) L.push(['*', 'Tous mes étudiants (' + E.length + ')']);
     L.push(...E, ...mentors.filter(m => 'm_' + m._id !== cle && m.nom).map(m => ['m_' + m._id, m.nom + ' (mentor)']).sort(tri));
@@ -172,11 +172,13 @@ async function envoie() {
 }
 
 /* ---- les trois boîtes ---- */
-document.head.insertAdjacentHTML('beforeend', '<style>body:not(.intern) #msgAnc,.intern #msgEq{display:none}#menTabs [data-mt=not],#stuOn:not(.preview) #stuTabs [data-st=not]{display:none!important}.bt-no{grid-column:2/-1;min-width:0;display:none}.bt.note .bt-no{display:block}.bt.note :is(.bt-l,.bt-m){display:none!important}.bt-h{display:flex;gap:10px;margin:0 0 12px}.bt-h input{flex:1;min-width:0}.bt-c{display:grid;grid-template-columns:170px minmax(200px,300px) 1fr;gap:14px;align-items:start}.bt-d{display:grid;gap:4px}.bt-d button{white-space:nowrap;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:9px 10px;border-radius:9px;cursor:pointer}.bt-d button[aria-current]{background:var(--paper);font-weight:700}.bt-l{display:grid;gap:6px;max-height:600px;overflow:auto;align-content:start}.bt-i{border:1px solid var(--line);border-radius:10px;background:var(--card)}.bt-i>button:first-child{display:grid;gap:2px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere}.bt-i.on{border-color:var(--acc)}.bt-i.neuf{border-left:4px solid var(--acc)}.bt-i b{font-weight:600}.bt-i.neuf b{font-weight:800}.bt-n{display:flex;justify-content:space-between;gap:8px}.bt-m{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);min-width:0}.bt-m h3{margin:0;overflow-wrap:anywhere}.bt-m h3+p{margin:2px 0 10px}.bt-a{gap:6px}.bt-m label{display:grid;gap:6px}.bt-r{display:none;margin-bottom:10px}@media(max-width:1100px){.bt-c{grid-template-columns:minmax(180px,260px) 1fr}.bt-no{grid-column:1/-1}.bt-d{grid-column:1/-1;display:flex;flex-wrap:wrap}}@media(max-width:800px){.bt-c{grid-template-columns:1fr}.bt-r{display:inline-flex}.bt.lit .bt-l,.bt:not(.lit) .bt-m{display:none}}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>#msgAnc{display:none}#menTabs [data-mt=not],#stuOn:not(.preview) #stuTabs [data-st=not]{display:none!important}.bt-no{grid-column:2/-1;min-width:0;display:none}.bt.note .bt-no{display:block}.bt.note :is(.bt-l,.bt-m){display:none!important}.bt-h{display:flex;gap:10px;margin:0 0 12px}.bt-h input{flex:1;min-width:0}.bt-c{display:grid;grid-template-columns:170px minmax(200px,300px) 1fr;gap:14px;align-items:start}.bt-d{display:grid;gap:4px}.bt-d button{white-space:nowrap;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:9px 10px;border-radius:9px;cursor:pointer}.bt-d button[aria-current]{background:var(--paper);font-weight:700}.bt-l{display:grid;gap:6px;max-height:600px;overflow:auto;align-content:start}.bt-i{border:1px solid var(--line);border-radius:10px;background:var(--card)}.bt-i>button:first-child{display:grid;gap:2px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere}.bt-i.on{border-color:var(--acc)}.bt-i.neuf{border-left:4px solid var(--acc)}.bt-i b{font-weight:600}.bt-i.neuf b{font-weight:800}.bt-n{display:flex;justify-content:space-between;gap:8px}.bt-m{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);min-width:0}.bt-m h3{margin:0;overflow-wrap:anywhere}.bt-m h3+p{margin:2px 0 10px}.bt-a{gap:6px}.bt-m label{display:grid;gap:6px}.bt-r{display:none;margin-bottom:10px}@media(max-width:1100px){.bt-c{grid-template-columns:minmax(180px,260px) 1fr}.bt-no{grid-column:1/-1}.bt-d{grid-column:1/-1;display:flex;flex-wrap:wrap}}@media(max-width:800px){.bt-c{grid-template-columns:1fr}.bt-r{display:inline-flex}.bt.lit .bt-l,.bt:not(.lit) .bt-m{display:none}}</style>');
 const stu = cree($('#bt-stu'), ['[data-nstu]'], true, () => markSeen()), men = cree($('#mt-msg'), ['[data-nmsg]'], true, () => renderMenNot()), adm = cree($('#bt-adm'), ['[data-nadm]']);
 const cleMen = () => { const f = (isMentor() || mesAdm()) && espFiche(); return f ? 'm_' + f._id : '' };
 men.notes.append($('#mt-not')); $('#mt-not').classList.remove('hide');
 window.rjBoite = {
+  fils: cheMentor => (cheMentor ? men : stu).lus(), // conversations de la boîte, null tant qu'elles ne sont pas arrivées
+  poste: (vers, o) => poste('u_' + uid, vers, o).then(dit),
   // appelée quand une donnée ou la personne choisie change
   maj() { if (!uid) return; const p = !!viewAs; $('#bt-prive').classList.toggle('hide', !p); $('#bt-stu').classList.toggle('hide', p); (p ? $('#st-not') : stu.notes).append($('#notifList')); // l'aperçu d'un étudiant par l'équipe garde son onglet
    if (!p && $('#st-not').classList.contains('on')) showStu('not'); stu.ouvre('u_' + uid); men.ouvre(cleMen()); adm.ouvre(mesAdm() ? 'equipe' : '') },

@@ -38,7 +38,7 @@ const sendVerif = u => u.sendEmailVerification({ url: location.origin + location
 
 const user = {
   id: async () => (await me)?.uid ?? null,
-  canEdit: async () => { const u = await me; return !!u && (r => r?.admin === true || r?.stagiaire === true)((await db.doc('roles/' + u.uid).get()).data()) }, // stagiaire : même interface, droits bornés par les règles Firebase
+  canEdit: async () => { const u = await me; return !!u && (await db.doc('roles/' + u.uid).get()).data()?.admin === true }, // un stagiaire n'est jamais admin : son espace est dans stagiaire.js
 };
 
 // shortcut: fichiers gardés en morceaux dans Firestore (1 Go gratuit en tout), passer à Cloud Storage quand l'espace manque
@@ -131,6 +131,8 @@ window.rjcPret = async (u, dep) => (await courriel({ action: 'pret', u, dep }))?
 window.rjcEcrit = ou => courriel({ action: 'ecrit', ...ou });
 // enregistre dans le script l'adresse de « Mon e-mail personnel » ; m : aussi pour ma fiche de mentor
 window.rjcAdresse = async m => (await courriel({ action: 'adresse', m: m || '' }))?.ok === true;
+// invitation d'un stagiaire : { ok, raison }, ou null si le script ne répond pas
+window.rjcInvite = mail => courriel({ action: 'invite', mail });
 // adresses déjà dans la base, pour l'alerte « Nouveau compte créé » (administrateur seulement, vérifié par le script)
 window.rjcBase = async mails => (await courriel({ action: 'base', mails }))?.ok === true;
 // documents de travail dans Google Docs (script « Documents Google RJC MentorHub ») : le script revérifie le droit de la personne dans la base avant chaque action
@@ -173,10 +175,10 @@ let creating = false;
 // tout est demandé ici, une seule fois, selon le profil ; un étudiant qui a déjà répondu au formulaire Google n'a rien à redonner
 const profilDe = () => dlg.querySelector('[name=lgProf]:checked')?.value || '', etu = p => p === 'Étudiant' || p === 'Stagiaire';
 function champs() {
-  const p = profilDe(), voit = (id, v) => { $(id).disabled = !v; $(id).classList.toggle('hide', !v) };
-  voit('lgInfo', creating && !!p); $('lgDejaL').classList.toggle('hide', !etu(p));
-  voit('lgF1', !(etu(p) && $('lgDeja').checked)); voit('lgFT', p !== 'Visiteur'); voit('lgFS', etu(p));
-  voit('lgFO', p === 'Stagiaire' || p === 'Professionnel' || p === 'Administrateur'); voit('lgFP', p === 'Professionnel');
+  const p = profilDe(), inv = dlg.classList.contains('inv'), voit = (id, v) => { $(id).disabled = !v; $(id).classList.toggle('hide', !v) };
+  voit('lgInfo', creating && !!p); $('lgDejaL').classList.toggle('hide', !etu(p) || inv); // inv : stagiaire invité, le nom suffit
+  voit('lgF1', !(etu(p) && $('lgDeja').checked)); voit('lgFT', p !== 'Visiteur' && !inv); voit('lgFS', etu(p) && !inv);
+  voit('lgFO', !inv && (p === 'Stagiaire' || p === 'Professionnel' || p === 'Administrateur')); voit('lgFP', p === 'Professionnel');
 }
 $('lgWho').onchange = $('lgDeja').onchange = champs;
 function infos() { // { profil, deja } ou { profil, nom, fiche }, gardé dans comptes/<uid> jusqu'à la confirmation de l'adresse
@@ -200,7 +202,7 @@ const ERR = { 'auth/email-already-in-use': 'Un compte existe déjà avec cette a
   'auth/too-many-requests': 'Trop d\'essais. Attendez quelques minutes.', 'auth/network-request-failed': 'Pas de connexion Internet.',
   'auth/invalid-credential': 'E-mail ou mot de passe incorrect.', 'auth/wrong-password': 'E-mail ou mot de passe incorrect.', 'auth/user-not-found': 'E-mail ou mot de passe incorrect.' };
 const fail = e => { $('lgErr').textContent = ERR[e?.code] || 'Connexion impossible, réessayez.' };
-$('lgSw').onclick = () => mode(!creating);
+$('lgSw').onclick = () => { mode(!creating); $('lgWho').classList.toggle('hide', !creating || dlg.classList.contains('inv')) };
 $('lgX').onclick = () => dlg.close();
 $('lgF').onclick = async () => {
   if (!$('lgE').reportValidity()) return;
@@ -231,7 +233,7 @@ dlg.querySelector('form').onsubmit = async e => {
 window.rjcReset = async () => {
   try { await auth.sendPasswordResetEmail(auth.currentUser.email); return 'Un e-mail vient de partir à ' + auth.currentUser.email + '. Regardez aussi dans les spams.' } catch (e) { return ERR[e?.code] || 'Envoi impossible, réessayez.' }
 };
-window.rjcLogin = (c, prof) => { mode(!!c); for (const r of dlg.querySelectorAll('[name=lgProf]')) r.checked = r.value === prof; champs(); dlg.showModal() };
+window.rjcLogin = (c, prof, inv) => { dlg.classList.toggle('inv', !!inv); mode(!!c); $('lgWho').classList.toggle('hide', !c || !!inv); for (const r of dlg.querySelectorAll('[name=lgProf]')) r.checked = r.value === prof; champs(); dlg.showModal() };
 document.addEventListener('click', e => { const b = e.target.closest('[data-login]'); if (b) { e.preventDefault(); rjcLogin(b.dataset.login === 'new') } });
 
 first.then(u => {
