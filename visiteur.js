@@ -1,0 +1,112 @@
+/* Ce que voit un visiteur : personne sans compte, ou compte sans accès (ni étudiant, ni mentor, ni équipe, ni stagiaire).
+   Il voit toutes les sections, sans les exploiter : bases de données et liens vers les autres sites fermés, laboratoire à regarder sans résultat.
+   siteCfg/access.use { laboratory, datahub, publications, library } : true = le responsable laisse les visiteurs utiliser la section.
+   Les adresses fermées ne sont pas écrites dans la page (verrou() dans index.html). Le code du site reste public : c'est une règle d'usage, pas un secret.
+   La page Espace mentor du visiteur (#p-vitrine) ne lit aucune fiche de mentor : aucun nom ne peut y paraître. */
+(() => {
+const TXT = {
+  datahub: ['Ouvrir cette base', 'Vous pouvez parcourir la liste. L\'ouverture des bases, l\'export et les favoris demandent un accès.'],
+  publications: ['Lire le texte intégral', 'Ce document se trouve sur un autre site. Le lien s\'ouvre avec un accès.'],
+  library: ['Consulter cette ressource', 'Cette ressource se trouve sur un autre site. Le lien s\'ouvre avec un accès.'],
+  laboratory: ['Utiliser le laboratoire', 'Vous pouvez visiter tous les espaces et tous les instruments. La saisie, les calculs et les résultats demandent un accès.'],
+};
+document.head.insertAdjacentHTML('beforeend', `<style>
+body.vis [data-pj],body.vis #dhFavBtn,body:not(.vis) .vis-b{display:none!important}
+#nav a.adm-only{display:none}
+.vis-b{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px 20px;margin:0 0 20px;border-radius:18px;background:light-dark(#fdeee9,#1a2350)}.vis-b p{margin:0;flex:1 1 300px}
+body.vislab :is(#ssOut,#plRes,#plGraphC,#plOut,#crOut){position:relative;min-height:90px;max-height:340px;overflow:hidden;user-select:none;cursor:pointer}
+body.vislab :is(#ssOut,#plRes,#plGraphC,#plOut,#crOut)>*{filter:blur(7px)}
+body.vislab :is(#ssOut,#plRes,#plGraphC,#plOut,#crOut)::after{content:"🔒 Résultat visible avec un accès";position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--card) 55%,transparent)}
+#accD{border:0;border-radius:22px;padding:clamp(22px,4vw,34px);background:var(--card);color:var(--ink);width:min(480px,calc(100vw - 32px))}#accD::backdrop{background:rgba(6,12,34,.6)}#accD h2{margin:0 0 10px;font-size:26px}#accD .row{gap:10px;margin-top:20px}
+.vt-hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}.vt-hero svg{width:100%;height:auto;padding:clamp(12px,2vw,24px);border-radius:24px;background:rgba(13,27,66,.82)}
+.vt-ax{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px clamp(24px,5vw,72px);align-items:center;padding:clamp(28px,4vw,52px) 0;border-top:1px solid var(--line)}.vt-ax:first-of-type{border-top:0}
+.vt-ax h2{font-size:clamp(28px,3.4vw,44px);margin-bottom:.3em}.vt-ax ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px}.vt-ax li{display:flex;gap:12px;align-items:flex-start}.vt-ax li .ic{width:22px;height:22px;color:var(--acc2);stroke-width:2.6;margin-top:2px}
+.vt-f{border-radius:24px;padding:clamp(18px,2.4vw,30px);background:var(--paper)}
+.vt-g{display:grid;gap:7px;font-size:14.5px}.vt-g>div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center}.vt-g i{display:block;height:18px;border-radius:6px;background:light-dark(#0d1b42,#5570c4);margin-left:calc(var(--a)*100%/24);width:calc(var(--n)*100%/24)}.vt-g .s2 i{background:var(--acc)}.vt-g .h{color:var(--mute);font-weight:600}.vt-g .h span:last-child{display:grid;grid-template-columns:1fr 1fr}
+.vt-c{list-style:none;margin:0;display:grid;gap:0}#hmStat ul,#vtStat ul{margin:0 auto}.vt-c li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding-bottom:20px;position:relative}.vt-c li:last-child{padding-bottom:0}.vt-c li>b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:light-dark(#0d1b42,#2f4384);color:#fff;z-index:1}.vt-c li:last-child>b{background:var(--ok)}.vt-c li:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;border-left:3px dashed var(--line)}.vt-c strong{display:block;font-size:18px}.vt-c span{color:var(--mute)}
+.vt-p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.vt-p div{border-radius:16px;padding:18px;background:var(--card);border:1px solid var(--line)}.vt-p .ic{width:34px;height:34px;color:var(--acc2);margin-bottom:10px}.vt-p b{display:block;font-size:18px}.vt-p span{color:var(--mute);font-size:15px}
+.vt-r{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,5vw,72px)}.vt-r li{padding:18px 0;border-top:1px solid #33406f}.vt-r b{display:block;font-size:20px;margin-bottom:4px}.vt-r span{color:#c9d0e4}
+.vt-d{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 32px;margin-top:20px}.vt-d div{border-top:1px solid var(--line);padding:14px 0}.vt-d b{display:block}.vt-d span{color:var(--mute);font-size:15px}
+#vitProj:empty{display:none}
+@media(max-width:860px){.vt-hero .in,.vt-ax{grid-template-columns:minmax(0,1fr)}.vt-r{grid-template-columns:minmax(0,1fr)}.vt-d{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.vt-p{grid-template-columns:repeat(2,minmax(0,1fr))}.vt-d{grid-template-columns:minmax(0,1fr)}.vt-g>div{grid-template-columns:minmax(0,120px) minmax(0,1fr);font-size:13px}}
+</style>`);
+
+/* ---- demander un accès ---- */
+const dlg = document.createElement('dialog'); dlg.id = 'accD'; dlg.setAttribute('aria-labelledby', 'accDt'); document.body.append(dlg);
+function demande(k) {
+  if (dlg.open) return; const [t, d] = TXT[k] || TXT.laboratory;
+  dlg.innerHTML = accesEtat() === 'attente' ? '<h2 id="accDt">Vérification de votre accès…</h2><p>Réessayez dans un instant.</p><div class="row"><button type="button" class="btn ghost" data-x>Fermer</button></div>'
+    : `<h2 id="accDt">🔒 ${esc(t)}</h2><p style="margin:0">${esc(d)}</p><div class="row"><a class="btn" href="${siteOff['f:apply'] ? '#contact' : '#apply'}" data-x>Demander un accès</a>${uid ? '' : '<button type="button" class="btn ghost" data-x data-login>J\'ai déjà un compte</button>'}<button type="button" class="btn ghost" data-x>Continuer la visite</button></div>`;
+  dlg.showModal();
+}
+dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-x]')) dlg.close() }, true);
+document.addEventListener('click', e => { const b = e.target.closest('[data-acces]'); if (b) { e.preventDefault(); demande(b.dataset.acces) } });
+const bande = (sel, k, t) => $(sel).insertAdjacentHTML('afterbegin', `<div class="vis-b" data-vb="${k}"><p>${t}</p><a class="btn sm" href="#apply">Demander un accès</a></div>`);
+bande('#dh', 'datahub', '<b>Vous visitez la Database.</b> Parcourez et filtrez les bases. Leur ouverture demande un accès.');
+$('#rl').insertAdjacentHTML('beforebegin', '<div class="vis-b" data-vb="laboratory"><p><b>Vous visitez le laboratoire.</b> Ouvrez chaque espace et chaque instrument. Les calculs et les résultats demandent un accès.</p><a class="btn sm" href="#apply">Demander un accès</a></div>');
+
+/* ---- laboratoire : on regarde, rien ne se calcule. Écouté sur window, avant tous les instruments. ---- */
+const VOIR = '[data-lt],[data-go-lt],[data-qt],[data-qs1],[data-ro],[data-dpick],[data-dreset],[data-tcm],[data-wv],summary';
+const CACHE = '#ssOut,#plRes,#plGraphC,#plOut,#crOut', ACTIF = 'button,a,input,select,textarea,label,[contenteditable],[role=button],[tabindex]';
+const dansLabo = e => verrou('laboratory') && e.target instanceof Element && !!e.target.closest('#rl');
+const stop = e => { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation() };
+addEventListener('click', e => { if (!dansLabo(e)) return; const t = e.target; if (t.closest(CACHE)) { stop(e); return demande('laboratory') }
+  if (t.closest(VOIR) || !t.closest(ACTIF)) return; if (t.matches('input:not([type=checkbox],[type=radio],[type=file],[type=button],[type=submit]),textarea')) return; stop(e); demande('laboratory') }, true);
+for (const k of ['beforeinput', 'input', 'change', 'submit', 'paste', 'drop']) addEventListener(k, e => { if (dansLabo(e)) { stop(e); demande('laboratory') } }, true);
+for (const k of ['copy', 'cut', 'dragstart']) addEventListener(k, e => { if (dansLabo(e)) stop(e) }, true);
+addEventListener('mousedown', e => { if (dansLabo(e) && e.target.closest('select')) { stop(e); demande('laboratory') } }, true);
+addEventListener('keydown', e => { if (dansLabo(e) && (e.target.matches('select') && e.key !== 'Tab' || e.key === 'Enter' && e.target.matches('input'))) { stop(e); demande('laboratory') } }, true);
+
+/* ---- Espace mentor vu par un visiteur ---- */
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`, li = L => `<ul>${L.map(x => `<li>${ic('check')}<span>${x}</span></li>`).join('')}</ul>`;
+function courbe() { // loi normale centrée réduite, tracée par le calcul ; zone colorée : entre -1,96 et 1,96
+  const X = z => 260 + z * 68, Y = z => 250 - 205 * Math.exp(-z * z / 2), P = (a, b) => { let s = ''; for (let z = a; z <= b + 1e-9; z += (b - a) / 60) s += `L${X(z).toFixed(1)} ${Y(z).toFixed(1)}`; return s.slice(1) };
+  return `<svg viewBox="0 0 520 310" role="img" aria-label="Courbe de la loi normale : 95 % des valeurs se trouvent entre moins 1,96 et plus 1,96 écarts-types"><path d="M${X(-1.96)} 250L${P(-1.96, 1.96)}L${X(1.96)} 250Z" fill="#e8553e" opacity=".85"/><path d="M${P(-3.5, 3.5)}" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M16 250H504" stroke="#c9d0e4" stroke-width="1.5"/>${[-3, -2, -1, 0, 1, 2, 3].map(z => `<path d="M${X(z)} 250v7" stroke="#c9d0e4" stroke-width="1.5"/><text x="${X(z)}" y="276" text-anchor="middle" fill="#c9d0e4" font-size="15">${z === 0 ? 'μ' : (z > 0 ? '+' : '−') + Math.abs(z) + 'σ'}</text>`).join('')}<text x="260" y="190" text-anchor="middle" fill="#fff" font-size="40" font-weight="700">95 %</text><text x="260" y="303" text-anchor="middle" fill="#c9d0e4" font-size="15">Ce qu'un intervalle de confiance veut dire</text></svg>`;
+}
+/* ---- chiffres publics : siteCfg/stats { etudiants, maj }, sans aucun nom. Calculé par la page d'un administrateur, qui a déjà la base sous les yeux ; un visiteur ne lit que le total. ---- */
+const NOTRE = () => [[LAB_PH.flatMap(p => p[2]).length, 'instruments d\'analyse au laboratoire'], [DHB.length, 'bases de données répertoriées'], [SESSIONS.length, 'séances de formation']];
+let nEtu = 0; const chiffres = L => `<ul>${(nEtu ? [[nEtu, 'étudiants dans le programme']] : []).concat(L).map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('')}</ul>`;
+const montreStat = () => { $('#hmStat').innerHTML = chiffres(NOTRE()); const v = $('#vtStat'); if (v) v.innerHTML = chiffres(NOTRE()) };
+// Étudiant du programme : adresse de la base (Google Form ou accès donné) ou demande faite sur le site. La même adresse, le même compte ou le même nom complet = une seule personne.
+function total() {
+  const P = {}, chef = k => { while (P[k] !== k) k = P[k]; return k }, lie = (a, b) => { P[a] ??= a; P[b] ??= b; P[chef(a)] = chef(b) };
+  const hors = new Set(comptes.filter(c => roles[c._id]?.admin || mentors.some(m => m.uid === c._id) || window.rjStg?.est(cptEm(c))).map(cptEm)), n = t => { const m = lieMots(t); return m.includes(' ') ? 'n:' + m : '' };
+  const ajoute = (em, nom, u) => { em = String(em || '').trim().toLowerCase(); if (em && hors.has(em)) return; const C = [em && 'e:' + em, n(nom), u && 'u:' + u].filter(Boolean); for (const c of C) lie(C[0], c) };
+  for (const em of elvSet) { ajoute(em, elvFic[em]?.nom); }
+  for (const c of comptes) if (elvSet.has(cptEm(c))) ajoute(cptEm(c), '', c._id);
+  for (const [u, L] of Object.entries(appsAll)) if (!u.startsWith('demo-') && !roles[u]?.admin && !mentors.some(m => m.uid === u)) for (const a of L) ajoute(a.email, a.nom, u);
+  return Object.keys(P).filter(k => P[k] === k).length;
+}
+let cT; function compte() { clearTimeout(cT); if (!isAdmin || !accLu.elv || !accLu.apps || !accLu.cpt || !accLu.men) return; cT = setTimeout(async () => { const t = total(); if (!t) return;
+  try { const r = db.doc('siteCfg/stats'), s = await r.get({ source: 'server' }); if (s.data()?.etudiants !== t) await r.set({ etudiants: t, maj: Date.now() }); nEtu = t; montreStat() } catch (e) { console.warn('Statistique', e) } }, 3000) }
+montreStat(); ready.then(() => db?.doc('siteCfg/stats').get().then(s => { nEtu = +s.data()?.etudiants || nEtu; montreStat() })).catch(() => {});
+
+let fait = false;
+function vitrine() {
+  const el = $('#p-vitrine');
+  if (!fait) { fait = true;
+el.innerHTML = `<div class="band dark ph vt-hero" style="--img:url(img/laboratoire.webp)"><div class="in"><div><h1>Espace mentor</h1><p>Des scientifiques planifient, mesurent, relisent et publient. Voici leur façon de travailler, de la première question à la soutenance.</p><div class="row"><a class="btn" href="#apply">Travailler avec un mentor</a><a class="btn ghost" href="#laboratory">Visiter le laboratoire</a></div></div>${courbe()}</div></div>
+<div class="fm-fig" id="vtStat">${chiffres(NOTRE())}</div>
+<div class="band soft" id="vitProjB"><div class="in" id="vitProj"></div></div>
+<div class="band"><div class="in">
+<div class="vt-ax"><div><h2>Planifier</h2><p>Chaque recherche suit un calendrier de 24 séances, sur deux semestres. Rien ne se collecte avant que la question soit mesurable.</p>${li(['Une question, des hypothèses, des indicateurs', 'Un protocole validé avant le terrain', 'Un rétroplanning calé sur la date de soutenance'])}</div>
+<div class="vt-f vt-g" role="img" aria-label="Calendrier de la recherche en 24 séances"><div class="h"><span>Étape</span><span><span>Semestre 1</span><span>Semestre 2</span></span></div>${PHASES.map(([a, b, t]) => `<div class="${a > 12 ? 's2' : ''}"><span>${esc(t)}</span><i style="--a:${a - 1};--n:${b - a + 1}"></i></div>`).join('')}</div></div>
+<div class="vt-ax"><div><h2>Suivre</h2><p>Un travail déposé est lu, annoté et rendu. Chaque version est gardée : on voit ce qui a changé et pourquoi.</p>${li(['Des commentaires à l\'endroit exact du texte', 'Un document écrit à deux, en direct', 'Des rappels quand un travail attend une réponse'])}</div>
+<ol class="vt-f vt-c">${[['Dépôt', 'L\'étudiant envoie une version de son travail.'], ['Lecture critique', 'Le mentor vérifie la logique, les preuves et les sources.'], ['Commentaires', 'Les corrections sont discutées, puis reprises.'], ['Validation', 'La version retenue ouvre l\'étape suivante.']].map(([t, d], i) => `<li><b>${i + 1}</b><div><strong>${t}</strong><span>${d}</span></div></li>`).join('')}</ol></div>
+<div class="vt-ax"><div><h2>Mener des projets</h2><p>Les mentors conduisent aussi leurs propres recherches. Chaque projet avance par étapes, dans le même laboratoire que celui des étudiants.</p>${li(['Enquêtes, études de cas, essais et modélisation', 'Un journal de laboratoire pour chaque décision', 'Des résultats rédigés pour être publiés'])}</div>
+<div class="vt-f vt-p">${[['question', 'Question', 'Délimiter le problème'], ['methode', 'Protocole', 'Fixer la méthode'], ['groupe', 'Données', 'Collecter et contrôler'], ['graph', 'Analyse', 'Tester et interpréter'], ['plume', 'Rédaction', 'Argumenter et citer'], ['livre', 'Diffusion', 'Soutenir et publier']].map(([i, t, d]) => `<div>${ic(i)}<b>${t}</b><span>${d}</span></div>`).join('')}</div></div>
+</div></div>
+<div class="band dark"><div class="in"><h2>Ce qu'un mentor vérifie toujours</h2><ul class="vt-r">${[['Reproductible', 'Un autre chercheur doit pouvoir refaire l\'étude à partir du protocole.'], ['Mesuré', 'Un résultat s\'accompagne de sa marge d\'erreur et de la taille de l\'effet.'], ['Sourcé', 'Chaque affirmation renvoie à une source lue et citée en APA 7.'], ['Éthique', 'Les participants donnent leur accord et leurs données restent protégées.']].map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul></div></div>
+<div class="band"><div class="in"><h2>Les domaines couverts</h2><div class="vt-d">${Object.values(DOMT).map(d => `<div><b>${esc(d[1])}</b><span>${esc(Object.values(d[2]).slice(0, 4).map(b => b[0]).join(', '))}</span></div>`).join('')}</div>
+<div class="fm-att">${ic('mentor')}<p><b>Votre sujet mérite ce niveau d'exigence.</b><br>Les noms des mentors et les travaux des étudiants restent confidentiels. Vous rencontrez votre mentor après votre demande.</p><a class="btn" href="#apply">Demander un accompagnement</a></div></div></div>`;
+  }
+  const z = $('#vitProj'); try { Promise.resolve(window.rjRech?.publique?.(z)).catch(e => console.warn('Projets publics', e)) } catch (e) { console.warn('Projets publics', e) }
+}
+new MutationObserver(() => $('#vitProjB')?.classList.toggle('hide', !$('#vitProj').childElementCount)).observe($('#p-vitrine'), { childList: true, subtree: true });
+
+window.rjVis = { vitrine, demande, compte };
+compte();
+window.rjStg?.lu.then(() => { accLu.stg = 1; route(true) });
+route(true);
+})();
