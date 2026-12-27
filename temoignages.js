@@ -9,19 +9,38 @@ const MAX = 800, MIN = 40, DIT = { attente: 'En attente', publie: 'Publié', ref
 let pubs = null, mien, edite = false, tous = [], enLigne = [], equipe = [], modif = '', suivi = false, lu = '', vue = '', msg = '';
 const etudiant = () => { try { return !!uid && !isAdmin && !isMentor() && !window.rjStg?.actif() && ((me.app || []).length > 0 || !!me.mentor || window.rjcEleve === true) } catch { return false } };
 document.head.insertAdjacentHTML('beforeend', `<style>
-.tm-l{columns:3 320px;column-gap:20px}.tm-c{break-inside:avoid;margin:0 0 20px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:18px}
-.tm-c::before{content:"“";display:block;height:34px;font:700 64px/1 Georgia,serif;color:var(--acc)}.tm-c blockquote,.tm-a blockquote{margin:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}.tm-c figcaption{margin-top:14px;font-size:14.5px;color:var(--mute)}
+.tm-l{columns:3 320px;column-gap:24px}.tm-l+.tm-l{margin-top:24px}
+.tm-c{position:relative;break-inside:avoid;margin:0 0 24px;padding:30px 30px 26px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 44px -32px rgba(13,27,66,.55)}
+.tm-c blockquote{margin:0;font:400 19px/1.65 Georgia,'Times New Roman',serif;white-space:pre-line;overflow-wrap:anywhere}
+.tm-c blockquote::before,.tm-c blockquote::after{font-family:Georgia,serif;color:var(--acc);line-height:.6}
+.tm-c blockquote::before{content:"«";display:block;font-size:68px;height:42px;margin-left:-4px}.tm-c blockquote::after{content:"\\00a0»";font-size:34px;vertical-align:-3px}
+.tm-c figcaption{display:flex;align-items:center;gap:12px;margin-top:20px;font-weight:600;font-size:15.5px}.tm-c figcaption::before{content:"";flex:none;width:32px;height:3px;border-radius:2px;background:var(--acc)}
+.tm-c.une{padding:clamp(30px,4.5vw,60px);background:linear-gradient(135deg,#0d1b42,#1d3270);border:0;color:#fff}.tm-c.une blockquote{max-width:920px;font-size:clamp(21px,2.3vw,30px);line-height:1.5}.tm-c.une blockquote::before{font-size:clamp(90px,10vw,140px);height:clamp(58px,6.4vw,88px)}.tm-c.une blockquote::after{font-size:1.7em}.tm-c.une figcaption{margin-top:28px;font-size:17px}
+.tm-c .ex{color:#0d1b42;background:#eef0f4;position:absolute;top:18px;right:18px}.tm-ap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 24px;padding:16px 20px;border:2px dashed var(--acc);border-radius:16px}.tm-ap p{margin:0;flex:1 1 320px}.tm-ap+*{margin-top:0}
+.tm-a blockquote{margin:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}
 .tm-v{text-align:center;max-width:620px;margin:0 auto;padding:clamp(28px,4vw,48px)}.tm-v p{margin:8px 0 0;color:var(--mute)}
 .tm-f{max-width:760px;margin:0 auto;display:grid;gap:14px}.tm-f h2,.tm-f p{margin:0}.tm-f textarea{min-height:150px}.tm-f .n{text-align:right}
 .tm-a{margin:0 0 14px;display:grid;gap:12px}.tm-a .row{gap:8px;align-items:center}.tm-a textarea{min-height:64px}</style>`);
+
+/* exemples : la page telle que le visiteur la verra. Montrés à l'administrateur seulement, jamais enregistrés ni publiés : un visiteur les prendrait pour de vrais avis. */
+const EX = [
+  ['J\'avais trois idées et aucune question précise. Avec mon encadreur, j\'ai délimité mon sujet en deux séances, puis j\'ai écrit ma problématique. J\'ai enfin su quoi chercher.', ''],
+  ['Je ne savais pas comment analyser mes entretiens. On m\'a montré comment les coder et comment présenter mes résultats. Mon chapitre de méthodologie est devenu clair.', ''],
+  ['La simulation de soutenance m\'a beaucoup aidé. J\'ai appris à présenter mon travail en quinze minutes et à répondre calmement au jury.', 'Prénom Nom, si l\'étudiant le choisit'],
+  ['Des commentaires précis à chaque dépôt, et toujours une réponse à mes questions.', ''],
+].map(([texte, nom]) => ({ texte, nom, ex: 1 }));
+const fig = (p, une) => `<figure class="tm-c${une ? ' une' : ''}">${p.ex ? '<span class="pill ex">Exemple</span>' : ''}<blockquote>${esc(p.texte)}</blockquote><figcaption>${esc(p.nom || 'Étudiant du programme')}</figcaption></figure>`;
+const mur = L => fig(L[0], true) + (L.length > 1 ? `<div class="tm-l">${L.slice(1).map(p => fig(p)).join('')}</div>` : '');
 
 /* ---- page publique ---- */
 async function page() {
   if (!db || !$('#p-temoignages').classList.contains('on')) return;
   $('#tmAdm').classList.toggle('hide', !isAdmin);
   if (!pubs) { pubs = []; try { pubs = (await db.collection('temoPub').orderBy('at', 'desc').limit(60).get()).docs.map(d => d.data()) } catch (e) { pubs = null; console.warn('Témoignages', e); $('#tmList').innerHTML = `<div class="card tm-v"><h2>Les témoignages ne s'affichent pas</h2><p>${esc(await window.rjcLimite?.() || 'Vérifiez votre connexion, puis rechargez la page.')}</p></div>` } }
-  if (pubs) $('#tmList').innerHTML = pubs.length ? `<div class="tm-l">${pubs.map(p => `<figure class="tm-c"><blockquote>${esc(p.texte)}</blockquote><figcaption>${esc(p.nom || 'Étudiant du programme')}</figcaption></figure>`).join('')}</div>`
-    : '<div class="card tm-v"><h2>Les premiers témoignages viendront ici</h2><p>Les étudiants accompagnés par RJC MentorHub racontent ici leur expérience. Chaque texte est relu avant sa publication.</p></div>';
+  if (pubs) {
+    const vrais = pubs.length ? mur(pubs) : '<div class="card tm-v"><h2>Les premiers témoignages viendront ici</h2><p>Les étudiants accompagnés par RJC MentorHub racontent ici leur expérience. Chaque texte est relu avant sa publication.</p></div>';
+    $('#tmList').innerHTML = !isAdmin ? vrais : (pubs.length ? vrais : '') + `<div class="tm-ap"><p><b>Aperçu, visible par vous seul.</b> ${pubs.length ? 'Exemples de présentation. Les visiteurs ne voient que les témoignages au-dessus.' : 'Voici la page une fois remplie, avec des textes inventés. Pour le moment, les visiteurs lisent seulement « Les premiers témoignages viendront ici ».'}</p></div>` + mur(EX);
+  }
   if (etudiant() && lu !== uid) { lu = uid; try { const s = await db.doc('temo/' + uid).get(); mien = s.exists ? s.data() : null } catch (e) { lu = ''; mien = undefined; console.warn('Témoignage', e) } }
   forme();
 }
@@ -120,13 +139,7 @@ async function montre(id, on) {
   try { await range(id, { texte: p.texte, nom: p.nom || '', at: p.at }, on) } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Réessayez.'); return false }
   pubs = null; dit(on ? '✓ Le témoignage est affiché.' : '✓ Le témoignage est masqué. Le texte est gardé ici.'); return true;
 }
-/* exemples : la forme et le ton, dans l'Administration seulement. Pas de bouton pour les publier : un visiteur les prendrait pour de vrais avis. */
-$('#tmEx').innerHTML = [
-  ['Sur le choix du sujet', 'J\'avais trois idées et aucune question précise. Avec mon encadreur, j\'ai délimité mon sujet en deux séances, puis j\'ai écrit ma problématique. J\'ai enfin su quoi chercher.'],
-  ['Sur la méthode', 'Je ne savais pas comment analyser mes entretiens. On m\'a montré comment les coder et comment présenter mes résultats. Mon chapitre de méthodologie est devenu clair.'],
-  ['Sur la soutenance', 'La simulation de soutenance m\'a beaucoup aidé. J\'ai appris à présenter mon travail en quinze minutes et à répondre calmement au jury.'],
-  ['En une phrase', 'Des commentaires précis à chaque dépôt, et toujours une réponse à mes questions.'],
-].map(([t, x]) => `<div class="card tm-a"><div><span class="pill">Exemple</span> <span class="small mute">${esc(t)}</span></div><blockquote>${esc(x)}</blockquote></div>`).join('');
+$('#tmEx').innerHTML = `<p style="margin:0 0 14px"><a class="btn sm" href="#temoignages">Voir la page comme un visiteur</a></p>` + mur(EX);
 
 /* témoignage ajouté par l'équipe : affiché ou masqué, au choix */
 const vide = () => { modif = ''; $('#fTmE').reset(); $('#tmEX').classList.add('hide') };
