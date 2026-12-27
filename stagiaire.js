@@ -117,7 +117,7 @@ async function demandes(el) {
   try {
     const [g, a, s] = await Promise.all(['imported', 'applications', 'status'].map(c => db.collection(c).get()));
     v.so = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); v.st = Object.fromEntries(s.docs.map(d => [d.id, d.data().statut]));
-    v.dem = g.docs.map(d => ({ ...d.data(), _k: d.id, source: 'Google Form' })).concat(a.docs.flatMap(d => (d.data().items || []).map(i => ({ ...i, source: 'Site', _k: d.id + '-' + i.id, _u: d.id, _id: i.id })))).sort((x, y) => (y.ts || 0) - (x.ts || 0)); listeDem(el);
+    v.dem = g.docs.map(d => ({ ...d.data(), _k: d.id, source: 'Google Form' })).concat(a.docs.flatMap(d => (d.data().items || []).map(i => ({ ...i, source: 'Site', _k: d.id + '-' + i.id, _u: d.id, _id: i.id })))).sort(ancien('ts')); listeDem(el);
   } catch (e) { console.warn('Espace stagiaire', e); box.innerHTML = '<p class="note">Les demandes ne peuvent pas être lues pour le moment.</p>' }
 }
 function listeDem(el) {
