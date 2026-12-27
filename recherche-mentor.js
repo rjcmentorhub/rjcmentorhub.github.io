@@ -16,7 +16,7 @@ const barre = n => `<span class="rm-b" role="img" aria-label="${n} étapes sur $
 const carte = (t, plus = '') => `<article class="rm-c"><div class="rm-g"><span>${esc(t.genre)}</span>${t.etat !== 'En cours' ? `<em>${esc(t.etat)}</em>` : ''}</div><h3>${esc(t.titre)}</h3>${t.dom ? `<p class="rm-d">${esc(t.dom)}</p>` : ''}${t.resume ? `<p class="rm-r">${esc(t.resume)}</p>` : ''}<div class="rm-p">${barre(t.etape)}<span>${t.etat === 'Terminé' ? 'Terminé' : PHASES[phase(t.etape)][0]}</span></div>${plus}</article>`;
 function chiffres(L, mentors) {
   const act = L.filter(t => t.etat !== 'Terminé'), doms = new Set(L.map(t => t.dom).filter(Boolean)).size, pl = (n, s, p) => `<div><b>${n}</b><span>${n > 1 ? p : s}</span></div>`;
-  return `<div class="rm-k">${pl(act.length, 'travail en cours', 'travaux en cours')}${pl(doms, 'domaine', 'domaines')}${mentors != null ? pl(mentors, 'mentor', 'mentors') : L.length > act.length ? pl(L.length - act.length, 'travail terminé', 'travaux terminés') : ''}</div>
+  return `<div class="rm-k">${pl(act.length, 'travail en cours', 'travaux en cours')}${pl(doms, 'domaine', 'domaines')}${mentors != null ? pl(mentors, 'encadreur', 'encadreurs') : L.length > act.length ? pl(L.length - act.length, 'travail terminé', 'travaux terminés') : ''}</div>
   <div class="rm-ph">${PHASES.map(([n, , d], i) => { const c = act.filter(t => phase(t.etape) === i).length; return `<div><div class="rm-pt"><b>${n}</b><span>${c}</span></div><div class="rm-pb"><i style="width:${act.length ? c / act.length * 100 : 0}%"></i></div><p>${d}</p></div>` }).join('')}</div>`;
 }
 
@@ -63,7 +63,7 @@ function verifie(txt) {
 }
 
 /* ---------- tableau de bord ---------- */
-const VIS = [['', '🔒 Privé'], ['mentors', '👥 Mentors'], ['public', '🌍 Public']];
+const VIS = [['', '🔒 Privé'], ['mentors', '👥 Encadreurs'], ['public', '🌍 Public']];
 const ligne = o => { const t = parSrc(o.src), v = t?.vis || '', s = esc(o.src);
   return `<div class="rm-m" data-src="${s}"><div class="rm-mi"><b>${esc(t?.titre || o.titre)}</b><span class="small mute">${esc(o.genre)}${o.etat !== 'En cours' ? ' · ' + esc(o.etat) : ''}</span>${barre(o.etape)}</div>
   <div class="rm-v" role="group" aria-label="Qui voit ce travail">${VIS.map(([k, l]) => `<button type="button" data-vis="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div>
@@ -76,15 +76,15 @@ function form(o, t) { const b = brouillon, main = o.src[0] === 'l', pub = b.vis 
   <div class="rm-2">${main ? champ('genre', 'Type', `<select id="rmf_genre" name="genre">${opt(GENRES, b.genre)}</select>`) : ''}${champ('dom', 'Domaine', `<input id="rmf_dom" name="dom" maxlength="80" value="${esc(b.dom)}" placeholder="Ex. : Génie civil">`)}
   ${main ? champ('etape', 'Où en est-il ?', `<select id="rmf_etape" name="etape">${PHASES.map(([n], i) => `<option value="${[1, 4, 6][i]}"${phase(b.etape) === i ? ' selected' : ''}>${n}</option>`).join('')}</select>`) + champ('etat', 'État', `<select id="rmf_etat" name="etat">${opt(ETATS, b.etat)}</select>`) : ''}</div>
   ${champ('resume', 'En une phrase (facultatif)', `<textarea id="rmf_resume" name="resume" maxlength="300" rows="2">${esc(b.resume)}</textarea>`)}
-  <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm" type="submit">${b.vis === 'public' ? b.sur ? 'Afficher quand même' : 'Afficher au public' : b.vis === 'mentors' ? 'Montrer aux mentors' : 'Enregistrer'}</button><button class="btn ghost sm" type="button" data-annule>Annuler</button>${main && !b.neuf ? '<button class="btn ghost sm" type="button" data-suppr>Supprimer</button>' : ''}<span class="small err" data-err role="status">${esc(b.err || '')}</span></div></div>
-  <div class="rm-ap"><p class="small mute">${pub ? 'Ce que le public voit, sans votre nom' : b.vis === 'mentors' ? 'Ce que les mentors voient, avec votre nom' : 'Aperçu, visible par vous seul'}</p><div data-ap>${carte(b)}</div></div></form>` }
+  <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm" type="submit">${b.vis === 'public' ? b.sur ? 'Afficher quand même' : 'Afficher au public' : b.vis === 'mentors' ? 'Montrer aux encadreurs' : 'Enregistrer'}</button><button class="btn ghost sm" type="button" data-annule>Annuler</button>${main && !b.neuf ? '<button class="btn ghost sm" type="button" data-suppr>Supprimer</button>' : ''}<span class="small err" data-err role="status">${esc(b.err || '')}</span></div></div>
+  <div class="rm-ap"><p class="small mute">${pub ? 'Ce que le public voit, sans votre nom' : b.vis === 'mentors' ? 'Ce que les encadreurs voient, avec votre nom' : 'Aperçu, visible par vous seul'}</p><div data-ap>${carte(b)}</div></div></form>` }
 function rendTab(box) {
-  const M = liste(), A = (T || []).filter(t => !filtre || t.genre === filtre).sort((a, b) => b.maj - a.maj), nomDe = t => mentors.find(m => m._id === t.f)?.nom || mentors.find(m => m.uid === t.uid)?.nom || 'Mentor', G = [...new Set((T || []).map(t => t.genre))], neuf = ouvert === 'l:neuf';
+  const M = liste(), A = (T || []).filter(t => !filtre || t.genre === filtre).sort((a, b) => b.maj - a.maj), nomDe = t => mentors.find(m => m._id === t.f)?.nom || mentors.find(m => m.uid === t.uid)?.nom || 'Encadreur', G = [...new Set((T || []).map(t => t.genre))], neuf = ouvert === 'l:neuf';
   box.innerHTML = `<div class="rm"><h2>Tableau de bord des recherches</h2>${T === null ? '<p class="mute">Chargement…</p>' : T.length ? chiffres(T, new Set(T.map(t => t.uid)).size) : ''}${dit.tab ? `<p class="small err">${esc(dit.tab)}</p>` : ''}
   <div class="rm-h"><h3>Mes travaux</h3><button type="button" class="btn sm" data-plus>+ Ajouter un travail</button></div><p class="small mute" style="margin:0 0 10px">Tout est privé au départ. Vous choisissez, travail par travail, qui le voit.</p>
   ${neuf ? `<div class="rm-m" data-src="l:neuf">${form({ src: 'l:neuf' })}</div>` : ''}${projets === null ? '<p class="mute">Chargement…</p>' : M.map(ligne).join('') || (neuf ? '' : '<p class="mute">Aucun travail pour le moment. Créez un projet dans le Laboratoire ou ajoutez un travail ici.</p>')}
-  <div class="rm-h"><h3>Sur quoi les mentors travaillent</h3>${G.length > 1 ? `<div class="rm-v" role="group" aria-label="Filtrer par type">${['', ...G].map(g => `<button type="button" data-filtre="${esc(g)}" aria-pressed="${g === filtre}">${esc(g || 'Tout')}</button>`).join('')}</div>` : ''}</div>
-  ${A.length ? `<div class="rm-l">${A.map(t => carte(t, `<p class="rm-q"><b>${esc(nomDe(t))}</b><span>${t.vis === 'public' ? '🌍 Public' : '👥 Mentors'}</span></p>`)).join('')}</div>` : T ? '<p class="mute">Rien n\'est encore partagé. Le premier travail montré aux mentors ou au public apparaîtra ici.</p>' : ''}</div>`;
+  <div class="rm-h"><h3>Sur quoi les encadreurs travaillent</h3>${G.length > 1 ? `<div class="rm-v" role="group" aria-label="Filtrer par type">${['', ...G].map(g => `<button type="button" data-filtre="${esc(g)}" aria-pressed="${g === filtre}">${esc(g || 'Tout')}</button>`).join('')}</div>` : ''}</div>
+  ${A.length ? `<div class="rm-l">${A.map(t => carte(t, `<p class="rm-q"><b>${esc(nomDe(t))}</b><span>${t.vis === 'public' ? '🌍 Public' : '👥 Encadreurs'}</span></p>`)).join('')}</div>` : T ? '<p class="mute">Rien n\'est encore partagé. Le premier travail montré aux encadreurs ou au public apparaîtra ici.</p>' : ''}</div>`;
 }
 const ouvreForm = (o, vis, plus) => { const t = parSrc(o.src); brouillon = { ...o, ...(t && o.src[0] === 'p' ? { titre: t.titre, dom: t.dom, resume: t.resume } : {}), vis, ...plus }; ouvert = o.src; rend(); $r('#rmf_titre')?.focus() };
 const ferme = () => { ouvert = ''; brouillon = null; rend() };
@@ -100,13 +100,13 @@ async function clicTab(e) {
   if (b = e.target.closest('[data-suppr]')) { if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'Confirmer'; return } try { if (t) await retire(t); await sauvePriv(p => { p.items = p.items.filter(x => x.id !== src.slice(2)) }); ferme() } catch (x) { brouillon.err = 'Suppression impossible, réessayez.'; rend() } return }
   if (b = e.target.closest('[data-vis]')) { const v = b.dataset.vis; if (v === (t?.vis || '')) return; dit = {};
     if (v === 'public' || v === 'mentors' && !t) { ouvreForm(o, v); return }
-    try { if (v) await ecrit(t, t._id, v); else await retire(t); dit[src] = v ? '✓ Retiré du public, visible par les mentors.' : '✓ Redevenu privé.'; if (ouvert === src) ferme() } catch (x) { console.warn('Visibilité', x); dit[src] = 'Changement impossible, réessayez.' } rend() }
+    try { if (v) await ecrit(t, t._id, v); else await retire(t); dit[src] = v ? '✓ Retiré du public, visible par les encadreurs.' : '✓ Redevenu privé.'; if (ouvert === src) ferme() } catch (x) { console.warn('Visibilité', x); dit[src] = 'Changement impossible, réessayez.' } rend() }
 }
 async function envoieTab(e) { e.preventDefault(); const b = brouillon, dire = m => { b.err = m; rend() }; lit(e.target); if (!b.titre) { dire('Écrivez un titre.'); return }
   if (b.vis === 'public') { const q = verifie([b.titre, b.dom, b.resume].join(' \n ')); if (q?.non) { b.sur = 0; dire('Retirez ' + q.non + ' : un visiteur ne doit voir aucun nom.'); return } if (q?.peut && b.sur !== q.peut) { b.sur = q.peut; dire('« ' + q.peut + ' » est aussi le nom d\'une personne du site. Vérifiez le texte.'); return } }
   const bt = e.target.querySelector('[type=submit]'); bt.disabled = true; let src = b.src;
   try { if (src[0] === 'l') { const id = b.neuf ? nid() : src.slice(2), it = { id, titre: b.titre, genre: b.genre, dom: b.dom, resume: b.resume, etape: b.etape, etat: b.etat }; await sauvePriv(p => { const i = p.items.findIndex(x => x.id === id); if (i < 0) p.items.unshift(it); else p.items[i] = it }); src = 'l:' + id }
-    if (b.vis) await ecrit({ ...b, src }, parSrc(src)?._id || hasard(), b.vis); dit = { [src]: b.vis === 'public' ? '✓ Affiché au public, sans votre nom.' : b.vis ? '✓ Visible par les mentors.' : '✓ Enregistré, privé.' }; ferme() } catch (x) { console.warn('Travail', x); dire('Enregistrement impossible, réessayez.') } }
+    if (b.vis) await ecrit({ ...b, src }, parSrc(src)?._id || hasard(), b.vis); dit = { [src]: b.vis === 'public' ? '✓ Affiché au public, sans votre nom.' : b.vis ? '✓ Visible par les encadreurs.' : '✓ Enregistré, privé.' }; ferme() } catch (x) { console.warn('Travail', x); dire('Enregistrement impossible, réessayez.') } }
 const lit = f => { for (const k of ['titre', 'genre', 'dom', 'resume', 'etat']) if (f.elements[k]) brouillon[k] = f.elements[k].value.trim(); if (f.elements.etape) brouillon.etape = +f.elements.etape.value };
 
 /* ---------- recherche rapide ---------- */

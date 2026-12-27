@@ -161,10 +161,10 @@ async function poste(de, vers, { objet, texte, f, fil }) {
 let dlg, C = null;
 function pour(cle) {
   const L = [], tri = (a, b) => a[1].localeCompare(b[1], 'fr');
-  if (cle[0] === 'u') { if (me.mentor && mentors.some(m => m._id === me.mentor)) L.push(['m_' + me.mentor, nomCle('m_' + me.mentor) + ' (mon mentor)']); for (const u of window.rjStg?.etudiants() || []) L.push(['u_' + u, nomCle('u_' + u)]); if (window.rjStg?.etudiants().length) L.push(...mentors.filter(m => m.nom).map(m => ['m_' + m._id, m.nom + ' (mentor)']).sort(tri)) }
+  if (cle[0] === 'u') { if (me.mentor && mentors.some(m => m._id === me.mentor)) L.push(['m_' + me.mentor, nomCle('m_' + me.mentor) + ' (mon encadreur)']); for (const u of window.rjStg?.etudiants() || []) L.push(['u_' + u, nomCle('u_' + u)]); if (window.rjStg?.etudiants().length) L.push(...mentors.filter(m => m.nom).map(m => ['m_' + m._id, m.nom + ' (encadreur)']).sort(tri)) }
   else {
     const E = (cle === 'equipe' ? [...new Set([...members.map(m => m._id), ...Object.keys(appsAll), ...Object.keys(subsAll)])] : mesU).filter(u => u !== uid).map(u => ['u_' + u, nomCle('u_' + u)]).sort(tri); if (cle !== 'equipe' && E.length > 1) L.push(['*', 'Tous mes étudiants (' + E.length + ')']);
-    L.push(...E, ...mentors.filter(m => 'm_' + m._id !== cle && m.nom).map(m => ['m_' + m._id, m.nom + ' (mentor)']).sort(tri));
+    L.push(...E, ...mentors.filter(m => 'm_' + m._id !== cle && m.nom).map(m => ['m_' + m._id, m.nom + ' (encadreur)']).sort(tri));
   }
   if (cle !== 'equipe') L.push(['equipe', nomCle('equipe')]); return L;
 }

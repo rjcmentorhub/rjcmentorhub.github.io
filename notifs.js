@@ -15,7 +15,7 @@ function cible(n, men) {
   const u = n.u || (men ? '' : uid);
   if (n.ref?.t) return { u, ...n.ref };
   if (n.doc) return { u, t: 'doc', id: n.doc };
-  if (n.kind === 'Message' || n.kind === 'Mentor') return { u, t: 'msg' };
+  if (n.kind === 'Message' || n.kind === 'Mentor' || n.kind === 'Encadreur') return { u, t: 'msg' };
   if (n.kind === 'Étudiant') { const e = n.statut === 'Affecté' && mesU.find(x => { const m = mesMem[x]?.nom || subsAll[x]?.nom; return m && n.titre?.endsWith(': ' + m) }); return e ? { t: 'etu', u: e } : null }
   if (n.kind === 'Publication') return { t: 'pub' };
   if (/accompagnement/i.test(n.kind || '')) return { t: 'dem' };
