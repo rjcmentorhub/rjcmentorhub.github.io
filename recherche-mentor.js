@@ -180,7 +180,7 @@ async function clicCh(e) { let b; if (b = e.target.closest('[data-nous]')) { ouv
   const a = e.target.closest('[data-w]'); if (!a) return; const w = S.L[a.dataset.w], dis = a.querySelector('[data-dit]');
   if (b = e.target.closest('[data-ref]')) { b.disabled = true; try { await saveRef(enRef(w)); b.textContent = '✓ Dans ma bibliothèque' } catch (x) { console.warn('Référence', x); b.disabled = false; dis.textContent = 'Ajout impossible, réessayez.' } }
   else if (b = e.target.closest('[data-prj]')) { if (!RL.P || dejaPrj(w)) return; RL.P.sources.unshift({ id: nid(), titre: w.titre, aut: w.aut.slice(0, 20).join('; '), an: String(w.an || ''), src: w.rev, lien: w.doi ? 'https://doi.org/' + w.doi : w.lien || '', note: '', p: 2 }); fsRender(); rlTouch(); b.disabled = true; b.textContent = '✓ Dans le projet' }
-  else if (e.target.closest('[data-cite]')) dis.textContent = await copyRich(apa(enRef(w))) ? '✓ Référence APA copiée.' : 'Copie refusée par le navigateur.' }
+  else if (e.target.closest('[data-cite]')) dis.textContent = await copyRich(apa(enRef(w))) ? '✓ Référence copiée.' : 'Copie refusée par le navigateur.' }
 
 /* ---------- branchement ---------- */
 let onglet = '';
