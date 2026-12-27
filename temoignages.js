@@ -1,10 +1,12 @@
 /* Témoignages. Un étudiant écrit, l'Administration valide, la page publique le montre. L'étudiant choisit si son nom s'affiche. L'équipe peut aussi publier un témoignage elle-même.
-   temo/<étudiant> { texte, at, nomOk (afficher mon nom), statut (attente | publie | refuse | retire), pub, nomPub (la version en ligne porte son nom), motif, by } : privé, lu par lui et l'administration. L'étudiant écrit texte, at, nomOk et statut « attente » ; le reste vient de l'administration.
+   temo/<étudiant> { texte, at, nomOk (afficher mon nom), statut (attente | publie | refuse | retire), pub, nomPub (la version en ligne porte son nom), pubAt (date de publication), motif, by } : privé, lu par lui et l'administration. L'étudiant écrit texte, at, nomOk et statut « attente » ; le reste vient de l'administration.
    temoPub/<id au hasard> { texte, at, nom } : public. nom est vide si l'étudiant n'a pas choisi de l'afficher ; jamais de compte. Le lien est dans temo/<étudiant>.pub, fermé aux autres. Un document qu'aucun temo ne cite vient de l'équipe.
+   temo/eq_<id> { eq, texte, nom, at } : témoignage de l'équipe masqué, lu par l'administration seulement ; l'afficher le remet dans temoPub/<id>.
+   Afficher ou masquer ne supprime rien et ne prévient personne ; publier ou refuser un texte reçu prévient l'étudiant.
    Un texte modifié repasse en attente ; la version déjà publiée reste en ligne jusqu'à la nouvelle décision, ou jusqu'à ce que l'étudiant la retire. S'il ne veut plus de son nom, la version qui le porte quitte le site tout de suite. */
 (() => {
-const MAX = 800, MIN = 40, DIT = { attente: 'En attente', publie: 'Publié', refuse: 'Refusé', retire: 'Retiré' };
-let pubs = null, mien, edite = false, tous = [], enLigne = [], modif = '', suivi = false, lu = '', vue = '', msg = '';
+const MAX = 800, MIN = 40, DIT = { attente: 'En attente', publie: 'Publié', refuse: 'Refusé', retire: 'Masqué' };
+let pubs = null, mien, edite = false, tous = [], enLigne = [], equipe = [], modif = '', suivi = false, lu = '', vue = '', msg = '';
 const etudiant = () => { try { return !!uid && !isAdmin && !isMentor() && !window.rjStg?.actif() && ((me.app || []).length > 0 || !!me.mentor || window.rjcEleve === true) } catch { return false } };
 document.head.insertAdjacentHTML('beforeend', `<style>
 .tm-l{columns:3 320px;column-gap:20px}.tm-c{break-inside:avoid;margin:0 0 20px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:18px}
@@ -34,7 +36,7 @@ function forme(force) {
   if (mien && !edite) {
     const s = mien.statut, ancien = !!mien.pub, nom = mien.nomOk ? 'avec votre nom' : 'sans votre nom';
     b.innerHTML = `<div class="row" style="justify-content:space-between"><h2>Votre témoignage</h2><span class="pill ${pillC(DIT[s])}">${DIT[s]}</span></div><div class="card"><blockquote style="margin:0;white-space:pre-line;overflow-wrap:anywhere">${esc(mien.texte)}</blockquote></div>
-<p class="small">${s === 'publie' ? 'Il est visible par tous, ' + nom + '.' : s === 'attente' ? 'L\'équipe le relit avant de le publier ' + nom + '.' + (ancien ? ' En attendant, la version précédente reste visible.' : '') : 'Il n\'est pas visible sur le site.' + (mien.motif ? ' Message de l\'équipe : ' + esc(mien.motif) : ' Vous pouvez le modifier et l\'envoyer de nouveau.')}</p>${dit}
+<p class="small">${s === 'publie' ? 'Il est visible par tous, ' + nom + '.' : s === 'attente' ? 'L\'équipe le relit avant de le publier ' + nom + '.' + (ancien ? ' En attendant, la version précédente reste visible.' : '') : 'Il n\'est pas visible sur le site' + (s === 'retire' ? ' pour le moment' : '') + '.' + (mien.motif ? ' Message de l\'équipe : ' + esc(mien.motif) : s === 'retire' ? '' : ' Vous pouvez le modifier et l\'envoyer de nouveau.')}</p>${dit}
 <div class="row"><button type="button" class="btn" data-tm="mod">Modifier</button><button type="button" class="btn ghost" data-tm="sup">Supprimer</button></div>`; return }
   b.innerHTML = `<h2>Racontez votre expérience</h2><p>Qu'est-ce que l'accompagnement a changé pour votre travail ?</p>
 <form id="fTemo" novalidate style="display:grid;gap:12px"><div><label class="req" for="tmT">Votre témoignage</label><textarea id="tmT" maxlength="${MAX}">${esc(mien?.texte || '')}</textarea><div class="small mute n" id="tmN"></div></div>
@@ -75,51 +77,72 @@ function suivre() { if (suivi || !isAdmin || !db) return; suivi = true; db.colle
 function adm() {
   const n = attend().length, tb = $('#dbTabs [data-t="temo"]'), h = '⭐ Témoignages' + (n ? ` <span class="cnt">${n}</span>` : ''); if (tb.innerHTML !== h) tb.innerHTML = h;
   const box = $('#tmA'), garde = Object.fromEntries([...box.querySelectorAll('textarea')].map(x => [x.dataset.u, x.value])), foc = document.activeElement?.closest?.('#tmA textarea')?.dataset.u;
-  const G = [['À valider', attend().sort((a, b) => a.at - b.at)], ['Publiés', tous.filter(t => t.statut === 'publie').sort((a, b) => b.at - a.at)], ['Refusés ou retirés', tous.filter(t => /refuse|retire/.test(t.statut)).sort((a, b) => b.at - a.at)]];
+  const recent = (a, b) => b.at - a.at, E = tous.filter(t => !t.eq), G = [['À valider', attend().sort((a, b) => a.at - b.at)], ['Affichés', E.filter(t => t.statut === 'publie').sort(recent)], ['Masqués', E.filter(t => t.statut === 'retire').sort(recent)], ['Refusés', E.filter(t => t.statut === 'refuse').sort(recent)]];
   const liees = new Set(tous.map(t => t.pub).filter(Boolean)), eq = enLigne.filter(p => !liees.has(p._id)).sort((a, b) => b.at - a.at); // une publication d'étudiant arrive par deux lectures : adm() repasse à la seconde
-  $('#tmE').innerHTML = eq.length ? `<h3>Publiés par l'équipe <span class="chipx">${eq.length}</span></h3>` + eq.map(p => `<div class="card tm-a"><div><b>${esc(p.nom)}</b> <span class="small mute">${fmtD(p.at)}</span></div><blockquote>${esc(p.texte)}</blockquote><div class="row"><button type="button" class="btn sm ghost" data-tme="mod" data-u="${esc(p._id)}">Modifier</button><button type="button" class="btn sm ghost" data-tme="sup" data-u="${esc(p._id)}">Supprimer</button></div></div>`).join('') : '';
-  box.innerHTML = tous.length ? G.filter(g => g[1].length).map(([t, L]) => `<h3>${t} <span class="chipx">${L.length}</span></h3>` + L.map(carte).join('')).join('') : '<p class="mute">Aucun témoignage d\'étudiant pour le moment.</p>';
+  const cachees = tous.filter(t => t.eq).map(t => ({ ...t, _id: t._id.slice(3), off: 1 })); equipe = eq.filter(p => !cachees.some(c => c._id === p._id)).concat(cachees).sort(recent);
+  $('#tmE').innerHTML = equipe.length ? `<h3>Écrits par l'équipe <span class="chipx">${equipe.length}</span></h3>` + equipe.map(p => `<div class="card tm-a"><div><b>${esc(p.nom)}</b> <span class="small mute">${fmtD(p.at)}</span></div><blockquote>${esc(p.texte)}</blockquote><div class="row">${inter(p._id, !p.off, 'eq')}<button type="button" class="btn sm ghost" data-tme="mod" data-u="${esc(p._id)}">Modifier</button><button type="button" class="btn sm ghost" data-tme="sup" data-u="${esc(p._id)}">Supprimer</button></div></div>`).join('') : '';
+  box.innerHTML = E.length ? G.filter(g => g[1].length).map(([t, L]) => `<h3>${t} <span class="chipx">${L.length}</span></h3>` + L.map(carte).join('')).join('') : '<p class="mute">Aucun témoignage d\'étudiant pour le moment.</p>';
   for (const x of box.querySelectorAll('textarea')) { if (garde[x.dataset.u]) x.value = garde[x.dataset.u]; if (x.dataset.u === foc) x.focus() }
 }
+const inter = (u, on, q = '') => `<label class="accsw"><input type="checkbox" data-tmi="${q}" data-u="${esc(u)}"${on ? ' checked' : ''}><b>${on ? 'Affiché sur le site' : 'Masqué'}</b></label>`;
 function carte(t) {
   const pl = t.nomOk ? 'Publier avec le nom' : 'Publier sans le nom', N = t.statut === 'attente' ? nomsDans(t) : [], b = (k, l, c = '') => `<button type="button" class="btn sm ${c}" data-tma="${k}" data-u="${esc(t._id)}">${l}</button>`;
   return `<div class="card tm-a"><div class="row" style="justify-content:space-between"><div><b>${esc(stuName(t._id))}</b> <span class="small mute">${fmtD(t.at)}</span></div><span class="pill ${pillC(DIT[t.statut])}">${DIT[t.statut]}</span></div><blockquote>${esc(t.texte)}</blockquote><p class="small mute" style="margin:0">${t.nomOk ? 'L\'étudiant veut afficher son nom.' : 'Sans nom : « Étudiant du programme ».'}</p>
 ${N.length ? `<p class="note small" style="margin:0">⚠️ Ce texte contient un nom : ${esc(N.join(', '))}. Refusez-le en demandant de l'enlever si ce nom ne doit pas être public.</p>` : ''}${t.statut === 'attente' && t.pub ? '<p class="small mute" style="margin:0">Une version précédente est en ligne. Publier la remplace, refuser l\'enlève.</p>' : ''}${t.motif && t.statut !== 'attente' ? `<p class="small mute" style="margin:0">Votre message : ${esc(t.motif)}</p>` : ''}
 ${t.statut === 'attente' ? `<textarea data-u="${esc(t._id)}" maxlength="500" placeholder="Message à l'étudiant en cas de refus (facultatif)" aria-label="Message à l'étudiant"></textarea>` : ''}
-<div class="row">${t.statut === 'attente' ? b('publie', pl) + b('refuse', 'Refuser', 'ghost') : t.statut === 'publie' ? b('retire', 'Retirer du site', 'ghost') : b('publie', pl, 'ghost')}</div></div>`;
+<div class="row">${t.statut === 'attente' ? b('publie', pl) + b('refuse', 'Refuser', 'ghost') : t.statut === 'refuse' ? b('publie', pl, 'ghost') : inter(t._id, t.statut === 'publie')}</div></div>`;
 }
-$('#t-temo').addEventListener('click', async e => {
-  const b = e.target.closest('[data-tma]'); if (!b || !isAdmin) return; const u = b.dataset.u, statut = b.dataset.tma, t = tous.find(x => x._id === u), dit = x => { $('#tmSay').textContent = x }; if (!t) return;
-  const motif = statut === 'publie' ? '' : [...$$('#tmA textarea')].find(x => x.dataset.u === u)?.value.trim() || '';
-  const nom = t.nomOk ? members.find(x => x._id === u)?.nom || subsAll[u]?.nom || '' : ''; if (statut === 'publie' && t.nomOk && !nom) return dit('Le nom de cet étudiant n\'est pas encore chargé. Réessayez dans un instant.');
-  b.disabled = true;
+async function decide(u, statut, discret) { // discret : l'interrupteur, sans message à l'étudiant
+  const t = tous.find(x => x._id === u), dit = x => { $('#tmSay').textContent = x }; if (!t) return false;
+  const motif = statut === 'refuse' ? [...$$('#tmA textarea')].find(x => x.dataset.u === u)?.value.trim() || '' : '';
+  const nom = t.nomOk ? members.find(x => x._id === u)?.nom || subsAll[u]?.nom || '' : ''; if (statut === 'publie' && t.nomOk && !nom) { dit('Le nom de cet étudiant n\'est pas encore chargé. Réessayez dans un instant.'); return false }
   try {
     await db.runTransaction(async w => {
-      const r = db.doc('temo/' + u), d = (await w.get(r)).data(); if (!d || d.texte !== t.texte || !!d.nomOk !== !!t.nomOk) throw { change: 1 }; // l'étudiant a changé son texte entre-temps : relire avant de décider
-      const p = d.pub || (statut === 'publie' ? db.collection('temoPub').doc().id : '');
-      if (statut === 'publie') w.set(db.doc('temoPub/' + p), { texte: d.texte, at: Date.now(), nom }); else if (p) w.delete(db.doc('temoPub/' + p));
-      w.update(r, { statut, motif, pub: statut === 'publie' ? p : '', nomPub: statut === 'publie' && !!nom, by: uid });
+      const r = db.doc('temo/' + u), d = (await w.get(r)).data(); if (!d || d.texte !== t.texte || d.statut !== t.statut || !!d.nomOk !== !!t.nomOk) throw { change: 1 }; // l'étudiant a changé son texte entre-temps : relire avant de décider
+      const p = d.pub || (statut === 'publie' ? db.collection('temoPub').doc().id : ''), pubAt = discret && d.pubAt || Date.now();
+      if (statut === 'publie') w.set(db.doc('temoPub/' + p), { texte: d.texte, at: pubAt, nom }); else if (p) w.delete(db.doc('temoPub/' + p));
+      w.update(r, { statut, motif, pub: statut === 'publie' ? p : '', nomPub: statut === 'publie' && !!nom, by: uid, ...(statut === 'publie' ? { pubAt } : {}) });
     });
-  } catch (x) { console.warn('Témoignage', x); b.disabled = false; return dit(x?.change ? 'L\'étudiant vient de changer ou de supprimer ce texte. Relisez avant de décider.' : 'L\'enregistrement a échoué. Réessayez.') }
-  pubs = null; const fait = '✓ ' + (statut === 'publie' ? 'Le témoignage est publié, ' + (nom ? 'avec' : 'sans') + ' le nom.' : statut === 'refuse' ? 'Le témoignage est refusé.' : 'Le témoignage n\'est plus sur le site.'); dit(fait);
-  try { const ok = await pushNotif(u, { kind: 'Témoignage', titre: 'Votre témoignage', statut: DIT[statut], message: statut === 'publie' ? 'Merci. Il est maintenant sur le site, ' + (nom ? 'avec' : 'sans') + ' votre nom.' : motif || 'Il n\'est pas visible sur le site. Vous pouvez le modifier et l\'envoyer de nouveau.' }); dit(fait + ' La personne est prévenue sur le site.' + mailTxt(ok)) } catch (x) { console.warn('Notification', x); dit(fait + ' La personne n\'a pas pu être prévenue.') }
+  } catch (x) { console.warn('Témoignage', x); dit(x?.change ? 'L\'étudiant vient de changer ou de supprimer ce texte. Relisez avant de décider.' : 'L\'enregistrement a échoué. Réessayez.'); return false }
+  pubs = null; const avec = nom ? 'avec' : 'sans', fait = '✓ ' + (statut === 'publie' ? 'Le témoignage est affiché, ' + avec + ' le nom.' : statut === 'refuse' ? 'Le témoignage est refusé.' : 'Le témoignage est masqué. Le texte est gardé ici.'); dit(fait); if (discret) return true;
+  try { const ok = await pushNotif(u, { kind: 'Témoignage', titre: 'Votre témoignage', statut: DIT[statut], message: statut === 'publie' ? 'Merci. Il est maintenant sur le site, ' + avec + ' votre nom.' : motif || 'Il n\'est pas visible sur le site. Vous pouvez le modifier et l\'envoyer de nouveau.' }); dit(fait + ' La personne est prévenue sur le site.' + mailTxt(ok)) } catch (x) { console.warn('Notification', x); dit(fait + ' La personne n\'a pas pu être prévenue.') }
+  return true;
+}
+$('#t-temo').addEventListener('click', async e => { const b = e.target.closest('[data-tma]'); if (!b || !isAdmin) return; b.disabled = true; if (!await decide(b.dataset.u, b.dataset.tma)) b.disabled = false });
+$('#t-temo').addEventListener('change', async e => {
+  const c = e.target.closest('[data-tmi]'); if (!c || !isAdmin) return; const u = c.dataset.u, on = c.checked; c.disabled = true;
+  if (!(c.dataset.tmi === 'eq' ? await montre(u, on) : await decide(u, on ? 'publie' : 'retire', true))) { c.checked = !on; c.disabled = false }
 });
+// un témoignage de l'équipe est soit dans temoPub (affiché), soit dans temo/eq_ (masqué) : le passage se fait en une seule écriture
+function range(id, d, on) { const w = db.batch(), P = db.doc('temoPub/' + id), C = db.doc('temo/eq_' + id); if (on) { w.set(P, d); w.delete(C) } else { w.set(C, { ...d, eq: true, statut: 'retire' }); w.delete(P) } return w.commit() }
+async function montre(id, on) {
+  const p = equipe.find(x => x._id === id), dit = x => { $('#tmESay').textContent = x }; if (!p) return false;
+  try { await range(id, { texte: p.texte, nom: p.nom || '', at: p.at }, on) } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Réessayez.'); return false }
+  pubs = null; dit(on ? '✓ Le témoignage est affiché.' : '✓ Le témoignage est masqué. Le texte est gardé ici.'); return true;
+}
+/* exemples : la forme et le ton, dans l'Administration seulement. Pas de bouton pour les publier : un visiteur les prendrait pour de vrais avis. */
+$('#tmEx').innerHTML = [
+  ['Sur le choix du sujet', 'J\'avais trois idées et aucune question précise. Avec mon encadreur, j\'ai délimité mon sujet en deux séances, puis j\'ai écrit ma problématique. J\'ai enfin su quoi chercher.'],
+  ['Sur la méthode', 'Je ne savais pas comment analyser mes entretiens. On m\'a montré comment les coder et comment présenter mes résultats. Mon chapitre de méthodologie est devenu clair.'],
+  ['Sur la soutenance', 'La simulation de soutenance m\'a beaucoup aidé. J\'ai appris à présenter mon travail en quinze minutes et à répondre calmement au jury.'],
+  ['En une phrase', 'Des commentaires précis à chaque dépôt, et toujours une réponse à mes questions.'],
+].map(([t, x]) => `<div class="card tm-a"><div><span class="pill">Exemple</span> <span class="small mute">${esc(t)}</span></div><blockquote>${esc(x)}</blockquote></div>`).join('');
 
-/* témoignage ajouté par l'équipe : publié directement */
-const vide = () => { modif = ''; $('#fTmE').reset(); $('#tmEB').textContent = 'Publier'; $('#tmEX').classList.add('hide') };
+/* témoignage ajouté par l'équipe : affiché ou masqué, au choix */
+const vide = () => { modif = ''; $('#fTmE').reset(); $('#tmEX').classList.add('hide') };
 $('#fTmE').addEventListener('submit', async e => {
   e.preventDefault(); if (!isAdmin) return; const texte = $('#tmET').value.trim(), nom = $('#tmEN').value.trim(), dit = x => { $('#tmESay').textContent = x };
   if (!texte || !nom) return dit('Écrivez le témoignage et sa signature.');
-  $('#tmEB').disabled = true; const r = modif ? db.doc('temoPub/' + modif) : db.collection('temoPub').doc(), etait = modif;
-  try { await r.set({ texte, nom, at: enLigne.find(p => p._id === modif)?.at || Date.now() }); vide(); pubs = null; dit(etait ? '✓ La modification est en ligne.' : '✓ Le témoignage est publié.') } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Votre texte est toujours ici : réessayez.') }
+  $('#tmEB').disabled = true; const on = $('#tmEA').checked, id = modif || db.collection('temoPub').doc().id, at = equipe.find(x => x._id === modif)?.at || Date.now();
+  try { await range(id, { texte, nom, at }, on); vide(); pubs = null; dit(on ? '✓ Le témoignage est enregistré et affiché.' : '✓ Le témoignage est enregistré et masqué.') } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Votre texte est toujours ici : réessayez.') }
   $('#tmEB').disabled = false;
 });
 $('#tmEX').onclick = () => { vide(); $('#tmESay').textContent = '' };
 $('#tmE').addEventListener('click', async e => {
-  const b = e.target.closest('[data-tme]'), p = b && enLigne.find(x => x._id === b.dataset.u); if (!p || !isAdmin) return;
-  if (b.dataset.tme === 'mod') { modif = p._id; $('#tmET').value = p.texte; $('#tmEN').value = p.nom || ''; $('#tmEB').textContent = 'Enregistrer'; $('#tmEX').classList.remove('hide'); $('#tmESay').textContent = ''; $('#tmEq').open = true; $('#tmET').focus(); return }
+  const b = e.target.closest('[data-tme]'), p = b && equipe.find(x => x._id === b.dataset.u); if (!p || !isAdmin) return;
+  if (b.dataset.tme === 'mod') { modif = p._id; $('#tmET').value = p.texte; $('#tmEN').value = p.nom || ''; $('#tmEA').checked = !p.off; $('#tmEX').classList.remove('hide'); $('#tmESay').textContent = ''; $('#tmEq').open = true; $('#tmET').focus(); return }
   if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Oui, supprimer'; return }
-  b.disabled = true; try { await db.doc('temoPub/' + p._id).delete(); if (modif === p._id) vide(); pubs = null; $('#tmESay').textContent = '✓ Le témoignage est supprimé.' } catch (x) { console.warn('Témoignage', x); b.disabled = false; $('#tmESay').textContent = 'La suppression a échoué. Réessayez.' }
+  b.disabled = true; try { const w = db.batch(); w.delete(db.doc('temoPub/' + p._id)); w.delete(db.doc('temo/eq_' + p._id)); await w.commit(); if (modif === p._id) vide(); pubs = null; $('#tmESay').textContent = '✓ Le témoignage est supprimé.' } catch (x) { console.warn('Témoignage', x); b.disabled = false; $('#tmESay').textContent = 'La suppression a échoué. Réessayez.' }
 });
 
 const passe = () => { suivre(); page() };
