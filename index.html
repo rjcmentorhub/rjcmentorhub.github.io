@@ -1347,7 +1347,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <button type="button" role="tab" class="btn ghost sm" data-st="x-laboratory" aria-selected="false">Laboratoire</button>
 <button type="button" role="tab" class="btn ghost sm" data-st="x-ai" aria-selected="false">Assistant IA</button>
 </div>
-<div id="stuPrev" class="row hide" style="margin-bottom:12px;gap:8px"><label for="pvSel" style="margin:0">Voir l'espace de :</label><select id="pvSel" style="max-width:320px"></select></div>
+<div id="stuPrev" class="row hide" style="margin-bottom:12px;gap:8px"><label for="pvSel" style="margin:0">Voir l'espace de :</label><select id="pvSel" style="max-width:320px"></select><button type="button" class="btn ghost sm hide" id="pvTous"></button><p class="mute hide" id="pvInfo" role="status" style="flex-basis:100%;margin:4px 0 0"></p></div>
 <div id="pvNote" class="note hide" style="margin-bottom:14px"></div>
 <div id="stuOn" class="dash hide">
 <div class="side" id="stuTabs" role="tablist" aria-label="Espace étudiant">
@@ -1886,7 +1886,7 @@ function hasFull(){try{return !!(isAdmin||roles[uid]?.stagiaire||isMentor()||(me
 function hasUid(){try{return !!uid}catch{return false}}
 function route(skip){let h=location.hash.slice(1);let target=null;if(h==='apply'||h==='contact'){target=h;h='home'}if(!PAGES.includes(h)||h==='lock')h='home';
  const rq=(()=>{try{return{sans:commun()&&!qui(),autre:quiAutre(),vide:!esp()&&commun()}}catch{return{}}})(); // premier passage : le compte n'est pas encore connu
- if((h==='student'||h==='registration')&&(rq.sans||rq.autre)||h==='laboratory'&&rq.vide){if(h==='laboratory'&&rq.sans)sessionStorage.setItem('rjVers','#laboratory');h='mentor';history.replaceState(null,'','#mentor')}
+ if(h==='registration'&&(rq.sans||rq.autre)||h==='laboratory'&&rq.vide){if(h==='laboratory'&&rq.sans)sessionStorage.setItem('rjVers','#laboratory');h='mentor';history.replaceState(null,'','#mentor')}
  const staff=hasAdm();if(h==='database'&&accessKnown&&!staff){h='home';history.replaceState(null,'','#home')}
  const full=hasFull(),lite=h==='student'&&hasUid()&&accessKnown&&!full&&!siteOpen.student,pro=full&&!hasAdm()&&member?.profil==='Professionnel',closed=siteOff['p:'+h]&&!isAdmin,locked=h==='database'?!staff:closed||(LOCKED.includes(h)&&!full&&!siteOpen[h]&&!lite),show=locked?'lock':h;if(typeof applyOff==='function')try{applyOff()}catch{}
  document.body.classList.toggle('co',!!(accessKnown&&hasUid()&&member));try{document.body.classList.toggle('eqp',!!(isAdmin||isMentor()))}catch{}if(h==='education')try{renderProg()}catch{}
@@ -1895,11 +1895,12 @@ function route(skip){let h=location.hash.slice(1);let target=null;if(h==='apply'
  for(const p of PAGES)$('#p-'+p).classList.toggle('on',p===show);
  if(locked)renderLock(h);
  const grp=grpOf(h),visLab=!(full||siteOpen.laboratory),navH=grp==='laboratory'&&visLab?'datahub':grp||h,sub=grp?GRP[grp].filter(([k])=>full||!LOCKED.includes(k)||siteOpen[k]):[],subK=grp+sub.map(x=>x[0]);
- {const L=$('#navLab');L.classList.remove('hide');L.setAttribute('href',visLab?'#datahub':'#laboratory');L.textContent=visLab?'Database':'Rechercher'}$('#navStu').classList.toggle('hide',!(full||siteOpen.student||hasUid())||rq.sans||rq.autre);document.body.classList.toggle('espautre',!!(rq.sans||rq.autre));$('#navReg').classList.toggle('hide',!!(rq.sans||rq.autre));$('#navStu').textContent=$('#p-student h1').textContent=pro?'Mon espace':'Espace étudiant';document.body.classList.toggle('pro',pro);if(accessKnown&&uid)$('#navReg').textContent=$('#p-registration h1').textContent='Mon compte';
+ {const L=$('#navLab');L.classList.remove('hide');L.setAttribute('href',visLab?'#datahub':'#laboratory');L.textContent=visLab?'Database':'Rechercher'}$('#navStu').classList.toggle('hide',!(full||siteOpen.student||hasUid()));document.body.classList.toggle('espautre',!!(rq.sans||rq.autre));$('#navReg').classList.toggle('hide',!!(rq.sans||rq.autre));$('#navStu').textContent=$('#p-student h1').textContent=pro?'Mon espace':'Espace étudiant';document.body.classList.toggle('pro',pro);if(accessKnown&&uid)$('#navReg').textContent=$('#p-registration h1').textContent='Mon compte';
  if(grp&&$('#subLinks').dataset.g!==subK){$('#subLinks').dataset.g=subK;$('#subLinks').setAttribute('aria-label',grp==='education'?'Se former':'Rechercher');$('#subLinks').innerHTML=sub.map(([k,l])=>`<a href="#${k}">${l}</a>`).join('')}
  for(const a of $$('#nav a')){if(a.getAttribute('href')==='#'+navH)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  $('#eduNav').classList.toggle('hide',sub.length<2);
  for(const a of $$('#eduNav a')){const k=a.getAttribute('href').slice(1);if(k===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.classList.toggle('lk',!full&&accessKnown&&LOCKED.includes(k)&&!siteOpen[k])}
+ if(h==='student')try{fillPv()}catch{}
  if(skip===true)return;
  if(target)requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView());else window.scrollTo(0,0);
 }
@@ -3008,8 +3009,17 @@ function applyView(){const u=viewAs;if(u)travSuit(u);setTimeout(renderTrav);setT
  else{mySubs=me.subs;myRev=me.rev;myMentor=me.mentor;notifs=me.notifs;myItems=me.app;myAppSt=me.appSt}
  $('#stuOn').classList.toggle('preview',!!u);if(u)$('#stuReg').classList.add('hide');else $('#stuReg').classList.toggle('hide',!!member);$('#pvNote').classList.toggle('hide',!u);if(u){$('#pvNote').innerHTML=`Aperçu en lecture seule de l'espace de <b>${esc(stuName(u))}</b>, tel que l'étudiant le voit. Ses fiches, références et tâches restent privées.`;if(['for','fic','ref','tac'].some(t=>$('#st-'+t).classList.contains('on'))||$('#st-emb').classList.contains('on'))showStu('ov')}
  renderOv();renderDep();renderMine();renderNotif();renderMsgStu()}
-function fillPv(){if(!isAdmin)return;$('#stuPrev').classList.remove('hide');const s=$('#pvSel');if(document.activeElement===s)return;const v=s.value;s.innerHTML='<option value="">Mon propre espace</option>'+stuList().map(x=>`<option value="${esc(x.u)}">${esc(x.nom)}</option>`).join('');s.value=[...s.options].some(o=>o.value===v)?v:''}
-$('#pvSel').onchange=()=>{viewAs=$('#pvSel').value;applyView()};
+/* Compte RJC MentorHub : la page demande toujours un étudiant et ne montre rien du compte connecté. Si un mentor est choisi, ses étudiants seulement ; #pvTous ouvre toute la liste. */
+let pvTout=false;
+function fillPv(){if(!isAdmin)return;$('#stuPrev').classList.remove('hide');const c=quiCache(),f=c&&!mesDem&&espFiche();document.body.classList.toggle('pvcache',c);document.body.classList.toggle('pvvide',c&&!viewAs);const s=$('#pvSel');if(document.activeElement===s)return;
+ const T=stuList().filter(x=>!c||x.u!==uid&&!mentors.some(m=>m.uid===x.u)),M=f?T.filter(x=>mOf(x.u)===f._id):T,A=f&&pvTout?T.filter(x=>!M.includes(x)):[],op=x=>`<option value="${esc(x.u)}">${esc(x.nom)}</option>`;
+ s.innerHTML=`<option value="">${c?'Choisissez un étudiant':'Mon propre espace'}</option>`+(A.length?`<optgroup label="Étudiants de ${esc(f.nom)}">${M.map(op).join('')}</optgroup><optgroup label="Autres étudiants">${A.map(op).join('')}</optgroup>`:M.map(op).join(''));
+ s.value=viewAs;if(s.selectedIndex<0){viewAs='';s.value='';applyView();document.body.classList.toggle('pvvide',c)}
+ $('#pvTous').classList.toggle('hide',!f);if(f)$('#pvTous').textContent=pvTout?'Seulement ceux de '+f.nom:'Voir tous les étudiants';
+ $('#pvInfo').classList.toggle('hide',!c||!!viewAs);$('#pvInfo').textContent=f&&!M.length?'Aucun étudiant n\'est encore affecté à '+f.nom+'.':'Choisissez un étudiant pour ouvrir son espace.'}
+$('#pvSel').onchange=()=>{viewAs=$('#pvSel').value;$('#pvSel').blur();if(quiCache()&&['sdoc','mia'].some(t=>$('#st-'+t)?.classList.contains('on')))showStu('ov');fillPv();applyView()};
+$('#pvTous').onclick=()=>{pvTout=!pvTout;fillPv()};
+document.head.insertAdjacentHTML('beforeend','<style>body.pvvide #p-student .esp>.in>:not(#stuPrev),body.pvcache #p-student :is([data-moncourriel],#stuRes,#stuReg,#stuLite,#stuHello,.tfe,.card:has(#ovTasks),#stuTabs [data-st=sdoc],#stuTabs [data-st=mia]){display:none!important}</style>');
 
 /* demo cleanup (admin) */
 $('#demoDel').onclick=async()=>{const b=$('#demoDel');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : supprimer tous les exemples';return}b.disabled=true;
@@ -4964,7 +4974,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).filter(d=>!d.retire).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):document.body.classList.contains('mentorseul')?'Écrivez vos documents ici, comme dans Word.':memActif(u)||(memSubs(u).items||[]).length?'Créez ou importez d\'autres documents : vous y écrivez comme dans Word, avec votre encadreur.':'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261227d';let saisi=false,verVue=0;
+const VERSION='20261227g';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
@@ -5179,14 +5189,14 @@ ready.then(()=>{
   db.collection('equipe').onSnapshot(s=>{equipe={};s.docs.forEach(d=>equipe[d.id]=d.data());renderMenList()},()=>{});
   db.collection('pubSubs').onSnapshot(s=>{pubSubsAll={};s.docs.forEach(d=>pubSubsAll[d.id]=d.data());renderPubAdmin()},()=>{});
   db.collection('pubReview').onSnapshot(s=>{pubRevAll={};s.docs.forEach(d=>pubRevAll[d.id]=d.data());renderPubAdmin()},()=>{});
-  db.collection('assign').onSnapshot(s=>{assigns={};s.docs.forEach(d=>assigns[d.id]=d.data());renderMen();asgFix();if(viewAs)applyView()},()=>{});
+  db.collection('assign').onSnapshot(s=>{assigns={};s.docs.forEach(d=>assigns[d.id]=d.data());renderMen();fillPv();asgFix();if(viewAs)applyView()},()=>{});
   db.collection('subs').onSnapshot(s=>{subsAll={};s.docs.forEach(d=>subsAll[d.id]=d.data());renderMen();fillPv();if(viewAs)applyView()},()=>{});
   db.collection('review').onSnapshot(s=>{reviews={};s.docs.forEach(d=>reviews[d.id]=d.data());renderMen();if(viewAs)applyView()},()=>{});
   renderDb();
   quandVu(['#dbRows'],()=>db.collection('imported').onSnapshot(s=>{imported=s.docs.map(d=>({...d.data(),_k:d.id,source:'Google Form'}));if(!s.metadata.fromCache){impLu=true;elvFiches()}renderDb()},()=>{}));
   db.collection('applications').onSnapshot(s=>{siteApps=[];s.docs.forEach(d=>(d.data().items||[]).forEach(it=>siteApps.push({...it,source:'Site',_k:d.id+'-'+it.id,_u:d.id,_id:it.id})));appsAll={};s.docs.forEach(d=>appsAll[d.id]=d.data().items||[]);renderDb()},()=>{});
   db.collection('status').onSnapshot(s=>{statuses={};s.docs.forEach(d=>statuses[d.id]=d.data());renderDb()},()=>{});
-  db.collection('members').onSnapshot(s=>{memFiches=docs(s);memTous()},()=>{});
+  db.collection('members').onSnapshot(s=>{memFiches=docs(s);memTous();fillPv()},()=>{});
   db.collection('notif').onSnapshot(s=>{notifAll={};s.docs.forEach(d=>notifAll[d.id]=d.data());if(viewAs)applyView()},()=>{});
   db.collection('msg').onSnapshot(s=>{msgAll={};s.docs.forEach(d=>msgAll[d.id]=d.data());renderMsgAdm();if(viewAs)renderMsgStu()},()=>{});
   db.collection('appSt').onSnapshot(s=>{appStAll={};s.docs.forEach(d=>appStAll[d.id]=d.data());if(viewAs)applyView()},()=>{});
