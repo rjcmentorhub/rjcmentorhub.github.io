@@ -7,6 +7,7 @@
 (() => {
 const DOS = [['r', '📥', 'Réception'], ['e', '📤', 'Envoyés'], ['b', '📝', 'Brouillons'], ['a', '🗄️', 'Archives'], ['c', '🗑️', 'Corbeille']];
 const VIDE = { r: 'Aucun message reçu.', e: 'Aucun message envoyé.', b: 'Aucun brouillon.', a: 'Rien dans les archives.', c: 'La corbeille est vide.' };
+const BIN = '🗑️ Supprimer';
 const KO = { limite: 'trop d\'e-mails envoyés en une heure', jour: 'la limite d\'e-mails du jour est atteinte', adresse: 'cette personne n\'a pas d\'adresse e-mail enregistrée', fichier: 'ce fichier ne peut pas partir par e-mail', inscription: 'votre fiche d\'inscription manque' };
 const MAX = 5 * 1024 * 1024, quand = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : fmtD(t) };
 const nomEtu = u => u === uid ? (window.rjStg?.moi() ? rjStg.moi() + ' (stagiaire)' : member?.nom || 'Moi') : window.rjStg?.nom(u) || mesMem[u]?.nom || members.find(m => m._id === u)?.nom || subsAll[u]?.nom || '';
@@ -17,10 +18,10 @@ const poids = f => f && f.size > MAX ? 'Fichier trop lourd : 5 Mo au maximum.' :
 
 // notes : liste de notifications affichée dans la boîte, et ce qu'il faut faire quand on l'ouvre
 function cree(el, badges, notes, vues) {
-  const B = { cle: '', dos: 'r', ouvert: '', q: '', fils: [], etat: {}, vieux: [], nn: 0 }; let off = [], pret = false;
+  const B = { cle: '', dos: 'r', ouvert: '', q: '', fils: [], etat: {}, vieux: [], nn: 0, sel: new Set() }; let off = [], pret = false;
   el.classList.add('bt');
-  el.innerHTML = `<div class="bt-h"><button type="button" class="btn sm" data-bn>✏️ Nouveau message</button><input type="search" placeholder="Rechercher" aria-label="Rechercher dans la messagerie"></div><div class="bt-c"><nav class="bt-d" aria-label="Dossiers"></nav><div class="bt-l"></div><div class="bt-m"></div><div class="bt-no"></div></div>`;
-  const D = el.querySelector('.bt-d'), L = el.querySelector('.bt-l'), M = el.querySelector('.bt-m'), dossiers = notes ? [DOS[0], ['n', '🔔', 'Notifications'], ...DOS.slice(1)] : DOS; B.notes = el.querySelector('.bt-no');
+  el.innerHTML = `<div class="bt-h"><button type="button" class="btn sm" data-bn>✏️ Nouveau message</button><input type="search" placeholder="Rechercher" aria-label="Rechercher dans la messagerie"></div><div class="bt-c"><nav class="bt-d" aria-label="Dossiers"></nav><div class="bt-g"><div class="bt-s"></div><div class="bt-l"></div></div><div class="bt-m"></div><div class="bt-no"></div></div>`;
+  const D = el.querySelector('.bt-d'), L = el.querySelector('.bt-l'), S = el.querySelector('.bt-s'), M = el.querySelector('.bt-m'), dossiers = notes ? [DOS[0], ['n', '🔔', 'Notifications'], ...DOS.slice(1)] : DOS; B.notes = el.querySelector('.bt-no');
   const ref = () => db.doc('boites/' + B.cle);
   const ecrit = o => ref().set(o, { merge: true }).catch(e => { console.warn('Messagerie', e); effAvis('Ce changement n\'a pas été enregistré. Réessayez.'); throw e });
   B.masque = () => B.cle[0] === 'u' ? masqD.x : { ...(mentors.find(m => 'm_' + m._id === B.cle)?.uid === uid ? masqD.x : {}), ...B.etat.x };
@@ -38,18 +39,23 @@ function cree(el, badges, notes, vues) {
   const brs = () => Object.entries(B.etat.br || {}).map(([id, b]) => ({ id, ...b })).sort((a, b) => b.at - a.at);
 
   /* ---- affichage ---- */
+  // ce que montre la liste ; le bouton du haut agit sur ce qui est coché, ou sur tout
+  const vus = T => { const Q = norm(B.q); return Q ? T.filter(c => c.range !== 'c' && norm([c.objet, c.avec || nomCle(c.autre, c), ...c.V.map(i => (i.texte || '') + ' ' + (i.pj?.nom || ''))].join(' ')).includes(Q)) : T.filter(c => dans(c, B.dos)) };
+  const vises = () => { const R = B.dos === 'b' && !B.q ? brs() : vus(toutes()), C = R.filter(c => B.sel.has(c.id)); return C.length ? C : R };
+  const total = () => { const V = vises(), n = V.length, c = V.some(x => B.sel.has(x.id)); S.innerHTML = n ? `<button type="button" class="effb" data-bv>${c ? BIN + ' la sélection' : B.dos === 'c' && !B.q ? '🗑️ Vider la corbeille' : '🗑️ Tout supprimer'} (${n})</button><span class="small mute">De votre côté seulement.</span>` : '' };
+  const coche = (id, n) => `<input type="checkbox" class="effc" data-bk="${esc(id)}" aria-label="Choisir ${esc(n)}" ${B.sel.has(id) ? 'checked' : ''}>`;
   function maj() {
-    if (!B.cle) return; const T = toutes(), Q = norm(B.q), nb = T.filter(c => dans(c, 'r')).reduce((s, c) => s + c.neuf, 0);
+    if (!B.cle) return; const T = toutes(), Q = norm(B.q), haut = L.scrollTop, nb = T.filter(c => dans(c, 'r')).reduce((s, c) => s + c.neuf, 0);
     for (const s of badges) for (const b of $$(s)) { b.textContent = nb + B.nn || ''; b.classList.toggle('hide', !(nb + B.nn)) }
     el.classList.toggle('note', B.dos === 'n' && !Q);
     D.innerHTML = dossiers.map(([d, i, n]) => { const k = d === 'r' ? nb : d === 'n' ? B.nn : d === 'b' ? brs().length : 0; return `<button type="button" data-bd="${d}" ${d === B.dos && !Q ? 'aria-current="true"' : ''}><span aria-hidden="true">${i}</span> ${n}${k ? ` <span class="${d === 'r' || d === 'n' ? 'cnt' : 'small mute'}">${k}</span>` : ''}</button>` }).join('');
-    if (!pret) { L.innerHTML = '<p class="mute">Chargement…</p>'; return }
-    if (B.dos === 'b' && !Q) L.innerHTML = brs().map(b => { const c = b.fil && T.find(c => c.id === b.fil); return `<div class="bt-i"><button type="button" data-bb="${esc(b.id)}"><b>${esc(b.fil ? 'Réponse à ' + (c ? nomCle(c.autre, c) : '…') : b.vers ? b.vers === '*' ? 'Tous les étudiants' : nomCle(b.vers) : 'Sans destinataire')}</b><span>${esc(b.fil ? c?.objet || '' : b.objet || '(sans objet)')}</span><span class="small mute">${esc((b.texte || '').slice(0, 90))}</span></button><button type="button" class="effb" data-bx="${esc(b.id)}" aria-label="Supprimer ce brouillon">Supprimer</button></div>` }).join('') || `<p class="mute">${VIDE.b}</p>`;
+    if (!pret) { S.innerHTML = ''; L.innerHTML = '<p class="mute">Chargement…</p>'; return } total();
+    if (B.dos === 'b' && !Q) L.innerHTML = brs().map(b => { const c = b.fil && T.find(c => c.id === b.fil); return `<div class="bt-i">${coche(b.id, 'ce brouillon')}<button type="button" data-bb="${esc(b.id)}"><b>${esc(b.fil ? 'Réponse à ' + (c ? nomCle(c.autre, c) : '…') : b.vers ? b.vers === '*' ? 'Tous les étudiants' : nomCle(b.vers) : 'Sans destinataire')}</b><span>${esc(b.fil ? c?.objet || '' : b.objet || '(sans objet)')}</span><span class="small mute">${esc((b.texte || '').slice(0, 90))}</span></button><button type="button" class="effb" data-bx="${esc(b.id)}" aria-label="Supprimer ce brouillon">${BIN}</button></div>` }).join('') || `<p class="mute">${VIDE.b}</p>`;
     else {
-      const R = Q ? T.filter(c => c.range !== 'c' && norm([c.objet, c.avec || nomCle(c.autre, c), ...c.V.map(i => (i.texte || '') + ' ' + (i.pj?.nom || ''))].join(' ')).includes(Q)) : T.filter(c => dans(c, B.dos));
-      L.innerHTML = (B.dos === 'c' && !Q && R.length ? '<p><button type="button" class="btn ghost sm" data-bv>Vider la corbeille</button></p>' : '') + (R.map(c => { const i = B.dos === 'e' && !Q ? c.V.filter(i => i.moi).pop() : c.der; return `<div class="bt-i ${c.neuf ? 'neuf' : ''} ${c.id === B.ouvert ? 'on' : ''}"><button type="button" data-bo="${esc(c.id)}"><span class="bt-n"><b>${esc((B.dos === 'e' && !Q ? 'À : ' : '') + (c.avec || nomCle(c.autre, c)))}</b><span class="small mute">${esc(quand(i.at))}</span></span><span>${esc(c.objet)}${c.V.length > 1 ? ` <span class="small mute">(${c.V.length})</span>` : ''}${c.neuf ? ` <span class="cnt">${c.neuf}</span>` : ''}</span><span class="small mute">${i.moi ? 'Vous : ' : ''}${i.pj ? '📎 ' : ''}${esc((i.texte || i.pj?.nom || '').slice(0, 90))}</span></button></div>` }).join('') || `<p class="mute">${Q ? 'Aucun résultat.' : VIDE[B.dos]}</p>`);
+      const R = vus(T);
+      L.innerHTML = (R.map(c => { const i = B.dos === 'e' && !Q ? c.V.filter(i => i.moi).pop() : c.der; return `<div class="bt-i ${c.neuf ? 'neuf' : ''} ${c.id === B.ouvert ? 'on' : ''}">${coche(c.id, 'la conversation avec ' + (c.avec || nomCle(c.autre, c)) + ' : ' + c.objet)}<button type="button" data-bo="${esc(c.id)}"><span class="bt-n"><b>${esc((B.dos === 'e' && !Q ? 'À : ' : '') + (c.avec || nomCle(c.autre, c)))}</b><span class="small mute">${esc(quand(i.at))}</span></span><span>${esc(c.objet)}${c.V.length > 1 ? ` <span class="small mute">(${c.V.length})</span>` : ''}${c.neuf ? ` <span class="cnt">${c.neuf}</span>` : ''}</span><span class="small mute">${i.moi ? 'Vous : ' : ''}${i.pj ? '📎 ' : ''}${esc((i.texte || i.pj?.nom || '').slice(0, 90))}</span></button><button type="button" class="effb" data-bz="${esc(c.id)}" aria-label="Supprimer ${esc('la conversation avec ' + (c.avec || nomCle(c.autre, c)) + ' : ' + c.objet)}">${BIN}</button></div>` }).join('') || `<p class="mute">${Q ? 'Aucun résultat.' : VIDE[B.dos]}</p>`);
     }
-    montre(T.find(c => c.id === B.ouvert));
+    L.scrollTop = haut; montre(T.find(c => c.id === B.ouvert));
   }
   function montre(c) {
     el.classList.toggle('lit', !!c);
@@ -60,16 +66,30 @@ function cree(el, badges, notes, vues) {
       if (!c.lecture) M.querySelector('textarea').value = br;
     }
     M.querySelector('h3').textContent = c.objet; M.querySelector('h3 + p').textContent = 'Avec ' + (c.avec || nomCle(c.autre, c));
-    M.querySelector('.bt-a').innerHTML = c.range ? `<button type="button" class="btn ghost sm" data-br="">Remettre dans Réception</button>${c.range === 'c' ? '<button type="button" class="btn ghost sm" data-br="x">Supprimer pour toujours</button>' : '<button type="button" class="btn ghost sm" data-br="c">Corbeille</button>'}`
-      : `<button type="button" class="btn ghost sm" data-br="a">Archiver</button><button type="button" class="btn ghost sm" data-br="c">Corbeille</button>${c.V.some(i => !i.moi) ? '<button type="button" class="btn ghost sm" data-bu>Marquer non lu</button>' : ''}`;
+    M.querySelector('.bt-a').innerHTML = c.range ? `<button type="button" class="btn ghost sm" data-br="">Remettre dans Réception</button>${c.range === 'c' ? '<button type="button" class="effb" data-br="x">🗑️ Supprimer pour toujours</button>' : `<button type="button" class="effb" data-br="c">${BIN} la conversation</button>`}`
+      : `<button type="button" class="btn ghost sm" data-br="a">Archiver</button><button type="button" class="effb" data-br="c">${BIN} la conversation</button>${c.V.some(i => !i.moi) ? '<button type="button" class="btn ghost sm" data-bu>Marquer non lu</button>' : ''}`;
     if (B.cle === 'equipe' && c.autre[0] === 'u') { const w = waUrl(personOf(c.autre.slice(2)).tel, ''); if (w) M.querySelector('.bt-a').insertAdjacentHTML('beforeend', `<a class="btn sm" style="background:#1c8a5a" target="_blank" rel="noopener" href="${esc(w)}">WhatsApp</a>`) }
-    const th = M.querySelector('.thread'), h = c.V.map(i => `<div class="bub ${i.moi ? 'me' : ''}"><div class="small mute">${esc(i.moi ? i.nom || nomCle(B.cle, c) : i.nom || nomCle(c.autre, c))} · ${esc(quand(i.at))}</div>${i.texte ? `<div>${esc(i.texte)}</div>` : ''}${i.pj?.url ? `<button type="button" class="btn ghost sm" data-bp="${esc(i.id)}">📎 ${esc(i.pj.nom || 'Document')}</button>` : i.pj ? `<span class="small">📎 ${esc(i.pj.nom)}</span>` : ''}</div>`).join('');
+    const th = M.querySelector('.thread'), h = c.V.map(i => `<div class="bub ${i.moi ? 'me' : ''}"><div class="small mute">${esc(i.moi ? i.nom || nomCle(B.cle, c) : i.nom || nomCle(c.autre, c))} · ${esc(quand(i.at))}</div>${i.texte ? `<div>${esc(i.texte)}</div>` : ''}${i.pj?.url ? `<button type="button" class="btn ghost sm" data-bp="${esc(i.id)}">📎 ${esc(i.pj.nom || 'Document')}</button>` : i.pj ? `<span class="small">📎 ${esc(i.pj.nom)}</span>` : ''}${c.range === 'c' ? '' : `<button type="button" class="effb" data-bi="${esc(i.id)}" aria-label="Supprimer ce message">${BIN}</button>`}</div>`).join('');
     if (th.dataset.h !== h) { th.dataset.h = h; th.innerHTML = h; th.scrollTop = th.scrollHeight }
     if (c.neuf && el.offsetParent && !document.hidden) lu(c);
   }
   function lu(c) {
     B.etat = { ...B.etat, lu: { ...B.etat.lu, [c.id]: c.der.id } }; ecrit({ lu: { [c.id]: c.der.id } }).catch(() => {});
     if (c.u) db.doc('msg/' + c.u).set({ [c.u === uid ? 'seenStu' : 'seenEq']: Date.now() }, { merge: true }).catch(() => {}); maj()
+  }
+  // un seul message : caché de ce côté, l'autre personne le garde
+  async function cache(id, v) {
+    const k = 'm' + id, dit = v && 'Message supprimé de votre côté.', retour = () => cache(id, 0);
+    if (B.cle[0] === 'u') { await effEcrit([k], v); if (!!masqD.x[k] !== !!v) return } else try { await ecrit({ x: { [k]: v } }) } catch { return }
+    if (dit) effAvis(dit, retour)
+  }
+  async function jette(L) { // vers la corbeille ; ce qui y est déjà part pour toujours
+    if (B.dos === 'c' && !B.q) return range(L, 'x', ''); const n = L.length; await range(L, 'c', (n > 1 ? n + ' conversations mises' : 'Conversation mise') + ' à la corbeille.')
+  }
+  async function jetteBr(L) {
+    const br = Object.fromEntries(L.map(({ id, ...d }) => [id, d]));
+    try { await ecrit({ br: Object.fromEntries(L.map(d => [d.id, supprime()])) }) } catch { return }
+    effAvis(L.length > 1 ? L.length + ' brouillons supprimés.' : 'Brouillon supprimé.', () => ecrit({ br }).catch(() => {}))
   }
   async function range(L, d, dit) {
     const avant = B.etat.r || {}, r = Object.fromEntries(L.map(c => { const i = c.items[c.items.length - 1]; return [c.id, d ? { d, id: i.id, at: i.at } : supprime()] }));
@@ -79,18 +99,22 @@ function cree(el, badges, notes, vues) {
 
   /* ---- gestes ---- */
   el.querySelector('input[type=search]').oninput = e => { B.q = e.target.value.trim(); maj() };
+  const sur = (b, t) => { if (b.dataset.c === '1') return true; b.dataset.c = '1'; b.textContent = t }; // un second clic confirme
+  el.addEventListener('change', e => { const k = e.target.dataset.bk; if (!k) return; B.sel[e.target.checked ? 'add' : 'delete'](k); total() });
   el.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; const s = b.dataset, c = B.ouvert && toutes().find(c => c.id === B.ouvert);
     if ('bn' in s) compose({ B });
-    else if (s.bd) { B.dos = s.bd; B.q = el.querySelector('input[type=search]').value = ''; B.ouvert = ''; maj(); if (s.bd === 'n') vues() }
+    else if (s.bd) { B.dos = s.bd; B.sel.clear(); B.q = el.querySelector('input[type=search]').value = ''; B.ouvert = ''; maj(); if (s.bd === 'n') vues() }
     else if (s.bo) { B.ouvert = s.bo; maj(); if (matchMedia('(max-width:800px)').matches) M.scrollIntoView({ block: 'start' }) }
     else if ('bf' in s) { B.ouvert = ''; maj() }
     else if (s.bb) { const d = B.etat.br[s.bb]; if (d.fil) { if (!toutes().some(c => c.id === d.fil)) return effAvis('Cette conversation n\'est plus dans votre boîte.'); B.ouvert = d.fil; maj() } else compose({ B, br: s.bb }) }
-    else if (s.bx) { const d = B.etat.br[s.bx]; await ecrit({ br: { [s.bx]: supprime() } }).then(() => effAvis('Brouillon supprimé.', () => ecrit({ br: { [s.bx]: d } }).catch(() => {}))).catch(() => {}) }
-    else if ('bv' in s) { const L = toutes().filter(c => c.range === 'c'); if (s.c !== '1') { s.c = '1'; b.textContent = 'Confirmer : supprimer ' + L.length + (L.length > 1 ? ' conversations' : ' conversation'); return } range(L, 'x') }
+    else if (s.bx) jetteBr(brs().filter(d => d.id === s.bx));
+    else if (s.bz) { if (B.dos === 'c' && !B.q && !sur(b, 'Confirmer')) return; jette(toutes().filter(c => c.id === s.bz)) }
+    else if ('bv' in s) { const V = vises(), br = B.dos === 'b' && !B.q; if (B.dos === 'c' && !B.q && !sur(b, 'Confirmer : supprimer pour toujours (' + V.length + ')')) return; B.sel.clear(); br ? jetteBr(V) : jette(V) }
     else if (!c) return;
     else if ('br' in s) { if (s.br === 'x' && s.c !== '1') { s.c = '1'; b.textContent = 'Confirmer la suppression'; return } range([c], s.br, { a: 'Conversation archivée.', c: 'Conversation mise à la corbeille.' }[s.br]) }
     else if ('bu' in s) { const k = c.V.map(i => i.moi).lastIndexOf(false); B.ouvert = ''; ecrit({ lu: { [c.id]: c.V[k - 1]?.id || '' } }).catch(() => {}); maj() }
+    else if (s.bi) cache(s.bi, Date.now());
     else if (s.bp) { const p = c.items.find(i => i.id === s.bp).pj; openFile({ titre: p.nom, fileUrl: p.url, fileType: p.type }) }
   });
   let t; const garde = (id, d) => { clearTimeout(t); return ecrit({ br: { [id]: d || supprime() } }) }; B.garde = garde;
@@ -106,7 +130,7 @@ function cree(el, badges, notes, vues) {
 
   B.maj = maj; B.lus = () => pret ? B.fils : null;
   B.ouvre = cle => {
-    if (cle === B.cle) return maj(); off.forEach(f => f()); clearTimeout(t); off = []; pret = false; Object.assign(B, { cle, dos: 'r', ouvert: '', q: '', fils: [], etat: {}, vieux: [] }); el.querySelector('input[type=search]').value = ''; M.dataset.c = ''; montre();
+    if (cle === B.cle) return maj(); off.forEach(f => f()); clearTimeout(t); off = []; pret = false; B.sel.clear(); Object.assign(B, { cle, dos: 'r', ouvert: '', q: '', fils: [], etat: {}, vieux: [] }); el.querySelector('input[type=search]').value = ''; M.dataset.c = ''; montre();
     for (const s of badges) for (const b of $$(s)) { b.textContent = ''; b.classList.add('hide') } if (!cle) { D.innerHTML = L.innerHTML = ''; return }
     let a = 0; const vu = () => { if (++a >= 2) pret = true; if (B.cle === cle) maj(); if (pret) window.rjStg?.tableau() };
     // shortcut: toutes les conversations de la boîte sont lues à l'ouverture (une lecture chacune) ; à découper par date avec un index si une boîte en compte des centaines
@@ -172,7 +196,7 @@ async function envoie() {
 }
 
 /* ---- les trois boîtes ---- */
-document.head.insertAdjacentHTML('beforeend', '<style>#msgAnc{display:none}#menTabs [data-mt=not],#stuOn:not(.preview) #stuTabs [data-st=not]{display:none!important}.bt-no{grid-column:2/-1;min-width:0;display:none}.bt.note .bt-no{display:block}.bt.note :is(.bt-l,.bt-m){display:none!important}.bt-h{display:flex;gap:10px;margin:0 0 12px}.bt-h input{flex:1;min-width:0}.bt-c{display:grid;grid-template-columns:170px minmax(200px,300px) 1fr;gap:14px;align-items:start}.bt-d{display:grid;gap:4px}.bt-d button{white-space:nowrap;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:9px 10px;border-radius:9px;cursor:pointer}.bt-d button[aria-current]{background:var(--paper);font-weight:700}.bt-l{display:grid;gap:6px;max-height:600px;overflow:auto;align-content:start}.bt-i{border:1px solid var(--line);border-radius:10px;background:var(--card)}.bt-i>button:first-child{display:grid;gap:2px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere}.bt-i.on{border-color:var(--acc)}.bt-i.neuf{border-left:4px solid var(--acc)}.bt-i b{font-weight:600}.bt-i.neuf b{font-weight:800}.bt-n{display:flex;justify-content:space-between;gap:8px}.bt-m{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);min-width:0}.bt-m h3{margin:0;overflow-wrap:anywhere}.bt-m h3+p{margin:2px 0 10px}.bt-a{gap:6px}.bt-m label{display:grid;gap:6px}.bt-r{display:none;margin-bottom:10px}@media(max-width:1100px){.bt-c{grid-template-columns:minmax(180px,260px) 1fr}.bt-no{grid-column:1/-1}.bt-d{grid-column:1/-1;display:flex;flex-wrap:wrap}}@media(max-width:800px){.bt-c{grid-template-columns:1fr}.bt-r{display:inline-flex}.bt.lit .bt-l,.bt:not(.lit) .bt-m{display:none}}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>#msgAnc{display:none}#menTabs [data-mt=not],#stuOn:not(.preview) #stuTabs [data-st=not]{display:none!important}.bt-no{grid-column:2/-1;min-width:0;display:none}.bt.note .bt-no{display:block}.bt.note :is(.bt-g,.bt-m){display:none!important}.bt-g{min-width:0}.bt-s{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 8px}.bt-i{display:grid;grid-template-columns:auto 1fr;align-items:start}.bt-i>.effc{margin:13px 0 0 10px}.bt-i>.effb{grid-column:2;justify-self:end;margin:0 10px 10px}.bub .effb{display:block;margin:8px 0 0 auto;padding:3px 8px;font-size:12px}.bt-h{display:flex;gap:10px;margin:0 0 12px}.bt-h input{flex:1;min-width:0}.bt-c{display:grid;grid-template-columns:170px minmax(200px,300px) 1fr;gap:14px;align-items:start}.bt-d{display:grid;gap:4px}.bt-d button{white-space:nowrap;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:9px 10px;border-radius:9px;cursor:pointer}.bt-d button[aria-current]{background:var(--paper);font-weight:700}.bt-l{display:grid;gap:6px;max-height:600px;overflow:auto;align-content:start}.bt-i{border:1px solid var(--line);border-radius:10px;background:var(--card)}.bt-i>.effc+button{min-width:0;display:grid;gap:2px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere}.bt-i.on{border-color:var(--acc)}.bt-i.neuf{border-left:4px solid var(--acc)}.bt-i b{font-weight:600}.bt-i.neuf b{font-weight:800}.bt-n{display:flex;justify-content:space-between;gap:8px}.bt-m{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);min-width:0}.bt-m h3{margin:0;overflow-wrap:anywhere}.bt-m h3+p{margin:2px 0 10px}.bt-a{gap:6px}.bt-m label{display:grid;gap:6px}.bt-r{display:none;margin-bottom:10px}@media(max-width:1100px){.bt-c{grid-template-columns:minmax(180px,260px) 1fr}.bt-no{grid-column:1/-1}.bt-d{grid-column:1/-1;display:flex;flex-wrap:wrap}}@media(max-width:800px){.bt-c{grid-template-columns:1fr}.bt-r{display:inline-flex}.bt.lit .bt-g,.bt:not(.lit) .bt-m{display:none}}</style>');
 const stu = cree($('#bt-stu'), ['[data-nstu]'], true, () => markSeen()), men = cree($('#mt-msg'), ['[data-nmsg]'], true, () => renderMenNot()), adm = cree($('#bt-adm'), ['[data-nadm]']);
 const cleMen = () => { const f = (isMentor() || mesAdm()) && espFiche(); return f ? 'm_' + f._id : '' };
 men.notes.append($('#mt-not')); $('#mt-not').classList.remove('hide');
