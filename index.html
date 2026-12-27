@@ -361,7 +361,7 @@ ol.plan li{margin:0 0 12px}
 body.intern #dbTabs [data-t=eq],body.intern #t-eq,body.intern #dbTabs [data-t=mem],body.intern #dbTabs [data-t=acc],body.intern #dbTabs [data-t=ia],body.intern #t-mem,body.intern #t-acc,body.intern #t-ia,body.intern #demoDel,body.intern label[for=dbFile],body.intern #pubMgr,body.intern #libAdmin,body.intern #bibAdmin,body.intern #libAdminNote,body.intern [data-pub],body.intern [data-del],body.intern [data-to],body.intern [data-bdel],body.intern [data-pdel],body.intern [data-role],body.intern [data-stg],body.intern #dbTabs [data-t=pub]{display:none!important}
 #vBody{display:block;overflow-y:auto;position:relative;outline:0}.vp{position:relative;width:calc(min(1000px,100%)*var(--z,1));margin:0 auto 14px;aspect-ratio:var(--r,1/1.414);background:#1b2648;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}#vBody .vp img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0}
 .pro [data-st="for"],.pro [data-go="for"],.pro .tfe{display:none}
-dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px))}dialog.login::backdrop{background:rgba(10,19,48,.6)}.bar{flex-wrap:wrap}#nav{order:9;flex-basis:100%}#authBtn{margin-left:auto}@media(min-width:700px){#nav{flex-wrap:wrap;overflow:visible}}
+dialog.login{border:0;border-radius:14px;padding:0;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px))}#lgWho label{padding:10px 8px;gap:7px;font-size:.92rem;min-width:0}#lgWho label input{margin:0;flex:none}.lg-i{border:0;padding:0;margin:0;min-width:0;display:grid;gap:14px}.lg-i.hide{display:none}.lg-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lg-2>*{min-width:0}.lg-d{display:flex;align-items:flex-start;gap:8px;font-weight:400;cursor:pointer;margin:0}.lg-d.hide{display:none}.lg-d input{width:18px;height:18px;margin:2px 0 0;flex:none}dialog.login::backdrop{background:rgba(10,19,48,.6)}.bar{flex-wrap:wrap}#nav{order:9;flex-basis:100%}#authBtn{margin-left:auto}@media(min-width:700px){#nav{flex-wrap:wrap;overflow:visible}}
 
 #ctRl b,#ctCl b{overflow-wrap:anywhere}#ctRl span,#ctCl span{min-width:0}.ctout{max-height:70vh;overflow:auto;border:1px solid #d5dae6;border-radius:10px;padding:18px;background:#fff;color:#111}.ctout table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}.ctout td,.ctout th{border:1px solid #c9d0df;padding:6px 8px;text-align:left;vertical-align:top}.ctout th{background:#0d1b42;color:#fff}.ctout h2{font-size:22px;margin:22px 0 8px}.ctout h3{font-size:18px;margin:18px 0 6px}.ctout h4{font-size:16px;margin:12px 0 4px}
 .bsec{margin:16px 0 8px;font-size:15px;color:var(--mute)}
@@ -1514,7 +1514,8 @@ Ne rien faire : 80 80 80</textarea></div>
 <li><svg class="ic" aria-hidden="true"><use href="#i-labo"/></svg><span><b>Aller plus loin</b><span>Méthodologie, bibliothèque, laboratoire et assistant IA s'ouvrent avec une demande d'accompagnement ou l'accord de l'équipe.</span></span></li>
 </ul><div class="note hide" id="regState"></div></div>
 <div class="fcard">
-<form id="fReg">
+<div id="regSans"><h2 style="margin-top:0">Créer mon compte</h2><p class="mute">Une seule étape : votre e-mail, un mot de passe et quelques informations.</p><div class="row" style="gap:8px"><button type="button" class="btn" data-login="new">Créer mon compte</button><button type="button" class="btn ghost" data-login>J'ai déjà un compte</button></div></div>
+<form id="fReg" class="hide">
 <div><span class="q req">Vous êtes</span><div class="opts" id="r_prof" role="radiogroup" aria-label="Vous êtes"><label><input type="radio" name="r_profil" value="Étudiant" checked>Étudiant(e)</label><label><input type="radio" name="r_profil" value="Stagiaire">Stagiaire</label><label><input type="radio" name="r_profil" value="Professionnel">Professionnel(le)</label><label><input type="radio" name="r_profil" value="Visiteur">Visiteur ou autre</label><label><input type="radio" name="r_profil" value="Administrateur">Administrateur</label></div><p class="small mute" id="r_profHint" style="margin:8px 0 0"></p></div>
 <div class="grid" style="gap:18px"><div><label class="req" for="r_prenom">Prénom</label><input id="r_prenom" required autocomplete="given-name"></div><div><label class="req" for="r_nom">Nom</label><input id="r_nom" required autocomplete="family-name"></div></div>
 <div><label class="req" for="r_email">Adresse e-mail</label><input id="r_email" type="email" required autocomplete="email"></div>
@@ -1629,7 +1630,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" integrity="sha384-+qAK62g9QN3/svEPVxD7iHwif8nebCQV1sf/iTpd2MAi6+M44jT/dtvLhVKmWuwg" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" integrity="sha384-1D+psA9+eBh0sZb1dZzMtrc8jF+cpBwReO4zJHZjsV8DapiJu8UfYWk9i47mMDeo" crossorigin="anonymous"></script>
-<script src="backend.js?v=20261226x"></script>
+<script src="backend.js?v=20261227a"></script>
 <script>
 /* ---- Contact: fill in real values ---- */
 const CONTACT={email:"rjcmentorhub@gmail.com",whatsapp:"+886 972 267 544"}; // e.g. whatsapp:"+50912345678"
@@ -1996,9 +1997,16 @@ $('#aiPresets').onclick=e=>{const b=e.target.closest('[data-p]');if(b)ask(b.data
 function setTel(cc,id,m){if(m.cc&&[...$(cc).options].some(o=>o.value===m.cc)){$(cc).value=m.cc;$(id).value=m.telNum||''}else $(id).value=m.tel||''}
 function admAsk(m,id){return !!m.demandeAdmin&&!roles[id]?.admin}
 function fillReg(){if(!member)return;{const r=$(`input[name="r_profil"][value="${member.demandeAdmin?'Administrateur':member.profil||'Étudiant'}"]`);if(r)r.checked=true;$('#r_org').value=member.organisation||'';$('#r_fon').value=member.profession||'';regProfUI()}$('#r_prenom').value=member.prenom||'';$('#r_nom').value=member.nomFamille||(member.prenom?'':member.nom||'');setTel('#r_cc','#r_tel',member);$('#r_email').value=member.email||'';$('#r_fil').value=member.filiere||'';setEtab('#r_etab',member.etab);if(member.niveau)$('#r_niv').value=member.niveau;
- $('#rBtn').textContent='Mettre à jour';const st=$('#regState');st.classList.remove('hide');st.classList.add('ok');st.textContent='Vous êtes inscrit(e) comme '+(member.profil||'Étudiant').toLowerCase()+(roles[uid]?.admin?' · administrateur':'')+'.'+(admAsk(member,uid)?' Votre demande pour devenir administrateur est envoyée : un administrateur doit la confirmer.':'')+(member.profil==='Visiteur'?' Pour ouvrir toute la plateforme, envoyez une demande d\'accompagnement (Accueil).':'');
+ $('#rBtn').textContent='Mettre à jour';const st=$('#regState');st.classList.remove('hide');st.classList.add('ok');st.textContent='Vous êtes inscrit(e) comme '+(member.profil||'Étudiant').toLowerCase()+(roles[uid]?.admin?' · administrateur':'')+'.'+(admAsk(member,uid)?' Votre demande pour devenir administrateur est envoyée : un administrateur doit la confirmer.':'')+(member.profil==='Visiteur'?' Pour ouvrir toute la plateforme, envoyez une demande d\'accompagnement (Accueil).':'')+(member.auto?' Votre fiche reprend vos réponses au formulaire d\'accompagnement : corrigez-la ici si besoin.':'');
  if(!$('#a_nom').value&&!quiCache()){$('#a_prenom').value=member.prenom||'';$('#a_nom').value=member.nomFamille||(member.prenom?'':member.nom||'');setTel('#a_cc','#a_tel',member);$('#a_email').value=member.email||'';$('#a_fil').value=member.filiere||'';setEtab('#a_etab',member.etab)}
  $('#who').textContent=quiNom()}
+// La fiche se crée seule une fois l'adresse confirmée : ce que la personne a donné en créant son compte (comptes/<uid>.fiche), complété par ses réponses du formulaire Google si elle est déjà dans la base.
+let ficheDeja=false;
+async function ficheAuto(){const re=draftGet('fReg');if(re&&(re.r_nom||re.r_prenom))return false;const[g,c]=await Promise.all([window.rjcFiche,db.doc('comptes/'+uid).get().then(s=>s.data()||{}).catch(()=>({}))]);if(member)return true;
+ const f={...g};for(const[k,v]of Object.entries(c.fiche||{}))if(v)f[k]=v;ficheDeja=!!c.deja&&!g;if(!f.nom)return false;
+ const p=c.profil||sessionStorage.getItem('rjcProf'),adm=p==='Administrateur',profil=adm?'Professionnel':p==='Stagiaire'||p==='Professionnel'||p==='Visiteur'&&!g?p:'Étudiant',email=firebase.auth().currentUser?.email||'',now=Date.now();
+ try{await db.doc('members/'+uid).set({prenom:'',nomFamille:'',tel:'',filiere:'',etab:'',organisation:'',profession:'',...f,niveau:f.niveau||(isStu(profil)?'':profil),email,profil,demandeAdmin:adm,auto:!!g,created:now,updated:now});
+  if(adm)window.rjcNotify?.({kind:'Demande à être administrateur',nom:f.nom,email,tel:f.tel});return true}catch(x){console.warn('Fiche',x);return false}}
 $('#fReg').onsubmit=async e=>{e.preventDefault();const g=id=>$(id).value.trim();const er=$('#rErr');
  const prof=$('input[name="r_profil"]:checked')?.value||'Étudiant';
  for(const id of ['#r_prenom','#r_nom','#r_email'].concat(prof==='Visiteur'?[]:['#r_tel']))if(!g(id)){er.textContent='Merci de remplir les champs obligatoires.';$(id).focus();return}
@@ -2085,7 +2093,7 @@ function hash(s){let h=5381;for(const ch of s)h=(h*33^ch.codePointAt(0))>>>0;ret
 $('#dbFile').onchange=async e=>{const f=e.target.files[0];if(!f||!db)return;const rows=parseCSV(await f.text());rows.shift();let n=0;$('#dbMsg').textContent='Import…';
  const have=new Set(imported.map(r=>r._k));
  for(const c of rows){const r={source:'Google Form'};CSV_KEYS.forEach((k,i)=>r[k]=(c[i]||'').trim());r.ts=parseTs(r.horodateur);const id=hash(r.horodateur+'|'+r.email+'|'+r.nom);if(have.has(id))continue;
-  try{await db.doc('imported/'+id).set(r);n++;$('#dbMsg').textContent='Import… '+n}catch(x){$('#dbMsg').textContent='Import arrêté : '+(x?.code||'erreur');return}}
+  try{await db.doc('imported/'+id).set(r);{const em=elvMail(r);if(em&&!elvSet.has(em))await db.doc('eleves/'+em).set({at:Date.now(),par:'import',fiche:ficheDe(r)})}n++;$('#dbMsg').textContent='Import… '+n}catch(x){$('#dbMsg').textContent='Import arrêté : '+(x?.code||'erreur');return}}
  $('#dbMsg').textContent=n+' réponse(s) importée(s), les doublons sont ignorés.';e.target.value=''};
 function renderMem(){const tb=$('#memRows');if(!members.length){tb.innerHTML='<tr><td colspan="5" class="mute">Aucun inscrit pour le moment.</td></tr>';return}
  admBadge();const ask=m=>admAsk(m,m._id);tb.innerHTML=members.filter(ask).concat(members.filter(m=>!ask(m))).map(m=>{const a=!!roles[m._id]?.admin,k=ask(m);return`<tr><td><b>${esc(m.nom)}</b>${m._id===uid?' <span class="small mute">(vous)</span>':''}</td><td>${esc(m.email)}${cptMail(m)}<br>${esc(m.tel)}</td><td>${esc(m.filiere)}<br><span class="small mute">${esc(m.etab)} · ${esc(m.niveau)}</span></td><td>${esc(m.created?new Date(m.created).toLocaleDateString('fr-FR'):'')}</td><td><span class="pill">${a?'Admin':k?'Demande à être admin':roles[m._id]?.stagiaire?'Stagiaire':esc(m.profil||'Étudiant')}</span> <button class="btn ghost sm" type="button" data-role="${esc(m._id)}" data-a="${a?1:0}">${a?'Retirer admin':k?'Confirmer admin':'Rendre admin'}</button>${k?` <button class="btn ghost sm" type="button" data-noadm="${esc(m._id)}">Refuser</button>`:''} <button class="btn ghost sm" type="button" data-stg="${esc(m._id)}" data-a="${roles[m._id]?.stagiaire?1:0}">${roles[m._id]?.stagiaire?'Retirer stagiaire':'Rendre stagiaire'}</button> <button class="btn ghost sm" type="button" data-mtr="${esc(m._id)}">${mentors.some(x=>x.uid===m._id)?'Retirer mentor':'Rendre mentor'}</button> ${m.email?`<button class="btn ghost sm" type="button" data-elv="${esc(String(m.email).toLowerCase())}">${elvSet?.has(String(m.email).toLowerCase())?'Retirer l\'accès étudiant':'Donner l\'accès étudiant'}</button>`:''}<div class="row" style="gap:6px;margin-top:6px">${contactBtns(m,'')}<button class="btn ghost sm" type="button" data-msgto="${esc(m._id)}">Message</button></div></td></tr>`}).join('')}
@@ -4863,7 +4871,7 @@ function openSub(u,id,vise){const i=findSub(u,id);if(!i)return;const ap=viewAs&&
 
 /* ---- documents de travail écrits à plusieurs (atelier.html) : atelier/<étudiant>/docs/<id> ---- */
 const travAll={},travOn={},travVu={};
-const travUrl=(u,d,g)=>'atelier.html?v=20261226x#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d)+(g?'&g='+g:''),travMs=t=>t?.toMillis?.()||0;
+const travUrl=(u,d,g)=>'atelier.html?v=20261227a#u='+encodeURIComponent(u)+'&d='+encodeURIComponent(d)+(g?'&g='+g:''),travMs=t=>t?.toMillis?.()||0;
 // présent : dernier signe de vie depuis moins de 80 s (reçu en direct, ou selon l'horloge de cet ordinateur)
 const travIci=(d,k)=>{const x=d.la?.[k];if(!x||x.pause)return false;const v=travVu[d._id+k];return Math.abs(Date.now()-travMs(x.at))<80000||(v?.direct&&Date.now()-v.t<80000)};
 const travGens=d=>Object.entries(d.la||{}).filter(([k])=>k!==uid&&travIci(d,k)).map(([k,x])=>({...x,k}));
@@ -4928,7 +4936,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).filter(d=>!d.retire).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):document.body.classList.contains('mentorseul')?'Écrivez vos documents ici, comme dans Word.':memActif(u)||(memSubs(u).items||[]).length?'Créez ou importez d\'autres documents : vous y écrivez comme dans Word, avec votre encadreur.':'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261226x';let saisi=false,verVue=0;
+const VERSION='20261227a';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
@@ -5058,17 +5066,25 @@ function sdBoot(){if(!uid||sdBoot.on)return;sdBoot.on=1;db.doc('mdocs/'+uid).onS
 function sdRender(){$('#sdList').innerHTML=sdItems.length?sdItems.slice().reverse().map(x=>`<div class="li row" style="justify-content:space-between;gap:8px"><span><b>${esc(x.titre)}</b> <span class="small mute">· ${esc(fmtD(x.at))}</span> ${memPill(uid,'m:'+x.id)}</span><span class="row" style="gap:6px">${travMd(x)&&!viewAs?travBtns(esc(uid+'|m:'+x.id)):`<button type="button" class="btn navy sm" data-sdo="${esc(x.id)}">Ouvrir</button>`}</span></div>`).join(''):sdSup.length?'':'<p class="mute">Aucun document pour le moment.</p>';$('#sdList').innerHTML+=sdSup.slice().reverse().map(x=>supLigne(x.titre,supTxt(x.supPar,x.supNom,x.sup))).join('');const t=$('#stuTabs [data-st="sdoc"]');if(t)t.innerHTML='📁 Documents de mon encadreur'+(sdItems.length?` <span class="cnt">${sdItems.length}</span>`:'')}
 $('#sdList').onclick=e=>{const b=e.target.closest('[data-sdo]');if(b)openFile(sdItems.find(x=>x.id===b.dataset.sdo))};
 
+// Réponses du formulaire Google recopiées dans eleves/<e-mail>.fiche, que la personne peut lire une fois son adresse confirmée. Une seule case « Nom et prénom » : on ne sépare que si le nom est en capitales.
+const elvMail=r=>{const m=String(r.email||'').trim().toLowerCase();return/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(m)?m:''};
+function ficheDe(r){const nom=String(r.nom||'').trim().replace(/\s+/g,' '),M=nom.split(' '),cap=w=>w.length>1&&w===w.toUpperCase()&&w!==w.toLowerCase(),A=M.filter(cap),B=M.filter(w=>!cap(w)),ok=A.length&&B.length,t=k=>String(r[k]||'').trim(),nv=t('niveau');
+ return{nom:ok?B.join(' ')+' '+A.join(' '):nom,prenom:ok?B.join(' '):'',nomFamille:ok?A.join(' '):'',tel:t('tel'),filiere:t('filiere'),etab:t('etab'),niveau:(nv.match(/licence|master|doctorat/i)||[''])[0].toLowerCase().replace(/^./,c=>c.toUpperCase())||nv}}
+var elvSans=null,impLu=false,elvFait=false; // elvSans : adresses de la base encore sans fiche
+async function elvFiches(){if(!isAdmin||elvFait||!elvSans||!impLu)return;elvFait=true;const F={};for(const r of imported.slice().sort((a,b)=>(a.ts||0)-(b.ts||0))){const m=elvMail(r);if(m&&elvSans.has(m)&&r.nom)F[m]=ficheDe(r)}
+ const L=Object.entries(F).slice(0,400);if(!L.length)return;const b=db.batch();for(const[m,f]of L)b.set(db.doc('eleves/'+m),{fiche:f},{merge:true});try{await b.commit()}catch(x){console.warn('Fiches',x)}}
+function elvEnvoie(){const L=[...elvSet].sort(),k=hash(L.join());try{if(localStorage.getItem('rjcBase')===k)return}catch{}window.rjcBase?.(L).then(ok=>{if(ok)try{localStorage.setItem('rjcBase',k)}catch{}})}
 // accès étudiant donné par l'admin (collection eleves, clé = e-mail) ; les e-mails des demandes importées y sont déjà
 var elvSet=new Set();
 var comptes=[];
 // l'e-mail de la fiche est écrit par la personne : signaler quand le compte utilise une autre adresse
 function cptMail(m){const c=(comptes||[]).find(x=>x._id===m._id);return c?.email&&c.email!==String(m.email||'').trim().toLowerCase()?`<br><b class="small err">⚠ Compte : ${esc(c.email)}</b>`:''}
-function elvBoot(){if(!isAdmin||elvBoot.on)return;elvBoot.on=1;db.collection('eleves').onSnapshot(s=>{elvSet=new Set(s.docs.map(d=>d.id));try{renderMem()}catch{}renderCpt()},()=>{elvBoot.on=0});
+function elvBoot(){if(!isAdmin||elvBoot.on)return;elvBoot.on=1;db.collection('eleves').onSnapshot(s=>{elvSet=new Set(s.docs.map(d=>d.id));elvSans=new Set(s.docs.filter(d=>!d.data().fiche).map(d=>d.id));if(!s.metadata.fromCache){elvFiches();elvEnvoie()}try{renderMem()}catch{}renderCpt()},()=>{elvBoot.on=0});
  db.collection('comptes').onSnapshot(s=>{comptes=docs(s);renderCpt();renderMenList();try{renderMem()}catch{}},()=>{})}
 function cptOnly(){const seen=new Set(),L=[];for(const c of comptes.concat(members.map(m=>({...m,profil:m.profil,_m:1})))){const u=c._id,em=String(c.email||'').toLowerCase();if(seen.has(u))continue;seen.add(u);
  if((appsAll[u]||[]).length||elvSet.has(em)||roles[u]?.admin||roles[u]?.stagiaire||mentors.some(x=>x.uid===u))continue;L.push(c)}return L.sort((a,b)=>(b.created||0)-(a.created||0))}
 function renderCpt(){const tb=$('#cptRows');if(!tb)return;const L=cptOnly(),t=$('#dbTabs [data-t=cpt]');if(t)t.textContent='👤 Comptes créés seulement ('+L.length+')';
- tb.innerHTML=L.length?L.map(c=>{const em=String(c.email||'').toLowerCase();return`<tr><td><b>${esc(c.nom&&c.nom!==c.email?c.nom:em)}</b><br><span class="small mute">${esc(em)}</span></td><td>${esc(c.profil||'')}</td><td>${esc(c.created?new Date(c.created).toLocaleDateString('fr-FR'):'')}</td><td><span class="pill">Visiteur</span> ${em?`<button class="btn ghost sm" type="button" data-elv="${esc(em)}">Donner l'accès étudiant</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="4" class="mute">Aucun compte sans demande pour le moment.</td></tr>'}
+ tb.innerHTML=L.length?L.map(c=>{const em=String(c.email||'').toLowerCase();return`<tr><td><b>${esc(c.nom&&c.nom!==c.email?c.nom:em)}</b><br><span class="small mute">${esc(em)}</span></td><td>${esc(c.profil||'')}</td><td>${esc(c.created?new Date(c.created).toLocaleDateString('fr-FR'):'')}</td><td><span class="pill">${!c._m&&!c.last?'E-mail à confirmer':'Visiteur'}</span> ${em?`<button class="btn ghost sm" type="button" data-elv="${esc(em)}">Donner l'accès étudiant</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="4" class="mute">Aucun compte sans demande pour le moment.</td></tr>'}
 for(const id of ['#memRows','#cptRows'])$(id).addEventListener('click',async e=>{const b=e.target.closest('[data-elv]');if(!b||!isAdmin)return;const em=b.dataset.elv,on=elvSet.has(em);b.disabled=true;
  try{if(on)await db.doc('eleves/'+em).delete();else{await db.doc('eleves/'+em).set({at:Date.now(),par:'admin'});await memPrev(comptes.find(c=>String(c.email||'').toLowerCase()===em)?._id||members.find(m=>String(m.email||'').trim().toLowerCase()===em)?._id,{kind:'Accès',titre:'Votre accès étudiant est ouvert',statut:'Accepté',message:'Vous pouvez maintenant utiliser l\'Espace étudiant : dépôts, documents de travail, fiches et références. Si une section reste fermée, rechargez la page.'},'Accès étudiant donné à '+em+'.')}}catch{b.textContent='Échec'}b.disabled=false});
 /* ---- boot data ---- */
@@ -5077,7 +5093,7 @@ const timer=setTimeout(()=>{if(!libDocs.length)$('#libList').innerHTML='<p class
 ready.then(()=>{
  setAdminUI();
  if(!uid)try{sessionStorage.removeItem('rjQui');sessionStorage.removeItem('rjVue')}catch{}
- if(!db||!uid){accessKnown=true;route(true)}
+ if(!db||!uid){accessKnown=true;route(true);if(window.rjcAttente)$('#regSans').innerHTML='<h2 style="margin-top:0">Votre compte est créé</h2><p>'+esc(attenteMsg())+'</p>'}
  if(!db){$('#libList').innerHTML='<p class="mute">Les documents ne peuvent pas être chargés pour le moment.</p>';return}
  quandVu(['#pubList','#pubMgr'],()=>db.collection('pubs').onSnapshot(s=>{pubs=docs(s);renderPubs();renderPubMgr()},()=>{$('#pubList').innerHTML='<p class="mute">Publications indisponibles.</p>'}));
  db.collection('methodo').onSnapshot(s=>{clearTimeout(timer);libPub=docs(s);libOk=true;mergeLib();ctResumes()},()=>{clearTimeout(timer);$('#libList').innerHTML='<p class="mute">Documents indisponibles.</p>'});
@@ -5090,8 +5106,8 @@ ready.then(()=>{
   equipePrend().catch(x=>console.warn('Invitation mentor',x));
   $('#stuOff').classList.add('hide');$('#stuOn').classList.remove('hide');
   effBoot();
-  db.doc('members/'+uid).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;member=s.exists?s.data():null;accessKnown=true;route(true);renderPubGate();fillReg();$('#accPw').classList.remove('hide');
-   if(!member){$('#regState').classList.remove('hide');$('#regState').textContent='Votre compte est ouvert. Dernière étape : complétez vos informations pour voir vos sections.';const pr=sessionStorage.getItem('rjcProf'),rb=$(`input[name=r_profil][value=${pr}]`);if(rb){rb.checked=true;regProfUI()}if(!$('#r_email').value)$('#r_email').value=firebase.auth().currentUser?.email||''}else sessionStorage.removeItem('rjcProf');
+  db.doc('members/'+uid).onSnapshot(async s=>{if(s.metadata?.fromCache&&!s.exists)return;if(!s.exists&&!member&&await ficheAuto())return;member=s.exists?s.data():null;accessKnown=true;route(true);renderPubGate();fillReg();$('#regSans').classList.add('hide');$('#fReg').classList.remove('hide');$('#accPw').classList.remove('hide');
+   if(!member){$('#regState').classList.remove('hide');$('#regState').textContent=ficheDeja?'Votre compte est ouvert, mais nous n\'avons pas trouvé de formulaire rempli avec cette adresse e-mail. Complétez vos informations ici.':'Votre compte est ouvert. Complétez vos informations pour voir vos sections.';const pr=sessionStorage.getItem('rjcProf'),rb=$(`input[name=r_profil][value=${pr}]`);if(rb){rb.checked=true;regProfUI()}if(!$('#r_email').value)$('#r_email').value=firebase.auth().currentUser?.email||''}else sessionStorage.removeItem('rjcProf');
    if(sessionStorage.getItem('rjcGo')){sessionStorage.removeItem('rjcGo');if(!draftBack&&/^(#home)?$/.test(location.hash))location.hash=proprio()&&isMentor()?'#mentor':isAdmin?'#database':!member?'#registration':member.profil==='Visiteur'?'#education':'#student'}
    $('#stuReg').classList.toggle('hide',!!member);$('#stuHello').textContent=member?.prenom?'Bonjour '+member.prenom+', voici votre tableau de bord.':'Votre tableau de bord de travail de fin d\'études.';if(member)renderDep()},()=>{});
   db.doc('applications/'+uid).onSnapshot(s=>{me.app=s.exists&&Array.isArray(s.data().items)?s.data().items:[];applyView()},()=>{$('#myApps').textContent='Indisponible.'});
@@ -5122,7 +5138,7 @@ ready.then(()=>{
   db.collection('subs').onSnapshot(s=>{subsAll={};s.docs.forEach(d=>subsAll[d.id]=d.data());renderMen();fillPv();if(viewAs)applyView()},()=>{});
   db.collection('review').onSnapshot(s=>{reviews={};s.docs.forEach(d=>reviews[d.id]=d.data());renderMen();if(viewAs)applyView()},()=>{});
   renderDb();
-  quandVu(['#dbRows'],()=>db.collection('imported').onSnapshot(s=>{imported=s.docs.map(d=>({...d.data(),_k:d.id,source:'Google Form'}));renderDb()},()=>{}));
+  quandVu(['#dbRows'],()=>db.collection('imported').onSnapshot(s=>{imported=s.docs.map(d=>({...d.data(),_k:d.id,source:'Google Form'}));if(!s.metadata.fromCache){impLu=true;elvFiches()}renderDb()},()=>{}));
   db.collection('applications').onSnapshot(s=>{siteApps=[];s.docs.forEach(d=>(d.data().items||[]).forEach(it=>siteApps.push({...it,source:'Site',_k:d.id+'-'+it.id,_u:d.id,_id:it.id})));appsAll={};s.docs.forEach(d=>appsAll[d.id]=d.data().items||[]);renderDb()},()=>{});
   db.collection('status').onSnapshot(s=>{statuses={};s.docs.forEach(d=>statuses[d.id]=d.data());renderDb()},()=>{});
   db.collection('members').onSnapshot(s=>{members=docs(s).sort((a,b)=>(b.created||0)-(a.created||0));renderMem();renderMen();fillPv();renderMsgAdm()},()=>{});
@@ -5220,10 +5236,10 @@ rjbShow();
 <script src="qda-outils.js?v=20261225c"></script>
 <script src="qda-concepts.js?v=20261225c"></script>
 <script src="tests-conseil.js?v=20261225c"></script>
-<script src="messagerie.js?v=20261226x"></script>
-<script src="notifs.js?v=20261226x"></script>
+<script src="messagerie.js?v=20261227a"></script>
+<script src="notifs.js?v=20261227a"></script>
 <script src="livre-doc.js?v=20261226f"></script>
-<script src="livre-com.js?v=20261226x"></script>
+<script src="livre-com.js?v=20261227a"></script>
 <script src="livre.js?v=20261226f"></script>
 
 </body>

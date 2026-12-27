@@ -131,6 +131,8 @@ window.rjcPret = async (u, dep) => (await courriel({ action: 'pret', u, dep }))?
 window.rjcEcrit = ou => courriel({ action: 'ecrit', ...ou });
 // enregistre dans le script l'adresse de « Mon e-mail personnel » ; m : aussi pour ma fiche de mentor
 window.rjcAdresse = async m => (await courriel({ action: 'adresse', m: m || '' }))?.ok === true;
+// adresses déjà dans la base, pour l'alerte « Nouveau compte créé » (administrateur seulement, vérifié par le script)
+window.rjcBase = async mails => (await courriel({ action: 'base', mails }))?.ok === true;
 // documents de travail dans Google Docs (script « Documents Google RJC MentorHub ») : le script revérifie le droit de la personne dans la base avant chaque action
 const GDOCS = 'https://script.google.com/macros/s/AKfycbx2V9L3y7YSISSU4kiVzHNWR78I7U-HT5NijBxNlUq95hy3l5GcQS10JLK5o7Ad-0_E/exec';
 window.rjcGoogle = GDOCS ? async (action, u, d, plus) => { const r = await fetch(GDOCS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, u, d, idToken: await auth.currentUser.getIdToken(), ...plus }) }); return r.json() } : null;
@@ -151,7 +153,14 @@ dlg.innerHTML = `<form class="fcard"><h2 id="lgT" style="margin:0"></h2>
 <div><label for="lgE">Adresse e-mail</label><input id="lgE" type="email" required autocomplete="username"></div>
 <div><label for="lgP">Mot de passe</label><input id="lgP" type="password" required minlength="8">
 <label for="lgV" style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:400;cursor:pointer"><input id="lgV" type="checkbox" style="width:18px;height:18px;margin:0;flex:none"> Afficher le mot de passe</label></div>
-<fieldset id="lgWho" style="border:0;padding:0;margin:0"><legend class="q req" style="padding:0">Vous êtes</legend><div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${document.getElementById('r_prof').innerHTML.replace(/r_profil/g, 'lgProf').replace(' checked', ' required')}</div></fieldset>
+<fieldset id="lgWho" style="border:0;padding:0;margin:0"><legend class="q req" style="padding:0">Vous êtes</legend><div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${document.getElementById('r_prof').innerHTML.replace(/r_profil/g, 'lgProf').replace(' checked', ' required').replace('nel(le)', 'nel')}</div></fieldset>
+<fieldset id="lgInfo" class="lg-i"><label id="lgDejaL" class="lg-d"><input id="lgDeja" type="checkbox"> J'ai déjà rempli le formulaire d'accompagnement RJC MentorHub avec cette adresse e-mail</label>
+<fieldset id="lgF1" class="lg-i"><div class="lg-2"><div><label class="req" for="lgPre">Prénom</label><input id="lgPre" required autocomplete="given-name"></div><div><label class="req" for="lgNom">Nom</label><input id="lgNom" required autocomplete="family-name"></div></div>
+<fieldset id="lgFT" class="lg-i"><div><label class="req" for="lgTel">Téléphone / WhatsApp</label><div class="tel"><select id="lgCc" class="cc" aria-label="Pays et indicatif"></select><input id="lgTel" type="tel" required autocomplete="tel-national" placeholder="3X XX XX XX"></div></div></fieldset>
+<fieldset id="lgFS" class="lg-i"><div class="lg-2"><div><label for="lgFil">Filière</label><input id="lgFil"></div><div><label for="lgNiv">Niveau</label><select id="lgNiv"><option value="">Choisissez</option><option>Licence</option><option>Master</option><option>Doctorat</option></select></div></div>
+<div><label for="lgEtab">Établissement</label><select id="lgEtab" class="etab"></select><input id="lgEtab_o" class="hide" style="margin-top:8px" placeholder="Nom de votre établissement" aria-label="Autre établissement"></div></fieldset>
+<fieldset id="lgFO" class="lg-i"><div><label for="lgOrg">Organisation, entreprise ou lieu de stage</label><input id="lgOrg"></div></fieldset>
+<fieldset id="lgFP" class="lg-i"><div><label for="lgPro">Profession ou domaine</label><input id="lgPro"></div></fieldset></fieldset></fieldset>
 <p class="err" id="lgErr" role="status"></p>
 <div class="row" style="gap:8px"><button class="btn" id="lgOk"></button><button class="btn ghost" type="button" id="lgX">Fermer</button></div>
 <div class="row" style="gap:8px"><button class="btn ghost sm" type="button" id="lgSw"></button><button class="btn ghost sm" type="button" id="lgF">Mot de passe oublié ?</button></div></form>`;
@@ -161,11 +170,30 @@ const voir = v => { $('lgV').checked = v; $('lgP').type = v ? 'text' : 'password
 $('lgV').onchange = e => voir(e.target.checked);
 dlg.addEventListener('close', () => voir(false)); // jamais laissé lisible à la réouverture
 let creating = false;
+// tout est demandé ici, une seule fois, selon le profil ; un étudiant qui a déjà répondu au formulaire Google n'a rien à redonner
+const profilDe = () => dlg.querySelector('[name=lgProf]:checked')?.value || '', etu = p => p === 'Étudiant' || p === 'Stagiaire';
+function champs() {
+  const p = profilDe(), voit = (id, v) => { $(id).disabled = !v; $(id).classList.toggle('hide', !v) };
+  voit('lgInfo', creating && !!p); $('lgDejaL').classList.toggle('hide', !etu(p));
+  voit('lgF1', !(etu(p) && $('lgDeja').checked)); voit('lgFT', p !== 'Visiteur'); voit('lgFS', etu(p));
+  voit('lgFO', p === 'Stagiaire' || p === 'Professionnel' || p === 'Administrateur'); voit('lgFP', p === 'Professionnel');
+}
+$('lgWho').onchange = $('lgDeja').onchange = champs;
+function infos() { // { profil, deja } ou { profil, nom, fiche }, gardé dans comptes/<uid> jusqu'à la confirmation de l'adresse
+  const profil = profilDe(); if ($('lgF1').disabled) return { profil, deja: true };
+  const v = id => $(id).matches(':disabled') ? '' : $(id).value.trim(), nom = v('lgPre') + ' ' + v('lgNom'), t = v('lgTel');
+  return { profil, nom, fiche: { prenom: v('lgPre'), nomFamille: v('lgNom'), nom, cc: v('lgCc'), telNum: t, tel: !t || t[0] === '+' ? t : v('lgCc') + ' ' + t, filiere: v('lgFil'), etab: v('lgEtab') === '__autre' ? v('lgEtab_o') : v('lgEtab'), niveau: v('lgNiv'), organisation: v('lgOrg'), profession: v('lgPro') } };
+}
+function reprend() { // demande d'accompagnement commencée sans compte : ce qui y est écrit n'est pas redemandé
+  const a = id => document.getElementById(id); if (!a('a_nom')?.value) return;
+  for (const [x, y] of [['lgE', 'a_email'], ['lgPre', 'a_prenom'], ['lgNom', 'a_nom'], ['lgCc', 'a_cc'], ['lgTel', 'a_tel'], ['lgFil', 'a_fil']]) if (a(y)?.value && (x === 'lgCc' || !$(x).value)) $(x).value = a(y).value;
+  if (a('a_etab')?.value && !$('lgEtab').value) { $('lgEtab').value = a('a_etab').value; $('lgEtab_o').value = a('a_etab_o').value; $('lgEtab_o').classList.toggle('hide', $('lgEtab').value !== '__autre'); $('lgEtab')._sync?.() }
+}
 function mode(c) {
   creating = c; $('lgErr').textContent = '';
   $('lgT').textContent = $('lgOk').textContent = c ? 'Créer un compte' : 'Se connecter';
   $('lgSw').textContent = c ? 'J\'ai déjà un compte' : 'Créer un compte';
-  $('lgWho').disabled = !c; $('lgWho').classList.toggle('hide', !c); $('lgF').classList.toggle('hide', c); $('lgP').autocomplete = c ? 'new-password' : 'current-password';
+  $('lgWho').disabled = !c; $('lgWho').classList.toggle('hide', !c); $('lgF').classList.toggle('hide', c); $('lgP').autocomplete = c ? 'new-password' : 'current-password'; if (c) reprend(); champs();
 }
 const ERR = { 'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse : connectez-vous.', 'auth/invalid-email': 'Adresse e-mail invalide.',
   'auth/weak-password': 'Mot de passe trop simple : 8 caractères au minimum.', 'auth/password-does-not-meet-requirements': 'Mot de passe trop simple.',
@@ -186,7 +214,14 @@ dlg.querySelector('form').onsubmit = async e => {
   try {
     await (creating ? auth.createUserWithEmailAndPassword(m, p) : auth.signInWithEmailAndPassword(m, p));
     if (creating) await sendVerif(auth.currentUser).catch(() => {});
-    if (creating) await rjcNotify({ kind: 'Nouveau compte créé (' + (dlg.querySelector('[name=lgProf]:checked')?.value || '?') + ')', nom: m, email: m, detail: 'La personne doit encore confirmer son adresse e-mail et remplir sa fiche.' });
+    if (creating) {
+      const f = infos(), u = auth.currentUser;
+      await db.collection('comptes').doc(u.uid).set({ email: u.email.toLowerCase(), created: Date.now(), ...f }, { merge: true }).catch(x => console.warn('Compte', x));
+      // le script dit à l'équipe si l'adresse est déjà dans la base ; il ne le dit jamais à cette page, l'adresse n'étant pas confirmée
+      const x = f.fiche || {}, detail = [x.filiere, x.etab, x.niveau, x.organisation, x.profession].filter(Boolean).join(' · ');
+      const r = await Promise.race([courriel({ action: 'nouveau', profil: f.profil, nom: x.nom, tel: x.tel, detail, deja: !!f.deja }), new Promise(f => setTimeout(f, 8000, { ok: true }))]);
+      if (!r?.ok) await rjcNotify({ kind: 'Nouveau compte créé (' + f.profil + ')', nom: x.nom || m, email: m, tel: x.tel, detail: detail + '\nLa personne doit encore confirmer son adresse e-mail. Si cette adresse est déjà dans la base, son accès étudiant s\'ouvre ensuite tout seul. Sinon, elle est visiteur.' });
+    }
     sessionStorage.setItem('rjcGo', '1');
     if (creating) sessionStorage.setItem('rjcProf', dlg.querySelector('[name=lgProf]:checked').value);
     dispatchEvent(new Event('rjc:login')); // index.html garde les formulaires commencés avant le rechargement
@@ -196,7 +231,7 @@ dlg.querySelector('form').onsubmit = async e => {
 window.rjcReset = async () => {
   try { await auth.sendPasswordResetEmail(auth.currentUser.email); return 'Un e-mail vient de partir à ' + auth.currentUser.email + '. Regardez aussi dans les spams.' } catch (e) { return ERR[e?.code] || 'Envoi impossible, réessayez.' }
 };
-window.rjcLogin = (c, prof) => { mode(!!c); for (const r of dlg.querySelectorAll('[name=lgProf]')) r.checked = r.value === prof; dlg.showModal() };
+window.rjcLogin = (c, prof) => { mode(!!c); for (const r of dlg.querySelectorAll('[name=lgProf]')) r.checked = r.value === prof; champs(); dlg.showModal() };
 document.addEventListener('click', e => { const b = e.target.closest('[data-login]'); if (b) { e.preventDefault(); rjcLogin(b.dataset.login === 'new') } });
 
 first.then(u => {
@@ -216,9 +251,12 @@ first.then(u => {
   });
 });
 // Étudiant reconnu par son e-mail (eleves/<e-mail>) : donne l'accès étudiant, sinon droits de visiteur
-me.then(u => u?.email && db.collection('eleves').doc(u.email.toLowerCase()).get()).then(s => { window.rjcEleve = !!s?.exists; if (s?.exists) { try { applyView() } catch {} dispatchEvent(new HashChangeEvent('hashchange')) } }).catch(() => { window.rjcEleve = false });
+// rjcFiche : ses réponses au formulaire Google (eleves/<e-mail>.fiche), lisibles par elle seule et l'équipe, une fois l'adresse confirmée
+const eleve = me.then(u => u?.email && db.collection('eleves').doc(u.email.toLowerCase()).get());
+window.rjcFiche = eleve.then(s => s?.data?.()?.fiche || null).catch(() => null);
+eleve.then(s => { window.rjcEleve = !!s?.exists; if (s?.exists) { try { applyView() } catch {} dispatchEvent(new HashChangeEvent('hashchange')) } }).catch(() => { window.rjcEleve = false });
 // Trace de chaque compte (comptes/<uid>) pour la liste « Comptes créés seulement » de l'administration
-me.then(u => { if (!u) return; const p = sessionStorage.getItem('rjcProf'); db.collection('comptes').doc(u.uid).set({ email: (u.email || '').toLowerCase(), nom: u.displayName || '', created: Date.parse(u.metadata.creationTime) || Date.now(), last: Date.now(), ...(p ? { profil: p } : {}) }, { merge: true }).catch(() => {}) });
+me.then(u => { if (!u) return; const p = sessionStorage.getItem('rjcProf'); db.collection('comptes').doc(u.uid).set({ email: (u.email || '').toLowerCase(), ...(u.displayName ? { nom: u.displayName } : {}), created: Date.parse(u.metadata.creationTime) || Date.now(), last: Date.now(), ...(p ? { profil: p } : {}) }, { merge: true }).catch(() => {}) });
 })();
 // accordéons « + » : en ouvrir un ferme les autres du même groupe (mêmes parents)
 document.addEventListener('toggle', e => { const d = e.target; if (d.tagName !== 'DETAILS' || !d.open || !d.parentElement) return; for (const o of d.parentElement.querySelectorAll(':scope > details[open]')) if (o !== d) o.open = false }, true);
