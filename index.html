@@ -223,7 +223,7 @@ ol.plan li{margin:0 0 12px}
 .rlnav summary::after{content:"+";font-weight:700;color:var(--mute);font-size:16px}
 .rlnav details[open] summary::after{content:"−"}
 .rlnav summary:hover{background:var(--card)}
-.rlnav details button{padding-left:22px;font-size:13.5px}
+.rlnav details button{padding-left:22px;font-size:13.5px}.rlnav .rlsub{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:10px 10px 2px 22px;max-width:none}
 .rlmain{min-width:0}
 .rltop{margin-bottom:18px;padding:14px 16px}
 .rltop1{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -780,7 +780,6 @@ body.eqp [data-etu]{display:none!important}
 <h4>Instruments</h4>
 <button type="button" data-lt="tools" aria-pressed="false">🧰 <span>Catalogue des instruments</span></button>
 <button type="button" data-lt="dom" aria-pressed="false">🧭 <span>Outils de mon domaine</span></button>
-<button type="button" data-lt="eco" aria-pressed="false">📈 <span>Économétrie</span></button>
 <div id="rlInst"></div>
 </aside>
 <div class="rlmain">
@@ -1376,7 +1375,6 @@ Ne rien faire : 80 80 80</textarea></div>
 <button type="button" role="tab" class="btn ghost sm" data-st="x-learn" aria-selected="false">Auto-formation</button>
 <button type="button" role="tab" class="btn ghost sm" data-st="x-methodology" aria-selected="false">Méthodologie</button>
 <button type="button" role="tab" class="btn ghost sm" data-st="x-library" aria-selected="false">Bibliothèque</button>
-<button type="button" role="tab" class="btn ghost sm" data-st="x-stats" aria-selected="false">Statistiques</button>
 <button type="button" role="tab" class="btn ghost sm" data-st="x-laboratory" aria-selected="false">Laboratoire</button>
 <button type="button" role="tab" class="btn ghost sm" data-st="x-ai" aria-selected="false">Assistant IA</button>
 </div>
@@ -3741,7 +3739,20 @@ function rlRender(){const P=RL.P;$('#rlSel').innerHTML=RL.idx.items.length?RL.id
 const rlDT=t=>new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 
 /* navigation, en-têtes et bouton « Verser au projet » */
-$('#rlInst').innerHTML=LAB_PH.map(([ph,,tools])=>`<details><summary>${esc(ph)}</summary>${tools.filter(t=>t[0]!=='sh').map(([k,i,n])=>`<button type="button" data-lt="${k}" aria-pressed="false">${i} <span>${esc(n)}</span></button>`).join('')}</details>`).join('');
+/* barre de gauche : chaque domaine montre tous ses outils et tous ses tests, comme le menu d'un logiciel */
+{const B=(k,i,n,sub)=>`<button type="button" data-lt="${k}"${sub?` data-sub="${sub}"`:''} aria-pressed="false">${i} <span>${esc(n)}</span></button>`,H=t=>`<p class="rlsub">${esc(t)}</p>`,ph=n=>LAB_PH.find(p=>p[0].includes(n))[2],tl=(n,skip=[])=>ph(n).filter(t=>!skip.includes(t[0])).map(([k,i,n])=>B(k,i,n)).join('');
+ const G=[['🧰 Outils de recherche',B('tools','🧰','Catalogue des instruments')+B('dom','🧭','Outils de mon domaine')+H('Cadrer')+tl('Cadrer')+H('Documentation')+tl('documentaire')+H('Collecte')+tl('Collecte')+H('Rédaction et pilotage')+tl('Rédaction')],
+  ['📊 Statistique',B('tc','💡','Quels tests pour mes données ?')+B('ds','📏','Statistique descriptive')+B('pb','🎯','Lois de probabilité')+H('Tests sur vos données brutes')+TESTS.map(([g,L])=>L.map(([k,l])=>B('st','•',l,'st:'+k)).join('')).join('')+H('Tests à partir de résumés')+IFT.map(([g,L])=>L.map(([k,l])=>B('inf','•',l,'inf:'+k)).join('')).join('')],
+  ['📈 Économétrie',B('eco','🧪','Étude guidée (complète)','eco:wz')+B('eco','📄','Analyser un document','eco:doc')+B('eco','📥','Données et variables','eco:data')+B('eco','🧭','Assistant de décision','eco:guide')+H('Tests et modèles')+B('eco','📊','Descriptive, normalité, corrélations','eco:desc')+B('eco','📉','Stationnarité : ADF, Phillips-Perron, KPSS','eco:stat')+B('eco','📐','MCO et diagnostics (BG, BP, White, ARCH, RESET, Chow, CUSUM, VIF)','eco:ols')+B('eco','🔁','ARDL et test aux bornes','eco:ardl')+B('eco','🔗','Engle-Granger, Johansen, VAR, VECM, Granger','eco:coint')+B('eco','🎯','Logit et probit','eco:bin')+B('eco','🧱','Panel : effets fixes, aléatoires, Hausman','eco:panel')+H('Comprendre')+B('eco','📚','Fiches des tests','eco:fiches')+B('eco','📖','Références','eco:ref')],
+  ['🗂️ Qualitatif',B('qda','🔬','Studio d\'analyse qualitative')+[['why','🧭 Quelle analyse choisir ?'],['corpus','📁 Corpus'],['code','🏷️ Coder'],['cons','🧩 Livre de codes'],['memo','💡 Mémos'],['meth','🔬 23 types d\'analyse']].map(([k,l])=>B('qda',l.split(' ')[0],l.replace(/^\S+\s/,''),'qda:'+k)).join('')+B('tx','🗂️','Comptage rapide par mots-clés')],
+  ['⚙️ Modélisation et optimisation',B('ro','⚙️','Recherche opérationnelle')+[['pl','Programmation linéaire'],['tr','Transport'],['af','Affectation'],['gr','Graphes et réseaux'],['pe','PERT / CPM'],['fa','Files d\'attente'],['st','Stocks (Wilson)'],['de','Décision']].map(([k,l])=>B('ro','•',l,'ro:'+k)).join('')]];
+ $('#rlInst').innerHTML=G.map(([t,h])=>`<details><summary>${esc(t)}</summary>${h}</details>`).join('');
+ $('#labTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;const[t,k]=b.dataset.sub.split(':');setTimeout(()=>{try{
+  if(t==='st'){const s=$('#stTest');s.value=k;s.dispatchEvent(new Event('change',{bubbles:true}));(DS?$('#stStep2'):$('#lab-st')).scrollIntoView({block:'start'})}
+  else if(t==='inf'){const s=$('#ifT');s.value=k;s.dispatchEvent(new Event('change',{bubbles:true}))}
+  else if(t==='ro')$(`#roTabs [data-ro="${k}"]`)?.click();
+  else if(t==='qda')$(`#qdTabs [data-qt="${k}"]`)?.click();
+  else if(t==='eco'&&window.RJC_ECO){RJC_ECO.build();RJC_ECO.show(k)}}catch(er){console.warn(er)}},30)});}
 for(const p of $$('#rl .lp')){const k=p.id.slice(4);if(k==='home')continue;const d=rlDef(k);const h=document.createElement('div');h.className='rlhead';
  h.innerHTML=`<p class="small mute" style="margin:0">${esc(d[0])} ›</p><h2 style="margin:2px 0 4px">${d[1]} ${esc(d[2])}</h2><p class="mute" style="margin:0">${esc(d[3])}</p>${d[4]?`<div class="rlpin"><label for="pin_${k}" class="sr">Nom du résultat</label><input id="pin_${k}" placeholder="Nom du résultat (facultatif)"><button type="button" class="btn sm" data-pin="${k}">📌 Au document de travail</button><span class="small" data-pinmsg="${k}" role="status"></span></div>`:''}`;p.prepend(h)}
 $('#labTabs').addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(!b)return;const dt=b.closest('details');if(dt)dt.open=true;for(const x of $$('#labTabs details'))if(x!==dt&&!x.contains(b))x.open=x.open&&false;if(b.dataset.lt==='res')rsRender();if(b.dataset.lt==='prod')pdShow()});
@@ -5079,7 +5090,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).filter(d=>!d.retire).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):document.body.classList.contains('mentorseul')?'Écrivez vos documents ici, comme dans Word.':memActif(u)||(memSubs(u).items||[]).length?'Créez ou importez d\'autres documents : vous y écrivez comme dans Word, avec votre encadreur.':'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261228a';let saisi=false,verVue=0;
+const VERSION='20261228b';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
@@ -5398,7 +5409,7 @@ rjbShow();
 <script src="qda-outils.js?v=20261225c"></script>
 <script src="qda-concepts.js?v=20261225c"></script>
 <script src="tests-conseil.js?v=20261225c"></script>
-<script src="econometrie.js?v=20261228a"></script>
+<script src="econometrie.js?v=20261228b"></script>
 <script src="messagerie.js?v=20261227o"></script>
 <script src="notifs.js?v=20261227o"></script>
 <script src="stagiaire.js?v=20261227o"></script>
