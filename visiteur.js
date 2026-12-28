@@ -49,13 +49,13 @@ bande('#dh', 'datahub', '<b>Vous visitez la Database.</b> Parcourez et filtrez l
 $('#rl').insertAdjacentHTML('beforebegin', '<div class="vis-b" data-vb="laboratory"><p><b>Vous visitez le laboratoire.</b> Ouvrez chaque espace et chaque instrument. Les calculs et les résultats demandent un accès.</p><a class="btn sm" href="#apply">Demander un accès</a></div>');
 
 /* ---- laboratoire : on regarde, rien ne se calcule. Écouté sur window, avant tous les instruments. ---- */
-const VOIR = '[data-lt],[data-go-lt],[data-eco],[data-eco-go],[data-fam],[data-pc-ro],[data-pc-sub],[data-qt],[data-qs1],[data-ro],[data-dpick],[data-dreset],[data-tcm],[data-wv],summary';
+const VOIR = '[data-lt],[data-go-lt],[data-eco],[data-eco-go],[data-fam],[data-pc-ro],[data-pc-sub],[data-qt],[data-qs1],[data-ro],[data-dpick],[data-dreset],[data-tcm],[data-wv],[data-cat],summary';
 const CACHE = '#ssOut,#plRes,#plGraphC,#plOut,#crOut', ACTIF = 'button,a,input,select,textarea,label,[contenteditable],[role=button],[tabindex]';
 const dansLabo = e => verrou('laboratory') && e.target instanceof Element && !!e.target.closest('#rl');
 const stop = e => { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation() };
 addEventListener('click', e => { if (!dansLabo(e)) return; const t = e.target; if (t.closest(CACHE)) { stop(e); return demande('laboratory') }
   if (t.closest(VOIR) || !t.closest(ACTIF)) return; if (t.matches('input:not([type=checkbox],[type=radio],[type=file],[type=button],[type=submit]),textarea')) return; stop(e); demande('laboratory') }, true);
-for (const k of ['beforeinput', 'input', 'change', 'submit', 'paste', 'drop']) addEventListener(k, e => { if (dansLabo(e)) { stop(e); demande('laboratory') } }, true);
+for (const k of ['beforeinput', 'input', 'change', 'submit', 'paste', 'drop']) addEventListener(k, e => { if (dansLabo(e) && !e.target.closest('[data-libre]')) { stop(e); demande('laboratory') } }, true);
 for (const k of ['copy', 'cut', 'dragstart']) addEventListener(k, e => { if (dansLabo(e)) stop(e) }, true);
 addEventListener('mousedown', e => { if (dansLabo(e) && e.target.closest('select')) { stop(e); demande('laboratory') } }, true);
 addEventListener('keydown', e => { if (dansLabo(e) && (e.target.matches('select') && e.key !== 'Tab' || e.key === 'Enter' && e.target.matches('input'))) { stop(e); demande('laboratory') } }, true);
