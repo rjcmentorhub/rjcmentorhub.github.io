@@ -237,8 +237,9 @@ window.rjcLogin = (c, prof, inv) => { dlg.classList.toggle('inv', !!inv); mode(!
 document.addEventListener('click', e => { const b = e.target.closest('[data-login]'); if (b) { e.preventDefault(); rjcLogin(b.dataset.login === 'new') } });
 
 first.then(u => {
-  const b = document.getElementById('authBtn'); b.classList.remove('hide');
-  if (!u) return;
+  const b = document.getElementById('authBtn');
+  if (!u) return; // déconnecté : l'onglet « Connexion » du menu fait connexion et inscription, pas de bouton en double
+  b.classList.remove('hide');
   b.textContent = 'Déconnexion'; b.removeAttribute('data-login');
   b.onclick = async () => { if (await me) for (const k of ['fApply', 'fReg']) localStorage.removeItem('rjcDraft:' + k); await auth.signOut(); location.hash = '#home'; location.reload() };
   me.then(ok => {
