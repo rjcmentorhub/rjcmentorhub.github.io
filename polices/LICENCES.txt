@@ -1,0 +1,2 @@
+serif-*.ttf : version réduite et renommée de Liberation Serif, (c) Red Hat, Inc. et Google, licence SIL Open Font License 1.1 (https://openfontlicense.org).
+symboles.ttf : version réduite de DejaVu Sans, dérivée de Bitstream Vera, licence libre DejaVu (https://dejavu-fonts.github.io/License.html).
