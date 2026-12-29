@@ -3,6 +3,7 @@
    boite/<conversation> { boites: [expéditeur, destinataire], noms, objet, maj, items: [{ id, at, by, de, texte, pj }] } : on y ajoute, on n'y change et n'y efface rien (règles Firestore).
    boites/<clé> { r: { <conversation>: { d: a|c|x, id, at } }, lu: { <conversation>: dernier message lu }, br: { <brouillon> }, x: messages et notifications effacés, vu }.
      d : archives, corbeille ou supprimé, jusqu'au message id compris ; un message arrivé ensuite ramène la conversation dans Réception.
+   Un encadreur a un espace de discussion par étudiant, et l'étudiant un espace avec son encadreur : tout ce qu'ils se sont écrit, à part du reste de la boîte (voir « espaces »).
    La discussion de chaque étudiant (msg/<étudiant>) apparaît comme une conversation « msg_<étudiant> » et garde son fonctionnement. */
 (() => {
 const DOS = [['r', '📥', 'Réception'], ['e', '📤', 'Envoyés'], ['b', '📝', 'Brouillons'], ['a', '🗄️', 'Archives'], ['c', '🗑️', 'Corbeille']];
@@ -18,10 +19,10 @@ const poids = f => f && f.size > MAX ? 'Fichier trop lourd : 5 Mo au maximum.' :
 
 // notes : liste de notifications affichée dans la boîte, et ce qu'il faut faire quand on l'ouvre
 function cree(el, badges, notes, vues) {
-  const B = { cle: '', dos: 'r', ouvert: '', q: '', fils: [], etat: {}, vieux: [], nn: 0, sel: new Set() }; let off = [], pret = false;
+  const B = { cle: '', dos: 'r', ouvert: '', q: '', fils: [], etat: {}, vieux: [], nn: 0, sel: new Set(), ebauches: {}, choisi: false, vise: '' }; let off = [], pret = false;
   el.classList.add('bt');
-  el.innerHTML = `<div class="bt-h"><button type="button" class="btn sm" data-bn>✏️ Nouveau message</button><input type="search" placeholder="Rechercher" aria-label="Rechercher dans la messagerie"></div><div class="bt-c"><nav class="bt-d" aria-label="Dossiers"></nav><div class="bt-g"><div class="bt-s"></div><div class="bt-l"></div></div><div class="bt-m"></div><div class="bt-no"></div></div>`;
-  const D = el.querySelector('.bt-d'), L = el.querySelector('.bt-l'), S = el.querySelector('.bt-s'), M = el.querySelector('.bt-m'), dossiers = notes ? [DOS[0], ['n', '🔔', 'Notifications'], ...DOS.slice(1)] : DOS; B.notes = el.querySelector('.bt-no');
+  el.innerHTML = `<div class="bt-h"><button type="button" class="btn sm" data-bn>✏️ Nouveau message</button><input type="search" placeholder="Rechercher" aria-label="Rechercher dans la messagerie"></div><div class="bt-c"><nav class="bt-d" aria-label="Dossiers"></nav><div class="bt-g"><div class="bt-s"></div><div class="bt-l"></div></div><div class="bt-m"></div><div class="bt-no"></div><div class="bt-es"></div></div>`;
+  const D = el.querySelector('.bt-d'), L = el.querySelector('.bt-l'), S = el.querySelector('.bt-s'), M = el.querySelector('.bt-m'), dossiers = notes ? [DOS[0], ['n', '🔔', 'Notifications'], ...DOS.slice(1)] : DOS, ES = el.querySelector('.bt-es'); B.notes = el.querySelector('.bt-no');
   const ref = () => db.doc('boites/' + B.cle);
   const ecrit = o => ref().set(o, { merge: true }).catch(e => { console.warn('Messagerie', e); effAvis('Ce changement n\'a pas été enregistré. Réessayez.'); throw e });
   B.masque = () => B.cle[0] === 'u' ? masqD.x : { ...(mentors.find(m => 'm_' + m._id === B.cle)?.uid === uid ? masqD.x : {}), ...B.etat.x };
@@ -35,7 +36,46 @@ function cree(el, badges, notes, vues) {
       const V = (r?.d === 'x' ? apres : c.items).filter(i => !x['m' + i.id]), range = r && r.d !== 'x' && !apres.some(i => !i.moi) ? r.d : '';
       const lu = B.etat.lu?.[c.id], n = c.items.findIndex(i => i.id === lu), neuf = V.filter(i => !i.moi && (lu === undefined ? i.at > (c.vuAt || 0) : c.items.indexOf(i) > n));
       return { ...c, V, range, neuf: range ? 0 : neuf.length, der: V[V.length - 1] } }).filter(c => c.V.length).sort((a, b) => b.der.at - a.der.at);
-  const dans = (c, d) => d === 'a' || d === 'c' ? c.range === d : !c.range && c.V.some(i => d === 'r' ? !i.moi : i.moi);
+  /* ---- espaces : une discussion à part pour chaque étudiant ---- */
+  const espaces = () => B.cle[0] === 'm' ? mesU.filter(u => u !== uid).map(u => ({ cle: 'u_' + u, u, nom: nomCle('u_' + u) })).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')) : B.cle[0] === 'u' && me.mentor && mentors.some(m => m._id === me.mentor) ? [{ cle: 'm_' + me.mentor, u: uid, nom: nomCle('m_' + me.mentor) }] : [];
+  const aEspace = c => !!c.autre && !c.lecture && espaces().some(e => e.cle === c.autre), filsDe = (cle, T) => T.filter(c => c.autre === cle && !c.lecture && !c.range), neufs = (cle, T) => filsDe(cle, T).reduce((s, c) => s + c.neuf, 0);
+  const visible = b => b.checkVisibility ? b.checkVisibility() : !!b.offsetParent;
+  function espace(box, e, T) { // box garde ce qui est en train d'être écrit : seul le fil est redessiné
+    if (box.dataset.e !== e.cle) {
+      box.dataset.e = e.cle; box.className = 'esp-d';
+      box.innerHTML = `<h3></h3><p class="small mute">${B.cle[0] === 'm' ? 'Uniquement vos échanges avec cet étudiant.' : 'Uniquement vos échanges avec votre encadreur.'}</p><div class="thread"></div><form class="msgform"><label>Votre message<textarea maxlength="5000"></textarea></label><div class="row" style="gap:8px"><input type="file" aria-label="Joindre un fichier" style="flex:1 1 200px"><button class="btn">Envoyer</button></div><p class="small mute" role="status" style="margin:0"></p></form>`;
+      box.onclick = ev => { const b = ev.target.closest('[data-bi],[data-bp]'); if (!b) return; if (b.dataset.bi) return cache(b.dataset.bi, Date.now()); const p = toutes().flatMap(c => c.items).find(i => i.id === b.dataset.bp)?.pj; if (p) openFile({ titre: p.nom, fileUrl: p.url, fileType: p.type }) };
+      box.querySelector('form').onsubmit = ev => { ev.preventDefault(); ev.stopPropagation(); espEnvoie(box, e) };
+      box.querySelector('textarea').value = B.ebauches[e.cle] || ''; box.querySelector('textarea').oninput = ev => { B.ebauches[e.cle] = ev.target.value };
+    }
+    box.querySelector('h3').textContent = 'Discussion avec ' + e.nom; const C = filsDe(e.cle, T), I = C.flatMap(c => c.V.map(i => ({ ...i, c }))).sort((a, b) => a.at - b.at); let o = '';
+    const h = I.map(i => { const t = i.c.objet && i.c.objet !== 'Discussion' && i.c.id !== o ? `<div class="small mute"><b>Objet : ${esc(i.c.objet)}</b></div>` : ''; o = i.c.id; return bulle(i, e.cle, i.c, t) }).join('') || '<p class="mute">Aucun message pour le moment. Écrivez le premier ci-dessous.</p>', th = box.querySelector('.thread');
+    if (th.dataset.h !== h) { th.dataset.h = h; th.innerHTML = h; th.scrollTop = th.scrollHeight }
+    const N = C.filter(c => c.neuf); if (N.length && !document.hidden && visible(box)) { th.scrollTop = th.scrollHeight; setTimeout(() => lusTous(N)) }
+  }
+  function lusTous(N) {
+    const l = Object.fromEntries(N.map(c => [c.id, c.der.id])); if (N.every(c => B.etat.lu?.[c.id] === c.der.id)) return; B.etat = { ...B.etat, lu: { ...B.etat.lu, ...l } }; ecrit({ lu: l }).catch(() => {});
+    for (const c of N) if (c.u) db.doc('msg/' + c.u).set({ [c.u === uid ? 'seenStu' : 'seenEq']: Date.now() }, { merge: true }).catch(() => {}); maj()
+  }
+  async function espEnvoie(box, e) { // à la suite du dernier échange ; sinon une nouvelle conversation entre eux deux
+    const T = box.querySelector('textarea'), f = box.querySelector('input'), E = box.querySelector('[role=status]'), texte = T.value.trim(), g = f.files[0], C = filsDe(e.cle, toutes()).filter(c => c.u || c.items.length < 100).sort((x, y) => y.der.at - x.der.at)[0];
+    const bt = box.querySelector('form button'); if (bt.disabled) return;
+    if (C?.u) { await sendMsg(C.u, C.u === uid ? 'etudiant' : 'equipe', T, f, E, bt); if (/^Envoyé/.test(E.textContent)) { delete B.ebauches[e.cle]; E.textContent = '✓ ' + E.textContent } maj(); return }
+    if (!texte && !g) { E.textContent = 'Écrivez un message ou joignez un fichier.'; return } if (E.textContent = poids(g)) return; bt.disabled = true; E.textContent = 'Envoi…';
+    try { const r = await poste(B.cle, e.cle, { objet: 'Discussion', texte, f: g, fil: C?.id }); T.value = f.value = ''; delete B.ebauches[e.cle]; E.textContent = dit(r) } catch (x) { console.warn('Messagerie', x); E.textContent = errTxt(x) } bt.disabled = false
+  }
+  // tout ce qui montre un espace : ici, et dans la fiche de chaque étudiant (index.html, data-esp)
+  function espMaj(T) {
+    const X = espaces(), sel = B.dos[0] === 's' && X.find(e => 's:' + e.cle === B.dos); el.classList.toggle('esp', !!sel || B.dos === 's');
+    let d = ES.firstElementChild;
+    if (sel) { if (!d || !d.dataset.e) { ES.innerHTML = '<div></div>'; d = ES.firstElementChild } if (d.dataset.e !== sel.cle) { ES.innerHTML = '<div></div>'; d = ES.firstElementChild } espace(d, sel, T) }
+    else if (B.dos === 's') { ES.innerHTML = '<h3>Mes étudiants</h3><p class="small mute">Une discussion séparée pour chacun. Cliquez sur un nom.</p>' + X.map(e => { const n = neufs(e.cle, T), i = filsDe(e.cle, T).map(c => c.der).sort((a, b) => b.at - a.at)[0]; return `<button type="button" class="esp-c ${n ? 'neuf' : ''}" data-bd="s:${esc(e.cle)}"><span class="bt-n"><b>${esc(e.nom)}${n ? ` <span class="cnt">${n}</span>` : ''}</b><span class="small mute">${i ? esc(quand(i.at)) : ''}</span></span><span class="small mute">${i ? (i.moi ? 'Vous : ' : '') + (i.pj ? '📎 ' : '') + esc((i.texte || i.pj?.nom || '').slice(0, 110)) : 'Pas encore de message'}</span></button>` }).join('') }
+    else if (d) ES.innerHTML = '';
+    if (B.cle[0] !== 'm') return;
+    for (const b of $$('#mesList [data-esp]')) { const e = X.find(e => e.cle === b.dataset.esp); if (e) espace(b, e, T) }
+    for (const b of $$('#mesList [data-espn]')) { const n = neufs(b.dataset.espn, T), h = n ? ` <span class="cnt" title="Messages non lus">💬 ${n}</span>` : ''; if (b._h !== h) { b._h = h; b.innerHTML = h } }
+  }
+  const dans = (c, d) => (d === 'r' || d === 'e') && aEspace(c) ? false : d === 'a' || d === 'c' ? c.range === d : !c.range && c.V.some(i => d === 'r' ? !i.moi : i.moi);
   const brs = () => Object.entries(B.etat.br || {}).map(([id, b]) => ({ id, ...b })).sort((a, b) => b.at - a.at);
 
   /* ---- affichage ---- */
@@ -45,10 +85,12 @@ function cree(el, badges, notes, vues) {
   const total = () => { const V = vises(), n = V.length, c = V.some(x => B.sel.has(x.id)); S.innerHTML = n ? `<button type="button" class="effb" data-bv>${c ? BIN + ' la sélection' : B.dos === 'c' && !B.q ? '🗑️ Vider la corbeille' : '🗑️ Tout supprimer'} (${n})</button><span class="small mute">De votre côté seulement.</span>` : '' };
   const coche = (id, n) => `<input type="checkbox" class="effc" data-bk="${esc(id)}" aria-label="Choisir ${esc(n)}" ${B.sel.has(id) ? 'checked' : ''}>`;
   function maj() {
-    if (!B.cle) return; const T = toutes(), Q = norm(B.q), haut = L.scrollTop, nb = T.filter(c => dans(c, 'r')).reduce((s, c) => s + c.neuf, 0);
+    if (!B.cle) return; const T = toutes(), Q = norm(B.q), haut = L.scrollTop, X = espaces(), nr = T.filter(c => dans(c, 'r')).reduce((s, c) => s + c.neuf, 0), nb = T.filter(c => !c.range).reduce((s, c) => s + c.neuf, 0);
+    if (B.vise && pret) { const v = B.vise; B.vise = ''; B.lit(v); return }
+    if (!B.choisi) B.dos = !X.length ? 'r' : B.cle[0] === 'u' ? 's:' + X[0].cle : 's'; else if (B.dos[0] === 's' && B.dos !== 's' && !X.some(e => 's:' + e.cle === B.dos) || B.dos === 's' && !X.length) B.dos = 'r';
     for (const s of badges) for (const b of $$(s)) { b.textContent = nb + B.nn || ''; b.classList.toggle('hide', !(nb + B.nn)) }
     el.classList.toggle('note', B.dos === 'n' && !Q);
-    D.innerHTML = dossiers.map(([d, i, n]) => { const k = d === 'r' ? nb : d === 'n' ? B.nn : d === 'b' ? brs().length : 0; return `<button type="button" data-bd="${d}" ${d === B.dos && !Q ? 'aria-current="true"' : ''}><span aria-hidden="true">${i}</span> ${n}${k ? ` <span class="${d === 'r' || d === 'n' ? 'cnt' : 'small mute'}">${k}</span>` : ''}</button>` }).join('');
+    D.innerHTML = (X.length ? (B.cle[0] === 'm' ? [['s', '👥', 'Mes étudiants', 0]] : []).concat(X.map(e => ['s:' + e.cle, '💬', e.nom, neufs(e.cle, T)])).map(([d, i, n, k]) => `<button type="button" class="${d === 's' ? '' : 'esp-n'}" data-bd="${esc(d)}" ${d === B.dos && !Q ? 'aria-current="true"' : ''}><span aria-hidden="true">${i}</span> ${esc(n)}${k ? ` <span class="cnt">${k}</span>` : ''}</button>`).join('') + '<div class="bt-sep small mute">Autres messages</div>' : '') + dossiers.map(([d, i, n]) => { const k = d === 'r' ? nr : d === 'n' ? B.nn : d === 'b' ? brs().length : 0; return `<button type="button" data-bd="${d}" ${d === B.dos && !Q ? 'aria-current="true"' : ''}><span aria-hidden="true">${i}</span> ${n}${k ? ` <span class="${d === 'r' || d === 'n' ? 'cnt' : 'small mute'}">${k}</span>` : ''}</button>` }).join(''); espMaj(pret && !Q ? T : pret ? T : []); if (Q) el.classList.remove('esp');
     if (!pret) { S.innerHTML = ''; L.innerHTML = '<p class="mute">Chargement…</p>'; return } total();
     if (B.dos === 'b' && !Q) L.innerHTML = brs().map(b => { const c = b.fil && T.find(c => c.id === b.fil); return `<div class="bt-i">${coche(b.id, 'ce brouillon')}<button type="button" data-bb="${esc(b.id)}"><b>${esc(b.fil ? 'Réponse à ' + (c ? nomCle(c.autre, c) : '…') : b.vers ? b.vers === '*' ? 'Tous les étudiants' : nomCle(b.vers) : 'Sans destinataire')}</b><span>${esc(b.fil ? c?.objet || '' : b.objet || '(sans objet)')}</span><span class="small mute">${esc((b.texte || '').slice(0, 90))}</span></button><button type="button" class="effb" data-bx="${esc(b.id)}" aria-label="Supprimer ce brouillon">${BIN}</button></div>` }).join('') || `<p class="mute">${VIDE.b}</p>`;
     else {
@@ -57,6 +99,7 @@ function cree(el, badges, notes, vues) {
     }
     L.scrollTop = haut; montre(T.find(c => c.id === B.ouvert));
   }
+  const bulle = (i, autre, c, tete = '') => `<div class="bub ${i.moi ? 'me' : ''}">${tete}<div class="small mute">${esc(i.moi ? i.nom || nomCle(B.cle, c) : i.nom || nomCle(autre, c))} · ${esc(quand(i.at))}</div>${i.texte ? `<div>${esc(i.texte)}</div>` : ''}${i.pj?.url ? `<button type="button" class="btn ghost sm" data-bp="${esc(i.id)}">📎 ${esc(i.pj.nom || 'Document')}</button>` : i.pj ? `<span class="small">📎 ${esc(i.pj.nom)}</span>` : ''}${c.range === 'c' ? '' : `<button type="button" class="effb" data-bi="${esc(i.id)}" aria-label="Supprimer ce message">${BIN}</button>`}</div>`;
   function montre(c) {
     el.classList.toggle('lit', !!c);
     if (!c) { B.ouvert = ''; M.dataset.c = ''; M.innerHTML = '<p class="mute">Choisissez un message pour le lire.</p>'; return }
@@ -69,7 +112,7 @@ function cree(el, badges, notes, vues) {
     M.querySelector('.bt-a').innerHTML = c.range ? `<button type="button" class="btn ghost sm" data-br="">Remettre dans Réception</button>${c.range === 'c' ? '<button type="button" class="effb" data-br="x">🗑️ Supprimer pour toujours</button>' : `<button type="button" class="effb" data-br="c">${BIN} la conversation</button>`}`
       : `<button type="button" class="btn ghost sm" data-br="a">Archiver</button><button type="button" class="effb" data-br="c">${BIN} la conversation</button>${c.V.some(i => !i.moi) ? '<button type="button" class="btn ghost sm" data-bu>Marquer non lu</button>' : ''}`;
     if (B.cle === 'equipe' && c.autre[0] === 'u') { const w = waUrl(personOf(c.autre.slice(2)).tel, ''); if (w) M.querySelector('.bt-a').insertAdjacentHTML('beforeend', `<a class="btn sm" style="background:#1c8a5a" target="_blank" rel="noopener" href="${esc(w)}">WhatsApp</a>`) }
-    const th = M.querySelector('.thread'), h = c.V.map(i => `<div class="bub ${i.moi ? 'me' : ''}"><div class="small mute">${esc(i.moi ? i.nom || nomCle(B.cle, c) : i.nom || nomCle(c.autre, c))} · ${esc(quand(i.at))}</div>${i.texte ? `<div>${esc(i.texte)}</div>` : ''}${i.pj?.url ? `<button type="button" class="btn ghost sm" data-bp="${esc(i.id)}">📎 ${esc(i.pj.nom || 'Document')}</button>` : i.pj ? `<span class="small">📎 ${esc(i.pj.nom)}</span>` : ''}${c.range === 'c' ? '' : `<button type="button" class="effb" data-bi="${esc(i.id)}" aria-label="Supprimer ce message">${BIN}</button>`}</div>`).join('');
+    const th = M.querySelector('.thread'), h = c.V.map(i => bulle(i, c.autre, c)).join('');
     if (th.dataset.h !== h) { th.dataset.h = h; th.innerHTML = h; th.scrollTop = th.scrollHeight }
     if (c.neuf && el.offsetParent && !document.hidden) lu(c);
   }
@@ -104,7 +147,7 @@ function cree(el, badges, notes, vues) {
   el.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; const s = b.dataset, c = B.ouvert && toutes().find(c => c.id === B.ouvert);
     if ('bn' in s) compose({ B });
-    else if (s.bd) { B.dos = s.bd; B.sel.clear(); B.q = el.querySelector('input[type=search]').value = ''; B.ouvert = ''; maj(); if (s.bd === 'n') vues() }
+    else if (s.bd) { B.choisi = true; B.dos = s.bd; B.sel.clear(); B.q = el.querySelector('input[type=search]').value = ''; B.ouvert = ''; maj(); if (s.bd === 'n') vues() }
     else if (s.bo) { B.ouvert = s.bo; maj(); if (matchMedia('(max-width:800px)').matches) M.scrollIntoView({ block: 'start' }) }
     else if ('bf' in s) { B.ouvert = ''; maj() }
     else if (s.bb) { const d = B.etat.br[s.bb]; if (d.fil) { if (!toutes().some(c => c.id === d.fil)) return effAvis('Cette conversation n\'est plus dans votre boîte.'); B.ouvert = d.fil; maj() } else compose({ B, br: s.bb }) }
@@ -128,9 +171,12 @@ function cree(el, badges, notes, vues) {
     try { const r = await poste(B.cle, c.autre, { texte, f: g, fil: c.id }); T.value = f.value = ''; E.textContent = dit(r); garde('r_' + c.id).catch(() => {}) } catch (x) { console.warn('Messagerie', x); E.textContent = errTxt(x) } b.disabled = false;
   });
 
-  B.maj = maj; B.lus = () => pret ? B.fils : null;
+  B.maj = maj; B.lit = id => {
+    B.choisi = true; if (!pret && id) { B.vise = id; return } const c = toutes().find(c => c.id === id), k = c ? !c.range && c.autre : id.startsWith('msg_') ? B.cle[0] === 'm' ? 'u_' + id.slice(4) : espaces()[0]?.cle : '';
+    B.q = el.querySelector('input[type=search]').value = ''; if (k && espaces().some(e => e.cle === k)) { B.dos = 's:' + k; B.ouvert = '' } else { B.dos = 'r'; B.ouvert = id } maj() };
+  B.lus = () => pret ? B.fils : null;
   B.ouvre = cle => {
-    if (cle === B.cle) return maj(); off.forEach(f => f()); clearTimeout(t); off = []; pret = false; B.sel.clear(); Object.assign(B, { cle, dos: 'r', ouvert: '', q: '', fils: [], etat: {}, vieux: [] }); el.querySelector('input[type=search]').value = ''; M.dataset.c = ''; montre();
+    if (cle === B.cle) return maj(); off.forEach(f => f()); clearTimeout(t); off = []; pret = false; B.sel.clear(); Object.assign(B, { cle, dos: 'r', ouvert: '', q: '', fils: [], etat: {}, vieux: [], ebauches: {}, choisi: false, vise: '' }); ES.innerHTML = ''; el.querySelector('input[type=search]').value = ''; M.dataset.c = ''; montre();
     for (const s of badges) for (const b of $$(s)) { b.textContent = ''; b.classList.add('hide') } if (!cle) { D.innerHTML = L.innerHTML = ''; return }
     let a = 0; const vu = () => { if (++a >= 2) pret = true; if (B.cle === cle) maj(); if (pret) window.rjStg?.tableau() };
     // shortcut: toutes les conversations de la boîte sont lues à l'ouverture (une lecture chacune) ; à découper par date avec un index si une boîte en compte des centaines
@@ -139,10 +185,9 @@ function cree(el, badges, notes, vues) {
     // e-mails écrits avant la messagerie (26 décembre 2026)
     if (cle === 'u_' + uid || mentors.find(m => 'm_' + m._id === cle)?.uid === uid) db.doc('data/users/' + uid + '/envoyes').get().then(s => { if (B.cle !== cle || !s.exists) return; B.vieux = (s.data().items || []).map(x => ({ id: 'env_' + x.id, objet: x.objet, avec: x.a, lecture: true, items: [{ id: x.id, at: x.at, texte: x.texte, moi: true, pj: x.fichier && { nom: x.fichier } }] })); maj() }).catch(() => {});
   };
-  B.voirNotes = () => { B.dos = 'n'; B.q = el.querySelector('input[type=search]').value = ''; B.ouvert = ''; maj(); vues() };
-  B.accueil = () => { if (B.dos === 'n') { B.dos = 'r'; maj() } };
+  B.voirNotes = () => { B.choisi = true; B.dos = 'n'; B.q = el.querySelector('input[type=search]').value = ''; B.ouvert = ''; maj(); vues() };
+  B.accueil = () => { if (B.dos === 'n') { B.choisi = false; maj() } };
   B.compte = n => { if (B.nn !== n) { B.nn = n; maj() } };
-  B.lit = id => { B.dos = 'r'; B.ouvert = id; maj() };
   return B;
 }
 
@@ -196,7 +241,7 @@ async function envoie() {
 }
 
 /* ---- les trois boîtes ---- */
-document.head.insertAdjacentHTML('beforeend', '<style>#msgAnc{display:none}#menTabs [data-mt=not],#stuOn:not(.preview) #stuTabs [data-st=not]{display:none!important}.bt-no{grid-column:2/-1;min-width:0;display:none}.bt.note .bt-no{display:block}.bt.note :is(.bt-g,.bt-m){display:none!important}.bt-g{min-width:0}.bt-s{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 8px}.bt-i{display:grid;grid-template-columns:auto 1fr;align-items:start}.bt-i>.effc{margin:13px 0 0 10px}.bt-i>.effb{grid-column:2;justify-self:end;margin:0 10px 10px}.bub .effb{display:block;margin:8px 0 0 auto;padding:3px 8px;font-size:12px}.bt-h{display:flex;gap:10px;margin:0 0 12px}.bt-h input{flex:1;min-width:0}.bt-c{display:grid;grid-template-columns:170px minmax(200px,300px) 1fr;gap:14px;align-items:start}.bt-d{display:grid;gap:4px}.bt-d button{white-space:nowrap;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:9px 10px;border-radius:9px;cursor:pointer}.bt-d button[aria-current]{background:var(--paper);font-weight:700}.bt-l{display:grid;gap:6px;max-height:600px;overflow:auto;align-content:start}.bt-i{border:1px solid var(--line);border-radius:10px;background:var(--card)}.bt-i>.effc+button{min-width:0;display:grid;gap:2px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere}.bt-i.on{border-color:var(--acc)}.bt-i.neuf{border-left:4px solid var(--acc)}.bt-i b{font-weight:600}.bt-i.neuf b{font-weight:800}.bt-n{display:flex;justify-content:space-between;gap:8px}.bt-m{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);min-width:0}.bt-m h3{margin:0;overflow-wrap:anywhere}.bt-m h3+p{margin:2px 0 10px}.bt-a{gap:6px}.bt-m label{display:grid;gap:6px}.bt-r{display:none;margin-bottom:10px}@media(max-width:1100px){.bt-c{grid-template-columns:minmax(180px,260px) 1fr}.bt-no{grid-column:1/-1}.bt-d{grid-column:1/-1;display:flex;flex-wrap:wrap}}@media(max-width:800px){.bt-c{grid-template-columns:1fr}.bt-r{display:inline-flex}.bt.lit .bt-g,.bt:not(.lit) .bt-m{display:none}}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>#msgAnc{display:none}#menTabs [data-mt=not],#stuOn:not(.preview) #stuTabs [data-st=not]{display:none!important}.bt-no{grid-column:2/-1;min-width:0;display:none}.bt.note .bt-no{display:block}.bt.note :is(.bt-g,.bt-m){display:none!important}.bt-es{grid-column:2/-1;min-width:0;display:none;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}.bt.esp:not(.note) .bt-es{display:block}.bt.esp :is(.bt-g,.bt-m){display:none!important}.bt-es h3,.esp-d h3{margin:0;overflow-wrap:anywhere}.esp-d .msgform label{display:grid;gap:6px}.esp-c{display:grid;gap:2px;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit;padding:10px 12px;margin:0 0 8px;cursor:pointer;overflow-wrap:anywhere}.esp-c:hover{border-color:var(--ink)}.esp-c.neuf{border-left:4px solid var(--acc)}.bt-d .esp-n{white-space:normal;overflow-wrap:anywhere;padding-left:20px}.bt-sep{padding:10px 10px 2px;font-weight:600}.bt-g{min-width:0}.bt-s{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 8px}.bt-i{display:grid;grid-template-columns:auto 1fr;align-items:start}.bt-i>.effc{margin:13px 0 0 10px}.bt-i>.effb{grid-column:2;justify-self:end;margin:0 10px 10px}.bub .effb{display:block;margin:8px 0 0 auto;padding:3px 8px;font-size:12px}.bt-h{display:flex;gap:10px;margin:0 0 12px}.bt-h input{flex:1;min-width:0}.bt-c{display:grid;grid-template-columns:170px minmax(200px,300px) 1fr;gap:14px;align-items:start}.bt-d{display:grid;gap:4px}.bt-d button{white-space:nowrap;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:9px 10px;border-radius:9px;cursor:pointer}.bt-d button[aria-current]{background:var(--paper);font-weight:700}.bt-l{display:grid;gap:6px;max-height:600px;overflow:auto;align-content:start}.bt-i{border:1px solid var(--line);border-radius:10px;background:var(--card)}.bt-i>.effc+button{min-width:0;display:grid;gap:2px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere}.bt-i.on{border-color:var(--acc)}.bt-i.neuf{border-left:4px solid var(--acc)}.bt-i b{font-weight:600}.bt-i.neuf b{font-weight:800}.bt-n{display:flex;justify-content:space-between;gap:8px}.bt-m{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);min-width:0}.bt-m h3{margin:0;overflow-wrap:anywhere}.bt-m h3+p{margin:2px 0 10px}.bt-a{gap:6px}.bt-m label{display:grid;gap:6px}.bt-r{display:none;margin-bottom:10px}@media(max-width:1100px){.bt-es{grid-column:1/-1}.bt-sep{align-self:center;padding:0 6px}.bt-d .esp-n{padding-left:10px}.bt-c{grid-template-columns:minmax(180px,260px) 1fr}.bt-no{grid-column:1/-1}.bt-d{grid-column:1/-1;display:flex;flex-wrap:wrap}}@media(max-width:800px){.bt-c{grid-template-columns:1fr}.bt-r{display:inline-flex}.bt.lit .bt-g,.bt:not(.lit) .bt-m{display:none}}</style>');
 const stu = cree($('#bt-stu'), ['[data-nstu]'], true, () => markSeen()), men = cree($('#mt-msg'), ['[data-nmsg]'], true, () => renderMenNot()), adm = cree($('#bt-adm'), ['[data-nadm]']);
 const cleMen = () => { const f = (isMentor() || mesAdm()) && espFiche(); return f ? 'm_' + f._id : '' };
 men.notes.append($('#mt-not')); $('#mt-not').classList.remove('hide');

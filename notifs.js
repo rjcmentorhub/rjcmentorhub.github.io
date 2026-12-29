@@ -21,9 +21,10 @@ function cible(n, men) {
   if (/accompagnement/i.test(n.kind || '')) return { t: 'dem' };
   if (n.kind === 'Accès') return { t: 'ov' };
   if (n.kind === 'Témoignage') return { t: 'temo' };
+  if (n.kind === 'Université') return { t: 'uni' };
   return u && /^(Dépôt|Document|Commentaire|Réponse)$/.test(n.kind || '') ? { u, ...parTitre(n, u) } : null;
 }
-const DIT = { msg: 'Lire la conversation', etu: 'Voir l\'étudiant', pub: 'Voir ma publication', dem: 'Voir ma demande', ov: 'Ouvrir mon espace', temo: 'Voir mon témoignage' };
+const DIT = { msg: 'Lire la conversation', etu: 'Voir l\'étudiant', pub: 'Voir ma publication', dem: 'Voir ma demande', ov: 'Ouvrir mon espace', temo: 'Voir mon témoignage', uni: 'Voir la réponse' };
 const dit = c => c.c ? 'Ouvrir au commentaire' : DIT[c.t] || 'Ouvrir le document';
 const parti = (qui, at, garde) => ({ m: 'Ce document a été supprimé' + (qui ? ' par ' + qui : '') + (at ? ' le ' + fmtD(at) : '') + (garde ? '. Il est conservé : « Remettre », dans la liste des documents de travail, le fait revenir.' : '. Il ne peut plus être ouvert.') });
 async function ouvre(c, men) {
@@ -32,6 +33,7 @@ async function ouvre(c, men) {
   if (t === 'etu') { mesOpen.add(u); mTab('stu'); renderMes(); [...$$('#mesList [data-mesu]')].find(d => d.dataset.mesu === u)?.scrollIntoView({ block: 'start' }); return }
   if (t === 'dem' || t === 'ov') return showStu(t);
   if (t === 'temo') { location.hash = '#temoignages'; return }
+  if (t === 'uni') { location.hash = me.uni.some(i => i.genre !== 'annonce') ? '#universites' : '#informations'; return }
   if (t === 'pub') { location.hash = '#library'; setTimeout(() => $('#pubMine').scrollIntoView({ block: 'center' }), 400); return }
   if (t === 'dep') { const i = findSub(u, id); if (!i) throw parti(); return !travDoc(i) ? openSub(u, id, c.c) : c.c ? travCom(u, id, c.c) : travOuvre(u, id) }
   if (t === 'md') { const i = items.md(u).find(x => x.id === id); if (!i || i.sup) throw parti(i?.supNom, i?.sup); if (u === uid && !i.visible) throw { m: 'Votre encadreur ne partage plus ce document.' }; return travMd(i) ? travOuvre(u, 'm:' + id) : openFile(i) }

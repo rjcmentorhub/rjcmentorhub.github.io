@@ -178,7 +178,7 @@ function champs() {
   const p = profilDe(), inv = dlg.classList.contains('inv'), voit = (id, v) => { $(id).disabled = !v; $(id).classList.toggle('hide', !v) };
   voit('lgInfo', creating && !!p); $('lgDejaL').classList.toggle('hide', !etu(p) || inv); // inv : stagiaire invité, le nom suffit
   voit('lgF1', !(etu(p) && $('lgDeja').checked)); voit('lgFT', p !== 'Visiteur' && !inv); voit('lgFS', etu(p) && !inv);
-  voit('lgFO', !inv && (p === 'Stagiaire' || p === 'Professionnel' || p === 'Administrateur')); voit('lgFP', p === 'Professionnel');
+  voit('lgFO', !inv && (p === 'Stagiaire' || p === 'Professionnel' || p === 'Administrateur' || p === 'Université')); dlg.querySelector('label[for=lgOrg]').textContent = p === 'Université' ? 'Nom de l\'université' : 'Organisation, entreprise ou lieu de stage'; voit('lgFP', p === 'Professionnel');
 }
 $('lgWho').onchange = $('lgDeja').onchange = champs;
 function infos() { // { profil, deja } ou { profil, nom, fiche }, gardé dans comptes/<uid> jusqu'à la confirmation de l'adresse
@@ -218,7 +218,8 @@ dlg.querySelector('form').onsubmit = async e => {
     if (creating) await sendVerif(auth.currentUser).catch(() => {});
     if (creating) {
       const f = infos(), u = auth.currentUser;
-      await db.collection('comptes').doc(u.uid).set({ email: u.email.toLowerCase(), created: Date.now(), ...f }, { merge: true }).catch(x => console.warn('Compte', x));
+      const c = x => db.collection('comptes').doc(u.uid).set({ email: u.email.toLowerCase(), created: Date.now(), ...f, ...x }, { merge: true });
+      await c().catch(x => { if (f.profil !== 'Université') throw x; return c({ profil: 'Professionnel' }) }).catch(x => console.warn('Compte', x));
       // le script dit à l'équipe si l'adresse est déjà dans la base ; il ne le dit jamais à cette page, l'adresse n'étant pas confirmée
       const x = f.fiche || {}, detail = [x.filiere, x.etab, x.niveau, x.organisation, x.profession].filter(Boolean).join(' · ');
       const r = await Promise.race([courriel({ action: 'nouveau', profil: f.profil, nom: x.nom, tel: x.tel, detail, deja: !!f.deja }), new Promise(f => setTimeout(f, 8000, { ok: true }))]);
@@ -259,7 +260,7 @@ const eleve = me.then(u => u?.email && db.collection('eleves').doc(u.email.toLow
 window.rjcFiche = eleve.then(s => s?.data?.()?.fiche || null).catch(() => null);
 eleve.then(s => { window.rjcEleve = !!s?.exists; if (s?.exists) { try { applyView() } catch {} dispatchEvent(new HashChangeEvent('hashchange')) } }).catch(() => { window.rjcEleve = false });
 // Trace de chaque compte (comptes/<uid>) pour la liste « Comptes créés seulement » de l'administration
-me.then(u => { if (!u) return; const p = sessionStorage.getItem('rjcProf'); db.collection('comptes').doc(u.uid).set({ email: (u.email || '').toLowerCase(), ...(u.displayName ? { nom: u.displayName } : {}), created: Date.parse(u.metadata.creationTime) || Date.now(), last: Date.now(), ...(p ? { profil: p } : {}) }, { merge: true }).catch(() => {}) });
+me.then(u => { if (!u) return; const p = sessionStorage.getItem('rjcProf'); db.collection('comptes').doc(u.uid).set({ email: (u.email || '').toLowerCase(), ...(u.displayName ? { nom: u.displayName } : {}), created: Date.parse(u.metadata.creationTime) || Date.now(), last: Date.now(), ...(p && p !== 'Université' ? { profil: p } : {}) }, { merge: true }).catch(() => {}) });
 })();
 // accordéons « + » : en ouvrir un ferme les autres du même groupe (mêmes parents)
 document.addEventListener('toggle', e => { const d = e.target; if (d.tagName !== 'DETAILS' || !d.open || !d.parentElement) return; for (const o of d.parentElement.querySelectorAll(':scope > details[open]')) if (o !== d) o.open = false }, true);
