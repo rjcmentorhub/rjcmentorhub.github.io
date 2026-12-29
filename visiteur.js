@@ -49,7 +49,7 @@ bande('#dh', 'datahub', '<b>Vous visitez la Database.</b> Parcourez et filtrez l
 $('#rl').insertAdjacentHTML('beforebegin', '<div class="vis-b" data-vb="laboratory"><p><b>Vous visitez le laboratoire.</b> Ouvrez chaque espace et chaque instrument. Les calculs et les résultats demandent un accès.</p><a class="btn sm" href="#apply">Demander un accès</a></div>');
 
 /* ---- laboratoire : on regarde, rien ne se calcule. Écouté sur window, avant tous les instruments. ---- */
-const VOIR = '[data-lt],[data-go-lt],[data-eco],[data-eco-go],[data-fam],[data-pc-ro],[data-pc-sub],[data-qt],[data-qs1],[data-ro],[data-dpick],[data-dreset],[data-tcm],[data-wv],[data-cat],[data-adv],[data-mx],[data-mxd],summary';
+const VOIR = '[data-lt],[data-la],[data-la-app],[data-la-f],[data-go-lt],[data-eco],[data-eco-go],[data-fam],[data-pc-ro],[data-pc-sub],[data-qt],[data-qs1],[data-ro],[data-dpick],[data-dreset],[data-tcm],[data-wv],[data-cat],[data-adv],[data-mx],[data-mxd],summary';
 const CACHE = '#ssOut,#plRes,#plGraphC,#plOut,#crOut', ACTIF = 'button,a,input,select,textarea,label,[contenteditable],[role=button],[tabindex]';
 const dansLabo = e => verrou('laboratory') && e.target instanceof Element && !!e.target.closest('#rl');
 const stop = e => { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation() };

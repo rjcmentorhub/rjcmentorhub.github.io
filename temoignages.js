@@ -1,6 +1,6 @@
 /* Témoignages. Un étudiant écrit, l'Administration valide, la page publique le montre. L'étudiant choisit si son nom s'affiche. L'équipe peut aussi publier un témoignage elle-même.
    temo/<étudiant> { texte, at, nomOk (afficher mon nom), statut (attente | publie | refuse | retire), pub, nomPub (la version en ligne porte son nom), pubAt (date de publication), motif, by } : privé, lu par lui et l'administration. L'étudiant écrit texte, at, nomOk et statut « attente » ; le reste vient de l'administration.
-   temoPub/<id au hasard> { texte, at, nom, src, info, photo } : public. src « fb » : commentaire repris de Facebook, montré dans une bulle. info : université, filière. photo : petite image dans le document même (data:), donc effacée avec lui. L'équipe n'écrit nom et photo qu'avec l'accord de la personne. nom est vide si l'étudiant n'a pas choisi de l'afficher ; jamais de compte. Le lien est dans temo/<étudiant>.pub, fermé aux autres. Un document qu'aucun temo ne cite vient de l'équipe.
+   temoPub/<id au hasard> { texte, at, nom, src, info, photo, lien } : public. src « fb » : commentaire repris de Facebook (visible dans l'administration seulement). info : université, filière. photo : petite image dans le document même (data:), donc effacée avec lui. L'équipe n'écrit nom et photo qu'avec l'accord de la personne. nom est vide si l'étudiant n'a pas choisi de l'afficher ; jamais de compte. Le lien est dans temo/<étudiant>.pub, fermé aux autres. Un document qu'aucun temo ne cite vient de l'équipe.
    temo/eq_<id> { eq, texte, nom, at, src, info, photo } : témoignage de l'équipe masqué, lu par l'administration seulement ; l'afficher le remet dans temoPub/<id>.
    Afficher ou masquer ne supprime rien et ne prévient personne ; publier ou refuser un texte reçu prévient l'étudiant.
    Un texte modifié repasse en attente ; la version déjà publiée reste en ligne jusqu'à la nouvelle décision, ou jusqu'à ce que l'étudiant la retire. S'il ne veut plus de son nom, la version qui le porte quitte le site tout de suite. */
@@ -13,7 +13,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .tm-s::before{content:"";position:absolute;right:-90px;bottom:-130px;width:340px;height:340px;border:46px solid rgba(217,150,43,.16);border-radius:50%}
 .tm-s figcaption{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;font-weight:700;font-size:21px;line-height:1.25}.tm-s .tm-av{width:clamp(120px,14vw,176px);height:clamp(120px,14vw,176px);font-size:52px;margin-bottom:12px;box-shadow:0 0 0 5px #0d1b42,0 0 0 9px #D9962B}.tm-s small{display:block;margin-top:4px;font-weight:400;font-size:15px;color:#c9d3ef}
 .tm-s blockquote{position:relative;margin:0;font:400 clamp(20px,2.2vw,31px)/1.5 Georgia,'Times New Roman',serif;white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty}.tm-s.long blockquote{font-size:clamp(17.5px,1.5vw,21px);line-height:1.65}.tm-s>div{position:relative}.tm-q{display:block;width:clamp(44px,5vw,68px);height:auto;margin-bottom:18px;color:#D9962B}
-.tm-src{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--mute)}.tm-src svg{color:#1877f2;flex:none}.tm-s .tm-src{margin-top:24px;padding:7px 14px 7px 9px;border-radius:99px;background:rgba(255,255,255,.1);color:#dfe6f8}.tm-s .tm-src svg{color:#fff}
+.tm-src{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--mute)}.tm-src svg{color:#D9962B;flex:none}.tm-s .tm-src{margin-top:24px;padding:7px 14px 7px 9px;border-radius:99px;background:rgba(255,255,255,.1);color:#dfe6f8}.tm-s .tm-src svg{color:#fff}.tm-src a{display:inline-flex;align-items:center;gap:8px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}.tm-s .tm-src:has(a){padding:0;background:#D9962B;color:#0d1b42}.tm-s .tm-src a svg{color:#0d1b42}.tm-s .tm-src a{padding:10px 18px 10px 12px;font-size:15.5px;text-decoration:none}.tm-s .tm-src:has(a):hover{background:#eeb257}
 .tm-av{flex:none;display:grid;place-items:center;border-radius:50%;object-fit:cover;background:#22356f;color:#fff;font-weight:700}
 .tm-g{display:flex;flex-wrap:wrap;justify-content:center;gap:64px 26px;margin-top:84px}
 .tm-c{position:relative;box-sizing:border-box;flex:0 1 calc((100% - 52px)/3);min-width:min(290px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;margin:0;padding:60px 28px 26px;background:var(--card);border:1px solid var(--line);border-top:4px solid #D9962B;border-radius:22px;box-shadow:0 22px 48px -34px rgba(13,27,66,.6)}
@@ -36,12 +36,15 @@ const EX = [
   'Des commentaires précis à chaque dépôt, et toujours une réponse à mes questions.',
 ].map((texte, i) => ({ _id: 'ex_' + i, texte, nom: '', ex: true }));
 let exVus = []; try { exVus = JSON.parse(localStorage.getItem('rjTemoEx')) || [] } catch { }
-const FB = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
+const OEIL = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.8 12.4l2.9 2.9 5.6-6"/></svg>';
 const image = v => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v || '') ? v : '';
 const QU = '<svg class="tm-q" aria-hidden="true" viewBox="0 0 60 44" fill="currentColor"><path d="M0 44V26C0 11 8 2 25 0v8c-8 2-12 7-12 14h12v22zM34 44V26C34 11 42 2 59 0v8c-8 2-12 7-12 14h12v22z"/></svg>';
 const avatar = p => image(p.photo) ? `<img class="tm-av" alt="" src="${image(p.photo)}">` : p.nom && !/^(étudiant|équipe)/i.test(p.nom) ? `<b class="tm-av" aria-hidden="true">${ini(p.nom)}</b>` : '<svg class="tm-av" aria-hidden="true" viewBox="0 0 44 44" fill="currentColor"><circle cx="22" cy="17" r="7"/><path d="M9 37a13 12 0 0 1 26 0 22 22 0 0 1-26 0z"/></svg>';
 const qui2 = p => `<span>${esc(p.nom || 'Étudiant du programme')}${p.info ? `<small>${esc(p.info)}</small>` : ''}</span>`;
-const src = p => p.src === 'fb' ? `<p class="tm-src">${FB} Commentaire laissé sur Facebook</p>` : '', ex = p => p.ex ? '<span class="pill ex">Exemple</span>' : '';
+/* lien : page où le témoignage a été écrit (Facebook ou un autre site), pour que chacun puisse le vérifier. Le bouton ne nomme aucun site. LIENS : le même lien pour un témoignage enregistré avant l'arrivée de ce champ. */
+const LIENS = { OBuYXLtyAIHUHwaKb1dV: 'https://www.facebook.com/permalink.php?story_fbid=pfbid02Ljm9svjTBjRQgX8CzheSmZANVjRbS8FvTC1A3BEGGntG7zwVioUsaMoKMdPQxeB4l&id=61589068935035' };
+const lienOk = v => { try { const u = new URL(v); return u.protocol === 'https:' ? u.href : '' } catch { return '' } }, lien = p => lienOk(p.lien || LIENS[p._id] || '');
+const src = p => lien(p) ? `<p class="tm-src"><a href="${esc(lien(p))}" target="_blank" rel="noopener noreferrer">${OEIL} Voir le témoignage d'origine <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></p>` : '', ex = p => p.ex ? '<span class="pill ex">Exemple</span>' : '';
 /* le premier témoignage tient la scène, les autres suivent en cartes de même hauteur ; la dernière rangée est centrée */
 const scene = p => `<figure class="tm-s${p.texte.length > 320 ? ' long' : ''}">${ex(p)}<figcaption>${avatar(p)}${qui2(p)}</figcaption><div>${QU}<blockquote>${esc(p.texte)}</blockquote>${src(p)}</div></figure>`;
 const carteP = p => { const l = p.texte.length > 300; return `<figure class="tm-c">${ex(p)}${avatar(p)}${QU}<blockquote${l ? ' class="cut"' : ''}>${esc(p.texte)}</blockquote>${l ? '<button type="button" class="btn ghost sm" data-tmlire aria-expanded="false">Lire la suite</button>' : ''}<figcaption>${qui2(p)}</figcaption>${src(p)}</figure>` };
@@ -52,7 +55,7 @@ $('#tmList').addEventListener('click', e => { const b = e.target.closest('[data-
 async function page() {
   if (!db || !$('#p-temoignages').classList.contains('on')) return;
   $('#tmAdm').classList.toggle('hide', !isAdmin);
-  if (!pubs) { pubs = []; try { pubs = (await db.collection('temoPub').orderBy('at', 'desc').limit(60).get()).docs.map(d => d.data()) } catch (e) { pubs = null; console.warn('Témoignages', e); $('#tmList').innerHTML = `<div class="card tm-v"><h2>Les témoignages ne s'affichent pas</h2><p>${esc(await window.rjcLimite?.() || 'Vérifiez votre connexion, puis rechargez la page.')}</p></div>` } }
+  if (!pubs) { pubs = []; try { pubs = (await db.collection('temoPub').orderBy('at', 'desc').limit(60).get()).docs.map(d => ({ ...d.data(), _id: d.id })) } catch (e) { pubs = null; console.warn('Témoignages', e); $('#tmList').innerHTML = `<div class="card tm-v"><h2>Les témoignages ne s'affichent pas</h2><p>${esc(await window.rjcLimite?.() || 'Vérifiez votre connexion, puis rechargez la page.')}</p></div>` } }
   if (pubs) {
     const vrais = pubs.length ? mur(pubs) : '<div class="card tm-v"><h2>Les premiers témoignages viendront ici</h2><p>Les étudiants accompagnés par RJC MentorHub racontent ici leur expérience. Chaque texte est relu avant sa publication.</p></div>';
     const essai = EX.filter(x => exVus.includes(x._id));
@@ -169,7 +172,7 @@ function exemple(id, on) {
 }
 async function montre(id, on) {
   const p = equipe.find(x => x._id === id), dit = x => { $('#tmSay').textContent = x }; if (!p) return false;
-  try { await range(id, { texte: p.texte, nom: p.nom || '', at: p.at, src: p.src || '', info: p.info || '', photo: p.photo || '' }, on) } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Réessayez.'); return false }
+  try { await range(id, { texte: p.texte, nom: p.nom || '', at: p.at, src: p.src || '', info: p.info || '', photo: p.photo || '', ...(lien(p) ? { lien: lien(p) } : {}) }, on) } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Réessayez.'); return false }
   pubs = null; dit(on ? '✓ Le témoignage est affiché.' : '✓ Le témoignage est masqué. Le texte est gardé ici.'); return true;
 }
 
@@ -185,15 +188,15 @@ $('#tmEP').onchange = async e => { // réduite à 160 px, carrée
 const vide = () => { modif = ''; photo = ''; photoDit(); $('#fTmE').reset(); $('#tmEX').classList.add('hide') };
 $('#fTmE').addEventListener('submit', async e => {
   e.preventDefault(); if (!isAdmin) return; const texte = $('#tmET').value.trim(), nom = $('#tmEN').value.trim(), dit = x => { $('#tmESay').textContent = x };
-  if (!texte || !nom) return dit('Écrivez le témoignage et sa signature.');
+  if (!texte || !nom) return dit('Écrivez le témoignage et sa signature.'); const lf = $('#tmELi').value.trim(), url = lienOk(lf); if (lf && !url) return dit('Ce lien n\'est pas complet. Copiez l\'adresse entière, qui commence par https://.');
   $('#tmEB').disabled = true; const on = $('#tmEA').checked, id = modif || db.collection('temoPub').doc().id, at = equipe.find(x => x._id === modif)?.at || Date.now();
-  try { await range(id, { texte, nom, at, src: $('#tmES').value, info: $('#tmEI').value.trim(), photo }, on); vide(); pubs = null; dit(on ? '✓ Le témoignage est enregistré et affiché.' : '✓ Le témoignage est enregistré et masqué.') } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Votre texte est toujours ici : réessayez.') }
+  try { await range(id, { texte, nom, at, src: $('#tmES').value, info: $('#tmEI').value.trim(), photo, ...(url ? { lien: url } : {}) }, on); vide(); pubs = null; dit(on ? '✓ Le témoignage est enregistré et affiché.' : '✓ Le témoignage est enregistré et masqué.') } catch (x) { console.warn('Témoignage', x); dit('L\'enregistrement a échoué. Votre texte est toujours ici : réessayez.') }
   $('#tmEB').disabled = false;
 });
 $('#tmEX').onclick = () => { vide(); $('#tmESay').textContent = '' };
 $('#tmA').addEventListener('click', async e => {
   const b = e.target.closest('[data-tme]'), p = b && equipe.find(x => x._id === b.dataset.u); if (!p || !isAdmin) return;
-  if (b.dataset.tme === 'mod') { modif = p._id; $('#tmET').value = p.texte; $('#tmEN').value = p.nom || ''; $('#tmES').value = p.src || ''; $('#tmEI').value = p.info || ''; photo = p.photo || ''; photoDit(); $('#tmEA').checked = !p.off; $('#tmEX').classList.remove('hide'); $('#tmESay').textContent = ''; $('#tmEq').open = true; $('#tmET').focus(); return }
+  if (b.dataset.tme === 'mod') { modif = p._id; $('#tmET').value = p.texte; $('#tmEN').value = p.nom || ''; $('#tmES').value = p.src || ''; $('#tmELi').value = lien(p); $('#tmEI').value = p.info || ''; photo = p.photo || ''; photoDit(); $('#tmEA').checked = !p.off; $('#tmEX').classList.remove('hide'); $('#tmESay').textContent = ''; $('#tmEq').open = true; $('#tmET').focus(); return }
   if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Oui, supprimer'; return }
   b.disabled = true; try { const w = db.batch(); w.delete(db.doc('temoPub/' + p._id)); w.delete(db.doc('temo/eq_' + p._id)); await w.commit(); if (modif === p._id) vide(); pubs = null; $('#tmSay').textContent = '✓ Le témoignage est supprimé.' } catch (x) { console.warn('Témoignage', x); b.disabled = false; $('#tmSay').textContent = 'La suppression a échoué. Réessayez.' }
 });
