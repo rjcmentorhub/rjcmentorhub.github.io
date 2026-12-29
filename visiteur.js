@@ -5,7 +5,7 @@
    La page Espace mentor du visiteur (#p-vitrine) ne lit aucune fiche de mentor : aucun nom ne peut y paraître. */
 (() => {
 const TXT = {
-  datahub: ['Ouvrir cette base', 'Vous pouvez parcourir la liste. L\'ouverture des bases, l\'export et les favoris demandent un accès.'],
+  datahub: ['Ouvrir cette base', 'Les bases sur Haïti sont ouvertes à tout le monde. Les bases mondiales s\'ouvrent avec un accès.'],
   publications: ['Lire le texte intégral', 'Ce document se trouve sur un autre site. Le lien s\'ouvre avec un accès.'],
   library: ['Consulter cette ressource', 'Cette ressource se trouve sur un autre site. Le lien s\'ouvre avec un accès.'],
   laboratory: ['Utiliser le laboratoire', 'Vous pouvez visiter tous les espaces et tous les instruments. La saisie, les calculs et les résultats demandent un accès.'],
@@ -45,7 +45,7 @@ function demande(k) {
 dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-x]')) dlg.close() }, true);
 document.addEventListener('click', e => { const b = e.target.closest('[data-acces]'); if (b) { e.preventDefault(); demande(b.dataset.acces) } });
 const bande = (sel, k, t) => $(sel).insertAdjacentHTML('afterbegin', `<div class="vis-b" data-vb="${k}"><p>${t}</p><a class="btn sm" href="#apply">Demander un accès</a></div>`);
-bande('#dh', 'datahub', '<b>Vous visitez la Database.</b> Parcourez et filtrez les bases. Leur ouverture demande un accès.');
+bande('#dh', 'datahub', '<b>Les données sur Haïti sont ouvertes à tout le monde.</b> Ouvrez-les sans compte. Les bases mondiales demandent un accès.');
 $('#rl').insertAdjacentHTML('beforebegin', '<div class="vis-b" data-vb="laboratory"><p><b>Vous visitez le laboratoire.</b> Ouvrez chaque espace et chaque instrument. Les calculs et les résultats demandent un accès.</p><a class="btn sm" href="#apply">Demander un accès</a></div>');
 
 /* ---- laboratoire : on regarde, rien ne se calcule. Écouté sur window, avant tous les instruments. ---- */
