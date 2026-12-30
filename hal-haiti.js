@@ -55,9 +55,9 @@ window.RJ_HAL = (() => {
       notice: libre ? 0 : 1, source: src || 'catalogue OpenAlex', doi: String(w.doi || '').replace(/^https?:\/\/doi\.org\//, ''), lien: /^https:\/\//.test(url) ? url : String(w.doi || '').replace(/^http:/, 'https:'), publishedAt: 0 } };
   /* catalogue livré avec le site (catalogue.js), complété en direct par les travaux parus depuis son édition */
   let po = null; const NEUF = '2026-10-01';
-  const chargerOA = () => po ??= (async () => {
+  const chargerOA = vite => po ??= (async () => {
     try { localStorage.removeItem('rj_oa1') } catch { }
-    const L = await window.RJ_CATALOGUE.charger(); let N = []; try { const v = JSON.parse(localStorage.getItem(CO)); if (v && Date.now() - v.t < 6048e5) N = v.l; else throw 0 } catch { try { const j = await fetch(`${OA}?per-page=200&sort=publication_date:desc&select=id,doi,title,publication_year,type,authorships,primary_location,open_access,primary_topic&filter=${encodeURIComponent(OF + ',from_publication_date:' + NEUF)}`, { signal: AbortSignal.timeout(30000) }).then(r => { if (!r.ok) throw 0; return r.json() }); N = j.results.filter(w => w.title).map(lireO); localStorage.setItem(CO, JSON.stringify({ t: Date.now(), l: N })) } catch { } }
+    vite?.(await window.RJ_CATALOGUE.debut()); const L = await window.RJ_CATALOGUE.charger(); let N = []; try { const v = JSON.parse(localStorage.getItem(CO)); if (v && Date.now() - v.t < 6048e5) N = v.l; else throw 0 } catch { try { const j = await fetch(`${OA}?per-page=200&sort=publication_date:desc&select=id,doi,title,publication_year,type,authorships,primary_location,open_access,primary_topic&filter=${encodeURIComponent(OF + ',from_publication_date:' + NEUF)}`, { signal: AbortSignal.timeout(30000) }).then(r => { if (!r.ok) throw 0; return r.json() }); N = j.results.filter(w => w.title).map(lireO); localStorage.setItem(CO, JSON.stringify({ t: Date.now(), l: N })) } catch { } }
     const vu = new Set(L.map(x => x._id)); return N.filter(x => !vu.has(x._id)).concat(L)
   })().catch(e => { po = null; throw e });
   const resume = async x => {

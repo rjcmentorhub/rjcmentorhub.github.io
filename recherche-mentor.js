@@ -80,7 +80,7 @@ function form(o, t) { const b = brouillon, main = o.src[0] === 'l', pub = b.vis 
   <div class="rm-ap"><p class="small mute">${pub ? 'Ce que le public voit, sans votre nom' : b.vis === 'mentors' ? 'Ce que les encadreurs voient, avec votre nom' : 'Aperçu, visible par vous seul'}</p><div data-ap>${carte(b)}</div></div></form>` }
 function rendTab(box) {
   const M = liste(), A = (T || []).filter(t => !filtre || t.genre === filtre).sort((a, b) => b.maj - a.maj), nomDe = t => mentors.find(m => m._id === t.f)?.nom || mentors.find(m => m.uid === t.uid)?.nom || 'Encadreur', G = [...new Set((T || []).map(t => t.genre))], neuf = ouvert === 'l:neuf';
-  box.innerHTML = `<div class="rm"><h2>Tableau de bord des recherches</h2>${T === null ? '<p class="mute">Chargement…</p>' : T.length ? chiffres(T, new Set(T.map(t => t.uid)).size) : ''}${dit.tab ? `<p class="small err">${esc(dit.tab)}</p>` : ''}
+  box.innerHTML = `<div class="rm"><h2>Travaux de l'équipe</h2>${T === null ? '<p class="mute">Chargement…</p>' : T.length ? chiffres(T, new Set(T.map(t => t.uid)).size) : ''}${dit.tab ? `<p class="small err">${esc(dit.tab)}</p>` : ''}
   <div class="rm-h"><h3>Mes travaux</h3><button type="button" class="btn sm" data-plus>+ Ajouter un travail</button></div><p class="small mute" style="margin:0 0 10px">Tout est privé au départ. Vous choisissez, travail par travail, qui le voit.</p>
   ${neuf ? `<div class="rm-m" data-src="l:neuf">${form({ src: 'l:neuf' })}</div>` : ''}${projets === null ? '<p class="mute">Chargement…</p>' : M.map(ligne).join('') || (neuf ? '' : '<p class="mute">Aucun travail pour le moment. Créez un projet dans le Laboratoire ou ajoutez un travail ici.</p>')}
   <div class="rm-h"><h3>Sur quoi les encadreurs travaillent</h3>${G.length > 1 ? `<div class="rm-v" role="group" aria-label="Filtrer par type">${['', ...G].map(g => `<button type="button" data-filtre="${esc(g)}" aria-pressed="${g === filtre}">${esc(g || 'Tout')}</button>`).join('')}</div>` : ''}</div>
@@ -205,5 +205,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .rm-w{padding:18px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.rm-w h4{margin:0 0 4px;font-size:17px;line-height:1.35}.rm-w h4 a{color:var(--ink)}.rm-w p{margin:0 0 8px}.rm-w details{margin:0 0 10px}.rm-w summary{cursor:pointer;font-size:14px;font-weight:600}.rm-w select{width:auto;min-height:38px;padding:4px 10px;font-size:14px}
 @media(max-width:820px){.rm-m{grid-template-columns:minmax(0,1fr)}.rm-a{justify-content:flex-start}.rm-f{grid-template-columns:minmax(0,1fr)}.rm-q1{flex-wrap:wrap}.rm-q1 input{flex-basis:100%}}
 </style>`);
-window.rjRech = { publique, onglet: montreOnglet };
+/* sujets suivis, partagés avec le bureau de recherche et la carte d'un domaine */
+async function lisPriv() { if (!privOk) { const s = await privDoc().get(); priv = { items: [], veille: [], ...(s.exists ? s.data() : {}) }; privOk = true } }
+const sujets = async () => { await lisPriv(); return priv.veille.map(v => v.q) }, suivre = async q => { await lisPriv(); await sauvePriv(p => { p.veille = [{ q, at: Date.now() }, ...p.veille.filter(v => v.q !== q)].slice(0, 12) }) };
+window.rjRech = { publique, onglet: montreOnglet, sujets, suivre };
 })();
