@@ -179,7 +179,7 @@ const lig = T => Array.from({ length: T.nl }, (_, i) => i).filter(i => T.tot || 
 const unite = c => c.u === '%' ? ' %' : c.u ? ' ' + c.u : '';
 function choix(T) { // type de graphique et colonnes par défaut
   const N = nums(T), I = lig(T), lb = libelle(T), bon = c => I.filter(i => c.v[i] != null).length >= Math.min(2, I.length), hors = c => /\b(p|valeur p|p-value|p value|sig\.?|é\.?-?t|écart-type|sd|se|borne|ddl|df)\b/i.test(c.n); let C = N.filter(bon); const D = C.filter(c => !hors(c)); if (D.length) C = D;
-  const anC = C.filter(c => /(?:^|\D)(?:19|20)\d\d\b/.test(c.n)); if (anC.length > 2 && anC.length === C.length) return { ty: 'ligneT', c: C.map(c => T.cols.indexOf(c)) };
+  const anC = C.filter(c => /(?:^|\D)(?:19|20)\d\d\b/.test(c.n)); if (anC.length > 2 && new Set(anC.map(c => c.n.match(/(?:19|20)\d\d/)[0])).size === C.length) return { ty: 'ligneT', c: C.map(c => T.cols.indexOf(c)) };
   const pc = C.filter(c => c.u === '%'); if (pc.length && lb?.t !== 'an') C = pc; const ec = c => Math.max(...I.map(i => Math.abs(c.v[i] ?? 0))), r = ec(C[0]) || 1; C = C.filter(c => (c.u || '') === (C[0].u || '') && ec(c) / r < 12 && ec(c) / r > 1 / 12).slice(0, 3);
   const k = C.map(c => T.cols.indexOf(c)); if (lb?.t === 'an' && I.length > 2) return { ty: 'ligne', c: k }; if ((!lb || new Set(I.map(i => etiq(T, i))).size < I.length * .6) && I.length > 11) return { ty: 'histo', c: k.slice(0, 1) }; if (I.length > 30) return { ty: 'histo', c: k.slice(0, 1) }; return { ty: 'barres', c: k };
 }
