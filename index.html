@@ -484,16 +484,23 @@ footer .phcred{margin-top:32px;padding-top:18px;border-top:1px solid #26335c}
 /* auto-formation */
 .ln-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);border-radius:24px;overflow:hidden;background:light-dark(#fdeee9,#1a2350)}.ln-top>img{width:100%;height:100%;min-height:260px;object-fit:cover;display:block}.ln-top>div{padding:clamp(22px,3.4vw,48px)}
 .ln-top h2{margin:4px 0 12px}.ln-top ul{margin:0 0 22px;padding:0;list-style:none;display:grid;gap:8px}.ln-top li{display:flex;gap:10px;align-items:flex-start}.ln-top li .ic{width:22px;height:22px;color:var(--acc2);stroke-width:2.6;margin-top:2px}
-.ln-prog{margin-top:26px}.ln-prog p{margin:0 0 8px}.ln-seg{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.ln-seg i{height:10px;border-radius:9px;background:light-dark(#f3cfc6,#33406f)}.ln-seg i.ok{background:var(--ok)}.ln-seg i.en{background:var(--acc)}
+.ln-prog{margin-top:26px}.ln-prog p{margin:0 0 8px}.ln-seg{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.ln-seg i{height:10px;border-radius:9px;background:light-dark(#f3cfc6,#33406f)}.ln-seg i{background:linear-gradient(90deg,var(--ok) var(--p,0%),light-dark(#f3cfc6,#33406f) var(--p,0%))}
 .ln-h{margin:clamp(32px,4vw,56px) 0 20px}
 #lnCert{margin-top:24px;text-align:center;border:2px solid var(--ok);padding:32px;border-radius:24px}#lnCert p{margin:0 auto}#lnCert h2{margin:6px 0}#lnCert .ic{width:56px;height:56px;color:var(--ok)}#lnCert .btn{margin-top:16px}
-#lnGrid{gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))}
 #lnGrid .lmod{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;border-radius:20px;transition:transform .2s}#lnGrid .lmod:hover{transform:translateY(-3px)}
 .lm-t{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;color:#fff;background:light-dark(#0d1b42,#2f4384)}.lm-t .ic{width:44px;height:44px}.lm-t em{font-style:normal;font-size:44px;font-weight:700;line-height:1;opacity:.95}#lnGrid .lmod:nth-child(3n+2) .lm-t{background:#c8402b}#lnGrid .lmod:nth-child(3n) .lm-t{background:#2b4c8c}
 .lm-b{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1;gap:10px;align-items:flex-start}.lm-b>b{font-size:19px;line-height:1.25}.lm-b ul{margin:0;padding:0 0 0 18px;font-size:15px;color:var(--mute);display:grid;gap:3px}.lm-f{margin-top:auto;padding-top:8px;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}.lm-f strong{color:var(--acc2);font-weight:600}
 .ln-how{margin-top:clamp(36px,5vw,64px);padding:clamp(24px,4vw,52px);border-radius:24px;background:light-dark(#0d1b42,#111c3f);color:#fff}.ln-how .hm-path{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px}.ln-how .hm-path p{color:#c9d0e4}.ln-how .hm-path svg{width:36px;height:36px}
 .ln-att{display:flex;gap:12px;align-items:center;margin:28px 0 0;padding-top:20px;border-top:1px solid #33406f;max-width:none}.ln-att .ic{width:30px;height:30px;color:#ff9a86}
 #lnRoot{scroll-margin-top:130px}
+#lnGrid{display:grid;gap:clamp(34px,4vw,56px)!important;grid-template-columns:minmax(0,1fr)!important}.ln-et>header{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:18px}.ln-et>header>div{flex:1 1 300px}.ln-et h3{margin:0;font-size:26px}.ln-et header p{margin:2px 0 0;color:var(--mute)}.ln-n{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:700;background:var(--acc);color:#fff}.ln-c{font-size:15px;color:var(--mute)}.ln-et .lmods{gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))}
+.ln-hd{display:flex;flex-wrap:wrap;gap:0 24px;align-items:end;justify-content:space-between}.ln-q{flex:0 1 380px;margin-bottom:20px}.ln-q input{width:100%}
+.ln-h3{font-size:26px;margin:34px 0 6px}.ln-ek{margin:4px 10px 8px;font-size:14px;color:var(--mute)}.ln-ek b{display:block;font-size:17px;color:var(--ink)}@media(max-width:900px){.ln-side .ln-ek{display:none}}#rbB{max-height:560px;overflow-y:auto;padding-right:6px}
+.lles>div{min-width:0}.lles p+p,.lles ul+p,.lles p+ul,.mo-t+p,.mo-x+p{margin-top:12px!important}.lles ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;font-size:17.5px;line-height:1.55}
+.mo-t{overflow-x:auto;margin:16px 0 0;border:1px solid var(--line);border-radius:14px}.mo-t table{border-collapse:collapse;width:100%;font-size:16px;margin:0}.mo-t th{background:light-dark(#0d1b42,#2f4384);color:#fff;text-align:left;font-weight:600}.mo-t th,.mo-t td{padding:10px 14px;vertical-align:top;min-width:96px;border:0}.mo-t tbody tr:nth-child(even){background:var(--paper)}
+.mo-x{margin:16px 0 0;padding:16px 20px;border-radius:14px;border-left:5px solid #D9962B;background:light-dark(#fff8ea,#2b2716)}.mo-x p{font-size:17px!important}.mo-x p+p{margin-top:8px!important}
+.mo-a{margin:16px 0 0;padding:14px 20px;border-radius:14px;background:light-dark(#fdeee9,#3a1d1a);font-size:17px;line-height:1.55}.mo-err{margin:28px 0 0;padding:20px 24px;border-radius:20px;border:2px solid light-dark(#f3cfc6,#6b3a33)}.mo-err h3{margin:0 0 8px;font-size:22px}.mo-err ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.mo-e{margin:14px 0 0;padding:20px 22px;border-radius:18px;background:var(--paper)}.mo-e>label{display:block;font-weight:600;font-size:17.5px;line-height:1.5;margin-bottom:12px}.mo-n{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--acc2)}.mo-e textarea{width:100%}.mo-e .row{gap:10px}.mo-e .row input{flex:0 1 190px}.mo-g{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}.mo-g label{display:flex;gap:10px;align-items:flex-start;font-weight:400}.mo-g input{margin-top:5px;flex:none}.mo-e details{margin-top:10px}.mo-e summary{cursor:pointer;font-weight:600;padding:8px 0}.mo-e details p{margin:0 0 8px;line-height:1.6}.mo-e .lfb.ok{color:var(--ok)}.mo-e .lfb:empty{display:none}
 .ln-les{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}.ln-side{position:sticky;top:130px;display:grid;gap:3px}.ln-side button{font:500 15px/1.3 Outfit,sans-serif;text-align:left;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;min-height:46px;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}.ln-side button:hover{background:var(--paper)}.ln-side button[aria-current]{background:light-dark(#fdeee9,#1a2350);font-weight:600}
 .ln-side i{font-style:normal;font-weight:600;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--paper)}.ln-side [aria-current] i{background:var(--acc);color:#fff}.ln-side i.ok{background:var(--ok)!important;color:#fff}.ln-side .btn{margin-bottom:10px;display:inline-flex;justify-self:start;grid-template-columns:none}
 .ln-main{max-width:800px}.ln-main h2{margin:4px 0 16px}.ln-goal{padding:20px 24px;border-radius:20px;background:light-dark(#fdeee9,#1a2350)}.ln-goal ul{margin:8px 0 0;padding-left:20px}
@@ -714,7 +721,7 @@ body.eqp [data-etu]{display:none!important}
 </div></div>
 <div class="band soft" data-etu><div class="in"><h2>Commencez comme vous voulez</h2>
 <div class="hm-tiles fm-duo">
-<a class="hm-t" href="#learn"><img src="img/auto-formation.webp" alt="" loading="lazy"><h3>Auto-formation</h3><p>8 modules courts avec quiz, à votre rythme.</p><em>Commencer un module</em></a>
+<a class="hm-t" href="#learn"><img src="img/auto-formation.webp" alt="" loading="lazy"><h3>Auto-formation</h3><p>36 modules avec exercices corrigés et quiz, à votre rythme.</p><em>Commencer un module</em></a>
 <a class="hm-t" href="#apply"><img src="img/accueil.webp" alt="" loading="lazy"><h3>Avec un encadreur</h3><p>Un suivi adapté à votre travail et à vos disponibilités.</p><em>Demander un accompagnement</em></a>
 </div></div></div>
 </section>
@@ -1359,18 +1366,18 @@ Ne rien faire : 80 80 80</textarea></div>
 <!-- AUTO-FORMATION -->
 <section class="page" id="p-robot"><div class="band dark ph" style="--img:url(img/auto-formation.webp)"><div class="in"><h1>Robot guide</h1><p>Il vous conduit du choix du sujet à la soutenance : il répond, relit ce que vous écrivez, trouve des travaux proches et choisit les questions utiles pour progresser.</p></div></div><div class="band"><div class="in rb"></div></div></section>
 <section class="page" id="p-learn">
-<div class="band dark ph" style="--img:url(img/auto-formation.webp)"><div class="in"><h1>Auto-formation</h1><p>8 modules courts, du choix du sujet à la soutenance. Apprenez à votre rythme : votre progression est enregistrée dans votre compte.</p></div></div>
+<div class="band dark ph" style="--img:url(img/auto-formation.webp)"><div class="in"><h1>Auto-formation</h1><p><span data-lnn>36</span> modules en sept étapes, du choix du sujet à la soutenance : leçons, exemples, exercices corrigés et quiz. Apprenez à votre rythme : votre progression est enregistrée dans votre compte.</p></div></div>
 <div class="band"><div class="in" id="lnRoot">
 <div id="lnHome">
 <div id="lnBar"></div>
-<div class="card hide" id="lnCert"><svg class="ic" aria-hidden="true"><use href="#i-attest"/></svg><p class="small mute">RJC MentorHub</p><h2>Attestation d'auto-formation</h2><p>décernée à <b id="lnCertName"></b> pour avoir validé les 8 modules du parcours de méthodologie de la recherche.</p><button type="button" class="btn ghost sm" id="lnPrint">⬇ Télécharger l'attestation (PDF)</button></div>
-<h2 class="ln-h">Le parcours en 8 modules</h2>
-<div class="lmods" id="lnGrid"></div>
+<div class="card hide" id="lnCert"><svg class="ic" aria-hidden="true"><use href="#i-attest"/></svg><p class="small mute">RJC MentorHub</p><h2>Attestation d'auto-formation</h2><p>décernée à <b id="lnCertName"></b> <span id="lnCertTx"></span></p><button type="button" class="btn ghost sm" id="lnPrint">⬇ Télécharger l'attestation (PDF)</button></div>
+<div class="ln-hd"><h2 class="ln-h">Le parcours en sept étapes</h2><label class="ln-q"><span class="sr">Chercher un module</span><input id="lnQ" type="search" placeholder="Chercher : khi-deux, entretien, citer…" autocomplete="off"></label></div>
+<div id="lnGrid"></div>
 <div class="ln-how"><h2>Chaque module, en trois temps</h2><ol class="hm-path">
-<li><span><svg class="ic" aria-hidden="true"><use href="#i-livre"/></svg></span><b>Lisez la leçon</b><p>Trois idées essentielles, avec des exemples.</p></li>
-<li><span><svg class="ic" aria-hidden="true"><use href="#i-outil"/></svg></span><b>Pratiquez</b><p>Un outil du laboratoire pour appliquer la leçon à votre sujet.</p></li>
+<li><span><svg class="ic" aria-hidden="true"><use href="#i-livre"/></svg></span><b>Lisez la leçon</b><p>Des idées simples, des exemples, des tableaux et les erreurs à éviter.</p></li>
+<li><span><svg class="ic" aria-hidden="true"><use href="#i-outil"/></svg></span><b>Pratiquez</b><p>Des exercices avec leur corrigé, puis un outil du laboratoire pour votre sujet.</p></li>
 <li><span><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><b>Validez</b><p>Un quiz corrigé de 5 questions : 4 bonnes réponses suffisent.</p></li>
-</ol><p class="ln-att"><svg class="ic" aria-hidden="true"><use href="#i-attest"/></svg><span>Les 8 modules validés ? Votre attestation d'auto-formation s'affiche ici, prête à télécharger en PDF.</span></p></div>
+</ol><p class="ln-att"><svg class="ic" aria-hidden="true"><use href="#i-attest"/></svg><span>Validez les 8 modules essentiels, marqués « Essentiel » : votre attestation s'affiche ici, prête à télécharger en PDF. Une attestation du parcours complet vous attend après les <span data-lnn>36</span> modules.</span></p></div>
 </div>
 <div id="lnMod" class="hide"></div>
 </div></div>
@@ -1554,7 +1561,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <div class="band dark ph" style="--img:url(img/accueil.webp)"><div class="in"><h1>Connexion et inscription</h1><p data-visiteur>Connectez-vous, ou créez votre compte RJC MentorHub en une étape : vous retrouvez votre travail à chaque connexion.</p></div></div>
 <div class="band soft"><div class="in rg">
 <div><h2 data-visiteur>Un compte, toute votre recherche</h2><ul class="rg-l">
-<li><svg class="ic" aria-hidden="true"><use href="#i-livre"/></svg><span><b>Se former</b><span>Votre progression dans les 8 modules est enregistrée.</span></span></li>
+<li><svg class="ic" aria-hidden="true"><use href="#i-livre"/></svg><span><b>Se former</b><span>Votre progression dans les 36 modules est enregistrée.</span></span></li>
 <li><svg class="ic" aria-hidden="true"><use href="#i-mentor"/></svg><span><b>Échanger</b><span>Vos demandes et vos messages avec l'équipe au même endroit.</span></span></li>
 <li><svg class="ic" aria-hidden="true"><use href="#i-toque"/></svg><span><b>Publier</b><span>Étudiants et professionnels proposent leurs travaux à la publication.</span></span></li>
 <li><svg class="ic" aria-hidden="true"><use href="#i-labo"/></svg><span><b>Aller plus loin</b><span>Méthodologie, bibliothèque, laboratoire et assistant IA s'ouvrent avec une demande d'accompagnement ou l'accord de l'équipe.</span></span></li>
@@ -1698,6 +1705,7 @@ Ne rien faire : 80 80 80</textarea></div>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js" integrity="sha384-1D+psA9+eBh0sZb1dZzMtrc8jF+cpBwReO4zJHZjsV8DapiJu8UfYWk9i47mMDeo" crossorigin="anonymous"></script>
 <script src="backend.js?v=20261229a"></script>
+<script src="modules.js?v=20261231j"></script>
 <script>
 /* ---- Contact: fill in real values ---- */
 const CONTACT={email:"rjcmentorhub@gmail.com",whatsapp:"+886 972 267 544"}; // e.g. whatsapp:"+50912345678"
@@ -2667,7 +2675,7 @@ function fonds(k,seul){if(!window.RJ_FONDS){fondsP??=new Promise((ok,non)=>{cons
 const halS={hal:{l:null,e:'',n:"l'archive HAL"},oa:{l:null,e:'',n:'le catalogue OpenAlex'}};const doiDe=u=>(String(u||'').match(/10\.\d{4,}\/[^\s?#]+/)||[''])[0].toLowerCase();
 function halFusion(){const O=Object.values(halS);if(O.every(x=>!x.l&&!x.e)){O.forEach(x=>x.e='attente');const fin=()=>{halFusion();renderPubs();renderPubMgr()};
   const go=()=>[['hal','charger'],['oa','chargerOA']].forEach(([k,f])=>window.RJ_HAL[f](l=>{halS[k].l=l;fin()}).then(l=>{halS[k].l=l;halS[k].e='';fin()}).catch(()=>{halS[k].e='panne';renderPubs()}));
-  if(window.RJ_HAL)go();else{const s=document.createElement('script');s.src='hal-haiti.js?v=20261231i';s.onload=go;s.onerror=()=>{O.forEach(x=>x.e='panne');renderPubs()};document.head.append(s)}return}
+  if(window.RJ_HAL)go();else{const s=document.createElement('script');s.src='hal-haiti.js?v=20261231j';s.onload=go;s.onerror=()=>{O.forEach(x=>x.e='panne');renderPubs()};document.head.append(s)}return}
  const t=new Set(),d=new Set();pubs=pubs.filter(x=>!x.hal&&!x.oa);pubs.forEach(x=>{t.add(fondsCle(x.titre));const y=doiDe(x.lien);if(y)d.add(y)});
  O.forEach(o=>{if(o.l)pubs=pubs.concat(o.l.filter(x=>{const c=fondsCle(x.titre),y=String(x.doi||'').toLowerCase();if(!c||t.has(c)||y&&d.has(y))return false;t.add(c);if(y)d.add(y);return true}))})}
 function halEtat(){const g=e=>Object.values(halS).filter(x=>x.e===e).map(x=>x.n).join(' et ');const a=g('attente'),b=g('panne');return(a?` · chargement en cours : ${a}…`:'')+(b?` · sans réponse pour le moment : ${b}. Rechargez la page plus tard.`:'')}
@@ -2721,10 +2729,11 @@ $('#lcAdd').onclick=async()=>{if(!uid||!db){$('#lcMsg').textContent='Connectez-v
  try{await saveRef({...o,tags:'',statut:'À lire',notes:''});$('#lcMsg').textContent='Ajoutée à vos références.'}catch{$('#lcMsg').textContent='Échec de l\'enregistrement.'}};
 
 /* education programme */
-const PHASES=[[1,3,'Découvrir la recherche','cible'],[4,5,'Trouver et citer ses sources','livre',['m7']],[6,9,'Construire son objet','question',['m1','m2']],[10,11,'Lire et cadrer','plume',['m3']],[12,12,'Présenter l\'avant-projet','mentor'],[13,14,'Choisir sa méthode','methode',['m4']],[15,17,'Préparer la collecte','groupe',['m5']],[18,20,'Analyser et discuter','graph',['m6']],[21,22,'Rédiger','plume',['m7']],[23,24,'Soutenir','toque',['m8']]];
+const LEARN_T={n1:'comprendre la recherche',n4:'recherche documentaire',n7:'paraphraser et citer',m1:'choisir son sujet',n2:'mettre en contexte',m2:'problématique',n3:'objectifs et variables',n5:'lire un article',m3:'revue de littérature',n6:'cadre théorique',m4:'choisir sa méthode',n8:'plan de recherche',m5:'échantillonnage',n9:'taille de l\'échantillon',n10:'questionnaire',n11:'entretien',n12:'éthique',n13:'préparer ses données',m6:'analyser',n22:'analyse thématique',n24:'résultats et discussion',m7:'rédiger',n23:'introduction et conclusion',m8:'contrôle avant dépôt',n25:'soutenance'};
+const PHASES=[[1,3,'Découvrir la recherche','cible',['n1']],[4,5,'Trouver et citer ses sources','livre',['n4','n7']],[6,9,'Construire son objet','question',['m1','n2','m2','n3']],[10,11,'Lire et cadrer','plume',['n5','m3','n6']],[12,12,'Présenter l\'avant-projet','mentor'],[13,14,'Choisir sa méthode','methode',['m4','n8']],[15,17,'Préparer la collecte','groupe',['m5','n9','n10','n11','n12']],[18,20,'Analyser et discuter','graph',['n13','m6','n22','n24']],[21,22,'Rédiger','plume',['m7','n23']],[23,24,'Soutenir','toque',['m8','n25']]];
 let semCur=1;
 function renderProg(){const full=hasFull()||siteOpen.methodology;for(const b of $$('#fmSeg [data-sem]'))b.setAttribute('aria-pressed',+b.dataset.sem===semCur);
- $('#fmList').innerHTML=PHASES.filter(p=>(p[0]>12)===(semCur===2)).map(([a,b,t,ic,m])=>`<div class="fm-ph"><div><svg class="ic" aria-hidden="true"><use href="#i-${ic}"/></svg><h3>${esc(t)}</h3><span class="mute">${a===b?'Séance '+a:`Séances ${a} ${b===a+1?'et':'à'} ${b}`}</span>${m?'<br>'+m.map(x=>`<button type="button" class="btn ghost sm" data-mod="${x}">S'exercer : module ${x.slice(1)}</button>`).join(''):''}</div>
+ $('#fmList').innerHTML=PHASES.filter(p=>(p[0]>12)===(semCur===2)).map(([a,b,t,ic,m])=>`<div class="fm-ph"><div><svg class="ic" aria-hidden="true"><use href="#i-${ic}"/></svg><h3>${esc(t)}</h3><span class="mute">${a===b?'Séance '+a:`Séances ${a} ${b===a+1?'et':'à'} ${b}`}</span>${m?'<br>'+m.map(x=>`<button type="button" class="btn ghost sm" data-mod="${x}">S'exercer : ${esc(LEARN_T[x])}</button>`).join(''):''}</div>
  <ol class="fm-ss">${SESSIONS.slice(a-1,b).map(s=>{const d=full&&s[3]&&libDocs.find(x=>x._id===s[3]&&x.img&&x.pages);return`<li><i>${s[0]}</i><div><b>${esc(s[1])}</b><span>Atelier : ${esc(s[2])}</span></div>${d?`<button type="button" class="btn navy sm" data-cours="${esc(d._id)}" aria-label="Lire le cours : ${esc(d.titre)}">Lire le cours</button>`:''}</li>`}).join('')}</ol></div>`).join('')}
 $('#fmEval').innerHTML=[['Semestre 1',[["Avant-projet écrit (15 à 20 pages)",40],["Travaux d'atelier (séances 1 à 11)",30],["Présentation orale de l'avant-projet",20],["Bibliographie Zotero (20 références minimum)",10]]],['Semestre 2',[["Chapitres rédigés : méthodologie, résultats et discussion",35],["Soutenance simulée",30],["Analyse des données (quantitative ou qualitative)",20],["Instrument de collecte et protocole éthique",15]]]].map(([t,L])=>`<div><h3>${t}</h3>${L.map(([l,p])=>`<div class="fm-ev"><p><span>${esc(l)}</span><b>${p} points</b></p><i style="--p:${p}"></i></div>`).join('')}</div>`).join('');
 $('#p-education').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sem){semCur=+b.dataset.sem;renderProg();if(!b.closest('#fmSeg'))$('#fmProg').scrollIntoView({behavior:'smooth'})}
@@ -2760,7 +2769,7 @@ function renderPubs(){const q=norm($('#pubQ').value),S=$('#pubS').value,cle=q+S+
  L.sort(S==='az'?(a,b)=>String(a.titre).localeCompare(String(b.titre),'fr'):S==='year'?(a,b)=>String(b.annee||'').localeCompare(String(a.annee||''))||(b.publishedAt||0)-(a.publishedAt||0):(a,b)=>(b.publishedAt||0)-(a.publishedAt||0)||String(b.annee||'').localeCompare(String(a.annee||'')));
  $('#pubCount').textContent=pubs.length?`${L.length} publication(s) sur ${pubs.length}${nSel?` · ${nSel} filtre(s) actif(s)`:''}${halEtat()}`:'';
  $('#pubPlus').classList.toggle('hide',L.length<=pubMax);
- $('#pubList').innerHTML=L.length?L.slice(0,pubMax).map(p=>pubCard(p,`<button class="btn navy sm" type="button" data-pv="${esc(p._id)}">${p.lien&&!p.fileUrl&&verrou('publications')&&!p.fixe?'Lire le résumé':'Lire'}</button>${uid?`<button class="btn ghost sm" type="button" data-pj="pub:${esc(p._id)}">➕ Au projet</button>`:''}`)).join(''):'<p class="mute">'+(pubs.length?'Aucune publication ne correspond à ces filtres.':'Aucune publication pour le moment. Soyez le premier à publier votre travail.')+'</p>'}
+ $('#pubList').innerHTML=L.length?L.slice(0,pubMax).map(p=>pubCard(p,`<button class="btn navy sm" type="button" data-pv="${esc(p._id)}">${p.lien&&!p.fileUrl&&verrou('publications')&&!p.fixe?'Lire le résumé':'Lire'}</button>${uid?`<button class="btn ghost sm" type="button" data-pj="pub:${esc(p._id)}">➕ Au projet</button>`:''}`)).join(''):'<p class="mute">'+(pubs.length?'Aucune publication ne correspond à ces filtres.':'Chargement des publications…')+'</p>'}
 const PAIL=[['ScienceDirect','https://www.sciencedirect.com/search?qs='],['Scopus','https://www.scopus.com/results/results.uri?src=s&sot=a&s=TITLE-ABS-KEY(',')'],['Semantic Scholar','https://www.semanticscholar.org/search?q='],['Google Scholar','https://scholar.google.com/scholar?q='],['PubMed','https://pubmed.ncbi.nlm.nih.gov/?term=']];
 function pubAil(){const q=$('#pubQ').value.trim();$('#pubAil').innerHTML=`<span class="mute">${q?`Chercher « ${esc(q)} » aussi dans :`:'Chercher « Haiti » ailleurs :'}</span>`+PAIL.map(([n,u,f])=>`<a href="${esc(u+encodeURIComponent(q||'Haiti')+(f||''))}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}pubAil();$('#pubQ').addEventListener('input',pubAil);
 $('#pubQ').oninput=renderPubs;$('#pubS').onchange=renderPubs;
@@ -4643,34 +4652,51 @@ const LEARN=[
  ['Une soutenance efficace comporte surtout…',['Les points clés : question, méthode, résultats, conclusion','Tout le texte du mémoire sur les diapositives','Uniquement les remerciements','Des vidéos sans lien'],0,'Le jury veut voir l\'essentiel, clairement.'],
  ['Un texte produit par une IA…',['Doit être vérifié, retravaillé et signalé selon les règles de l\'institution','Peut être copié tel quel','Est toujours exact','Remplace la bibliographie'],0,'L\'IA peut se tromper et inventer des références.'],
  ['Pour interroger des mineurs, il faut…',['L\'accord des parents ou tuteurs et une autorisation si nécessaire','Seulement l\'accord du directeur de mémoire','Aucun accord','Un questionnaire anonyme suffit toujours'],0,'Les personnes vulnérables demandent des précautions supplémentaires.']]}];
+if(window.RJ_MODULES)LEARN.splice(0,LEARN.length,...RJ_MODULES.assemble(LEARN));
 var learnP={},learnCur=null,learnAns={};
 const learnSave=()=>{const d=esp()&&db?db.doc('data/users/'+esp()+'/learn'):null;if(d)d.set({mods:learnP,at:Date.now()},{merge:true}).catch(()=>{})};
 function learnLoad(){if(esp()&&db)db.doc('data/users/'+esp()+'/learn').get().then(s=>{if(s.exists){learnP={...(s.data().mods||{}),...learnP};renderLearn()}}).catch(()=>{})}
 function learnDone(){return LEARN.filter(m=>learnP[m.id]?.ok).length}
 const LN_IC=['cible','question','livre','methode','groupe','graph','plume','toque'],lnIc=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const lnEtat=m=>{const p=learnP[m.id]||{};return p.ok?'ok':p.best!=null?'en':''};
-const lnSegs=()=>`<div class="ln-seg" aria-hidden="true">${LEARN.map(m=>`<i class="${lnEtat(m)}"></i>`).join('')}</div>`;
+LEARN.forEach(m=>{if(!/^[a-z]+$/.test(m.ic||''))m.ic=LN_IC[+m.id.slice(1)-1]||'livre'});
+const LN_ET=window.RJ_MODULES?.ETAPES||[['','Le parcours','livre','']],lnDe=k=>LEARN.filter(m=>(m.et||'')===k),lnTx=t=>window.RJ_MODULES?RJ_MODULES.texte(t):`<p>${esc(t)}</p>`;
+const lnEtat=m=>{const p=learnP[m.id]||{};return p.ok?'ok':p.best!=null?'en':''},lnBase=()=>LEARN.filter(m=>/^m[1-8]$/.test(m.id));
+const lnSegs=()=>`<div class="ln-seg" style="grid-template-columns:repeat(${LN_ET.length},1fr)" aria-hidden="true">${LN_ET.map(([k])=>{const L=lnDe(k);return`<i style="--p:${L.filter(m=>lnEtat(m)==='ok').length/L.length*100}%"></i>`}).join('')}</div>`;
+const lnTemps=n=>n<60?n+' min':`${Math.round(n/60)} h`;
+let lnCher='';
+function lnGrille(){const mots=norm(lnCher).split(/\s+/).filter(Boolean),ok=m=>{if(!mots.length)return true;const t=norm(m.t+' '+m.obj.join(' ')+' '+(m.S||m.L).map(x=>x.join(' ')).join(' '));return mots.every(w=>t.includes(w))};let n=0;
+ $('#lnGrid').innerHTML=LN_ET.map(([k,t,ic,d],a)=>{const L=lnDe(k),V=L.filter(ok);n+=V.length;if(!V.length)return'';const f=L.filter(m=>lnEtat(m)==='ok').length;return`<section class="ln-et"><header><span class="ln-n">${a+1}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div><span class="ln-c">${f} sur ${L.length} validé${f>1?'s':''} · ${lnTemps(L.reduce((s,m)=>s+m.min,0))}</span></header><div class="lmods">${V.map(m=>{const p=learnP[m.id]||{},e=lnEtat(m);return`<button type="button" class="card lmod ${p.ok?'done':''}" data-lm="${m.id}"><span class="lm-t">${lnIc(m.ic)}<em>${LEARN.indexOf(m)+1}</em></span><span class="lm-b"><b>${esc(m.t)}</b><ul>${m.obj.map(o=>`<li>${esc(o)}</li>`).join('')}</ul><span class="lm-f"><span class="small mute">${m.min} min${/^m[1-8]$/.test(m.id)?' · Essentiel':''}</span>${e==='ok'?`<span class="pill Validé">Validé · ${p.best}/5</span>`:e?`<span class="pill En">En cours · ${p.best}/5</span>`:'<strong>Commencer</strong>'}</span></span></button>`}).join('')}</div></section>`}).join('')||'<p class="mute">Aucun module ne parle de cela. Essayez un autre mot, ou demandez au <a href="#robot">robot guide</a>.</p>'}
 function renderLearn(){const n=learnDone(),N=LEARN.length,i=LEARN.findIndex(m=>!learnP[m.id]?.ok),m=LEARN[i];
  $('#lnBar').innerHTML=m?`<div class="ln-top"><img src="img/espace-etudiant.webp" alt="" width="1600" height="1068"><div><span class="fm-k">${n||lnEtat(m)?'Votre prochaine étape':'Commencez ici'}</span><h2>${esc(m.t)}</h2><ul>${m.obj.map(o=>`<li>${lnIc('check')}<span>${esc(o)}</span></li>`).join('')}</ul><button type="button" class="btn" data-lm="${m.id}">${lnEtat(m)?'Reprendre':'Commencer'} le module ${i+1}</button><div class="ln-prog"><p class="small"><b>${n} module${n>1?'s':''} validé${n>1?'s':''}</b> sur ${N}</p>${lnSegs()}</div></div></div>`:`<p><b>${N} modules validés sur ${N}</b></p>${lnSegs()}`;
- $('#lnCert').classList.toggle('hide',n<N);if(n===N)$('#lnCertName').textContent=quiNom();
- $('#lnGrid').innerHTML=LEARN.map((m,i)=>{const p=learnP[m.id]||{},e=lnEtat(m);return`<button type="button" class="card lmod ${p.ok?'done':''}" data-lm="${m.id}"><span class="lm-t">${lnIc(LN_IC[i])}<em>${i+1}</em></span><span class="lm-b"><b>${esc(m.t)}</b><ul>${m.obj.map(o=>`<li>${esc(o)}</li>`).join('')}</ul><span class="lm-f"><span class="small mute">${m.min} min</span>${e==='ok'?`<span class="pill Validé">Validé · ${p.best}/5</span>`:e?`<span class="pill En">En cours · ${p.best}/5</span>`:'<strong>Commencer</strong>'}</span></span></button>`}).join('');
- if(learnCur)renderLesson()}
-function lnCote(){const S=$('#lnSide');if(S)S.innerHTML=`<button type="button" class="btn ghost sm" id="lnBack">← Tous les modules</button>`+LEARN.map((m,i)=>`<button type="button" data-lm="${m.id}" ${m.id===learnCur?'aria-current="true"':''} aria-label="Module ${i+1} : ${esc(m.t)}${lnEtat(m)==='ok'?', validé':''}"><i class="${lnEtat(m)==='ok'?'ok':''}">${lnEtat(m)==='ok'?'✓':i+1}</i><span>${esc(m.t)}</span></button>`).join('');
- if(S)$('#lnBack').onclick=()=>{learnCur=null;$('#lnMod').classList.add('hide');$('#lnHome').classList.remove('hide');renderLearn();$('#lnRoot').scrollIntoView({block:'start'})}}
-function renderLesson(){const m=LEARN.find(x=>x.id===learnCur),i=LEARN.indexOf(m),p=learnP[m.id]||{};$('#lnHome').classList.add('hide');$('#lnMod').classList.remove('hide');
+ const tout=n===N,ess=lnBase().every(x=>learnP[x.id]?.ok);$('#lnCert').classList.toggle('hide',!tout&&!ess);if(tout||ess){$('#lnCertName').textContent=quiNom();$('#lnCertTx').textContent=lnAtt()}
+ lnGrille();if(learnCur)renderLesson()}
+const lnAtt=()=>learnDone()===LEARN.length?`pour avoir validé les ${LEARN.length} modules du parcours complet de méthodologie de la recherche.`:'pour avoir validé les 8 modules du parcours essentiel de méthodologie de la recherche.';
+{const N=LEARN.length;for(const x of $$('[data-lnn]'))x.textContent=N;$('#lnQ').oninput=e=>{lnCher=e.target.value;lnGrille()}}
+function lnCote(){const S=$('#lnSide');if(!S)return;const c=LEARN.find(m=>m.id===learnCur),k=c.et||'',E=LN_ET.findIndex(x=>x[0]===k);
+ S.innerHTML=`<button type="button" class="btn ghost sm" id="lnBack">← Tous les modules</button><p class="ln-ek">Étape ${E+1} sur ${LN_ET.length}<b>${esc(LN_ET[E][1])}</b></p>`+lnDe(k).map(m=>{const i=LEARN.indexOf(m);return`<button type="button" data-lm="${m.id}" ${m.id===learnCur?'aria-current="true"':''} aria-label="Module ${i+1} : ${esc(m.t)}${lnEtat(m)==='ok'?', validé':''}"><i class="${lnEtat(m)==='ok'?'ok':''}">${lnEtat(m)==='ok'?'✓':i+1}</i><span>${esc(m.t)}</span></button>`}).join('');
+ $('#lnBack').onclick=()=>{learnCur=null;$('#lnMod').classList.add('hide');$('#lnHome').classList.remove('hide');renderLearn();$('#lnRoot').scrollIntoView({block:'start'})}}
+/* exercices : réponses gardées sur cet appareil */
+let lnEx={};try{lnEx=JSON.parse(localStorage.getItem('rjLnEx')||'{}')}catch{}
+const lnExG=()=>{try{localStorage.setItem('rjLnEx',JSON.stringify(lnEx))}catch{}};
+const lnExo=(m,x,k)=>{const c=m.id+':'+k,v=lnEx[c]||'',id='lx'+k;return`<div class="mo-e" data-x="${k}"><p class="mo-n">Exercice ${k+1}</p><label for="${id}">${esc(x.q)}</label>${x.r!=null?`<div class="row"><input id="${id}" inputmode="decimal" autocomplete="off" maxlength="14" value="${esc(v)}" placeholder="Votre nombre"><button type="button" class="btn sm" data-xv="${k}">Vérifier</button></div>`:`<textarea id="${id}" rows="3" maxlength="4000" placeholder="Écrivez votre réponse">${esc(v)}</textarea>`}${x.g?`<ul class="mo-g">${x.g.map(g=>`<li><label><input type="checkbox"> ${esc(g)}</label></li>`).join('')}</ul>`:''}<p class="small lfb" role="status"></p><details><summary>Voir le corrigé</summary><div>${lnTx(x.c)}</div></details></div>`};
+function renderLesson(){const m=LEARN.find(x=>x.id===learnCur);if(!m){learnCur=null;return}const i=LEARN.indexOf(m),p=learnP[m.id]||{},S=m.S||m.L;$('#lnHome').classList.add('hide');$('#lnMod').classList.remove('hide');
  $('#lnMod').innerHTML=`<div class="ln-les"><nav class="ln-side" id="lnSide" aria-label="Modules"></nav><div class="ln-main"><span class="fm-k">Module ${i+1} sur ${LEARN.length} · environ ${m.min} min</span><h2>${esc(m.t)}</h2>
  <div class="ln-goal"><b>À la fin de ce module, vous saurez :</b><ul>${m.obj.map(o=>`<li>${esc(o[0].toLowerCase()+o.slice(1))}</li>`).join('')}</ul></div>
- ${m.L.map(([h,t],k)=>`<div class="lles"><i>${k+1}</i><div><h3>${esc(h)}</h3><p>${esc(t)}</p></div></div>`).join('')}
+ ${S.map(([h,t],k)=>`<div class="lles"><i>${k+1}</i><div><h3>${esc(h)}</h3>${lnTx(t)}</div></div>`).join('')}
+ ${m.E?`<div class="mo-err"><h3>Erreurs à éviter</h3><ul>${m.E.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+ ${m.X?`<h3 class="ln-h3">Exercices corrigés</h3><p class="mute">Essayez d'abord seul, puis ouvrez le corrigé. Vos réponses restent sur cet appareil.</p>${m.X.map((x,k)=>lnExo(m,x,k)).join('')}`:''}
  <div class="ln-do">${lnIc('outil')}<span><b>À vous de pratiquer</b><br>Appliquez la leçon à votre propre sujet.</span><a href="#laboratory" class="btn sm" data-lnlab="${m.lab}">Ouvrir l'outil du laboratoire</a></div>
- <h3 style="font-size:26px;margin:0 0 6px">Quiz : 5 questions</h3><p class="mute">Validez le module avec au moins 4 bonnes réponses sur 5. Vous pouvez recommencer autant de fois que vous le souhaitez.${p.best!=null?` Meilleur score : ${p.best}/5.`:''}</p>
+ <h3 class="ln-h3">Quiz : 5 questions</h3><p class="mute">Validez le module avec au moins 4 bonnes réponses sur 5. Vous pouvez recommencer autant de fois que vous le souhaitez.${p.best!=null?` Meilleur score : ${p.best}/5.`:''}</p>
  <form id="lnQuiz">${m.Q.map(([q,o],k)=>`<fieldset class="lq" data-k="${k}"><legend><b>${k+1}. ${esc(q)}</b></legend>${o.map((x,j)=>`<label><input type="radio" name="lq${k}" value="${j}" ${learnAns[k]===j?'checked':''}> ${esc(x)}</label>`).join('')}<p class="small lfb" aria-live="polite"></p></fieldset>`).join('')}
  <div class="row" style="gap:12px"><button class="btn" type="submit">Corriger mon quiz</button><span id="lnRes" role="status"></span></div></form>
  <div class="row" style="justify-content:space-between;margin-top:32px;padding-top:20px;border-top:1px solid var(--line)">${i>0?`<button type="button" class="btn ghost sm" data-lm="${LEARN[i-1].id}">← ${esc(LEARN[i-1].t)}</button>`:'<span></span>'}${i<LEARN.length-1?`<button type="button" class="btn navy sm" data-lm="${LEARN[i+1].id}">${esc(LEARN[i+1].t)} →</button>`:''}</div></div></div>`;lnCote();
+ $('#lnMod').querySelectorAll('.mo-e').forEach(z=>{const k=+z.dataset.x,x=m.X[k],f=z.querySelector('input[inputmode],textarea'),fb=z.querySelector('.lfb');f.oninput=()=>{lnEx[m.id+':'+k]=f.value;lnExG()};
+  const b=z.querySelector('[data-xv]');if(!b)return;const v=()=>{const n=parseFloat(f.value.replace(/[\s\u00a0\u202f%]/g,'').replace(',','.'));if(isNaN(n)){fb.textContent='Écrivez un nombre.';fb.className='small lfb ko';return}const ok=RJ_MODULES.juste(x,n);fb.textContent=ok?'✓ Exact. Ouvrez le corrigé pour comparer votre méthode.':'✗ Pas encore. Refaites le calcul, ou ouvrez le corrigé.';fb.className='small lfb '+(ok?'ok':'ko')};b.onclick=v;f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v()}}});
  $('#lnQuiz').onsubmit=e=>{e.preventDefault();let sc=0,miss=0;m.Q.forEach(([q,o,c,ex],k)=>{const r=$(`#lnQuiz input[name="lq${k}"]:checked`);const fb=$(`#lnQuiz [data-k="${k}"] .lfb`);if(!r){miss++;fb.textContent='Choisissez une réponse.';fb.className='small lfb';return}const ok=+r.value===c;if(ok)sc++;fb.textContent=(ok?'✓ Correct. ':'✗ Bonne réponse : '+o[c]+'. ')+ex;fb.className='small lfb '+(ok?'ok':'ko')});
   if(miss){$('#lnRes').textContent=`Répondez aux ${miss} question(s) restante(s).`;return}const ok=sc>=4;const prev=learnP[m.id]||{};learnP[m.id]={best:Math.max(sc,prev.best||0),ok:prev.ok||ok,at:Date.now()};learnSave();
   $('#lnRes').innerHTML=`<b>${sc}/5</b> · ${ok?'Module validé, bravo !':'Pas encore validé : relisez la leçon et réessayez.'}${uid?'':' (Connectez-vous pour enregistrer votre progression.)'}`;lnCote()}}
 $('#lnRoot').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(b){learnCur=b.dataset.lm;learnAns={};renderLesson();$('#lnRoot').scrollIntoView({block:'start'});return}const l=e.target.closest('[data-lnlab]');if(l){e.preventDefault();location.hash='#laboratory';setTimeout(()=>labGo(l.dataset.lnlab),60)}});
-$('#lnPrint').onclick=()=>rjPdf.attestation(quiNom());
+$('#lnPrint').onclick=()=>rjPdf.attestation(quiNom(),null,lnAtt());
 renderLearn();
 
 /* ---- brouillons gardés pendant la connexion ---- */
@@ -5239,7 +5265,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).filter(d=>!d.retire).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):document.body.classList.contains('mentorseul')?'Écrivez vos documents ici, comme dans Word.':memActif(u)||(memSubs(u).items||[]).length?'Créez ou importez d\'autres documents : vous y écrivez comme dans Word, avec votre encadreur.':'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261231i';let saisi=false,verVue=0;
+const VERSION='20261231j';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
@@ -5557,7 +5583,7 @@ rjbShow();
 </script>
 <script src="qda-calc.js?v=20261225c"></script>
 <script src="qda-methodes.js?v=20261225c"></script>
-<script src="pdf-doc.js?v=20261229c"></script>
+<script src="pdf-doc.js?v=20261231j"></script>
 <script src="projet.js?v=20261229c"></script>
 <script src="qda.js?v=20261225c"></script>
 <script src="qda-outils.js?v=20261225c"></script>
@@ -5567,26 +5593,26 @@ rjbShow();
 <script src="econometrie.js?v=20261231e"></script>
 <script src="econometrie-plus.js?v=20261229c"></script>
 <script src="methodes.js?v=20261229c"></script>
-<script src="decouverte.js?v=20261231i"></script>
+<script src="decouverte.js?v=20261231j"></script>
 <script src="parcours.js?v=20261228c"></script>
 <script src="messagerie.js?v=20261229a"></script>
 <script src="notifs.js?v=20261229a"></script>
-<script src="stagiaire.js?v=20261229a"></script>
+<script src="stagiaire.js?v=20261231j"></script>
 <script src="temoignages.js?v=20261229d"></script>
 <script src="info-donnees.js?v=20261231e"></script>
-<script src="catalogue.js?v=20261231i"></script>
-<script src="robot-savoir.js?v=20261231i"></script>
-<script src="robot.js?v=20261231i"></script>
+<script src="catalogue.js?v=20261231j"></script>
+<script src="robot-savoir.js?v=20261231j"></script>
+<script src="robot.js?v=20261231j"></script>
 <script src="informations.js?v=20261229a"></script>
-<script src="haiti-vivant.js?v=20261231i"></script>
-<script src="observatoire.js?v=20261231i"></script>
-<script src="haiti-chiffres.js?v=20261231i"></script>
+<script src="haiti-vivant.js?v=20261231j"></script>
+<script src="observatoire.js?v=20261231j"></script>
+<script src="haiti-chiffres.js?v=20261231j"></script>
 <script src="lots.js?v=20261229a"></script>
-<script src="recherche-mentor.js?v=20261231i"></script>
+<script src="recherche-mentor.js?v=20261231j"></script>
 <script src="labo-app.js?v=20261229d"></script>
 <script src="bilan.js?v=20261231f"></script>
-<script src="chercheur.js?v=20261231i"></script>
-<script src="visiteur.js?v=20261231i"></script>
+<script src="chercheur.js?v=20261231j"></script>
+<script src="visiteur.js?v=20261231j"></script>
 <script src="livre-doc.js?v=20261226f"></script>
 <script src="livre-com.js?v=20261227b"></script>
 <script src="livre.js?v=20261226f"></script>
