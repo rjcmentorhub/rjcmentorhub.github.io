@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://www.gstatic.com https://cdn.jsdelivr.net https://www.google.com https://www.recaptcha.net https://apis.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://www.gstatic.com https://cdn.jsdelivr.net/npm/jszip@3.10.2/ https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/ https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/ https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/ https://cdn.jsdelivr.net/npm/@aiden0z/pptx-renderer@1.4.0/ https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ https://www.google.com https://www.recaptcha.net https://apis.google.com; connect-src 'self' data: blob: https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://www.google.com https://www.recaptcha.net https://www.gstatic.com https://cdn.jsdelivr.net/npm/ https://api.openalex.org https://api.archives-ouvertes.fr https://api.crossref.org https://api.worldbank.org https://theses.fr https://fr.wiktionary.org; frame-src 'self' blob: data: https://rjc-mentorhub.firebaseapp.com https://apis.google.com https://accounts.google.com https://www.google.com https://www.recaptcha.net https://recaptcha.google.com https://docs.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(self!==top&&!(()=>{try{return parent===top&&top.location.origin===location.origin}catch{return false}})()){document.documentElement.style.display='none';try{top.location=self.location.href}catch{}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RJC MentorHub · Accompagnement de mémoires et travaux de fin d'études</title>
@@ -1818,7 +1819,7 @@ const DHB=[
 ['Haiti Data (géoportail)','CNIGS et partenaires','https://haitidata.org','h','geo env hum','SHP GeoTIFF','Géoportail de données spatiales et environnementales : routes, bassins versants, risques, écoles, santé.','Télécharger en Shapefile et ouvrir dans QGIS.'],
 ['Ministère de l\'Environnement (MDE)','Gouvernement d\'Haïti','https://www.mde.gouv.ht','h','env','PDF','Rapports environnementaux, communications nationales climat, aires protégées.',''],
 ['Bureau des Mines et de l\'Énergie (BME)','Gouvernement d\'Haïti','https://www.bme.gouv.ht','h','ter ing geo','PDF','Géologie, ressources minières, bilan énergétique, cartes géologiques.',''],
-['Cour Supérieure des Comptes (CSCCA)','État haïtien','https://www.cscca.gouv.ht','h','dro eco','PDF','Rapports d\'audit et de gestion des fonds publics.',''],
+['Cour Supérieure des Comptes (CSCCA)','État haïtien','https://www.cscca.gouv.ht','h','dro eco','PDF','Rapports d\'audit et de gestion des fonds publics.','Le 31 décembre 2026, le certificat de sécurité de ce site officiel était mal configuré : le navigateur affiche un avertissement.'],
 ['OMRH : textes de la fonction publique','Office de Management et des Ressources Humaines, Primature','https://www.omrh.gouv.ht/fonctionpublique','h','dro','PDF','Arrêtés, décrets et circulaires de la fonction publique haïtienne : recrutement, déontologie, évaluation, formation, pension, statuts particuliers.','La source à citer pour un cadre légal sur l\'administration publique.'],
 ['Répertoire des services publics','OMRH, État haïtien','http://servicespublics.gouv.ht/site/organismes','h','dro soc','Web','Organismes publics haïtiens et services qu\'ils rendent.','Utile pour décrire le cadre institutionnel d\'un mémoire.'],
 ['Conseil électoral provisoire (CEP)','État haïtien','https://cephaiti.ht/','h','dro soc','PDF Web','Textes électoraux, calendrier, communiqués et résultats publiés par le CEP.',''],
@@ -1831,7 +1832,7 @@ const DHB=[
 ['Haïti Perspectives','GRAHN-Monde','https://www.haiti-perspectives.com/','h','mul','PDF','Revue thématique : éducation, santé, gouvernance, collectivités territoriales, économie.','Chaque numéro traite un thème : bon point de départ d\'une revue de littérature.'],
 ['CHARESSO : revues','Centre haïtien de recherche en sciences sociales','https://charesso.org/','h','soc dro','PDF','Centre de recherche et ses revues, dont « Droit et société » et « Temporalités et Sociétés ».',''],
 ['Le Scientifique','Centre de Recherche Intégrée et Scientifique d\'Haïti','https://lescientifique.org','h','mul','PDF Web','Revues haïtiennes par discipline et annuaire des revues et plateformes scientifiques du pays.',''],
-['INURED','Institut interuniversitaire de recherche et de développement','http://www.inured.org/','h','soc','PDF','Études de terrain sur la jeunesse, la migration, l\'enseignement supérieur et la violence.',''],
+['INURED','Institut interuniversitaire de recherche et de développement','https://www.inured.org/','h','soc','PDF','Études de terrain sur la jeunesse, la migration, l\'enseignement supérieur et la violence.',''],
 ['GHESKIO','Centres GHESKIO','https://gheskio.org','h','san','PDF Web','Recherche clinique haïtienne sur le VIH, la tuberculose et les maladies infectieuses.',''],
 ['HaitiDocs','HaitiDocs','https://www.haitidocs.org','i','mul','PDF','Moteur de recherche de documents sur Haïti : notes de la BRH, statistiques, textes légaux, finances publiques, cartes. En français, créole et anglais.','Pratique pour retrouver une série complète de rapports.'],
 ['BINUH : rapports et bulletins','Bureau intégré des Nations Unies en Haïti','https://binuh.unmissions.org/','i','dro soc hum','PDF','Rapports du Secrétaire général, rapports trimestriels sur les droits humains, bulletins mensuels.','Le rapport trimestriel donne les chiffres de la violence.'],
@@ -1896,7 +1897,7 @@ const DHB=[
 ['ThinkHazard','GFDRR, Banque mondiale','https://thinkhazard.org','i','hum ing','Web','Niveau de risque par commune : séisme, inondation, cyclone, glissement.',''],
 ['SALB : limites administratives d\'Haïti','Nations unies','https://salb.un.org/en/data/hti','i','geo','SHP','Limites des départements et communes validées.',''],
 ['Copernicus EMS','Union européenne','https://emergency.copernicus.eu','i','hum geo','PDF SHP','Cartes satellite de dégâts après catastrophes (séismes, cyclones en Haïti).',''],
-['EU Aid Explorer','Union européenne','https://euaidexplorer.ec.europa.eu','i','eco hum','CSV','Aide de l\'UE et des États membres à Haïti par secteur et par année.',''],
+['Team Europe Explorer','Union européenne','https://team-europe-explorer.europa.eu/index_en','i','eco hum','CSV','Aide de l\'UE et des États membres à Haïti par secteur et par année.',''],
 ['UE : partenariats avec Haïti','Commission européenne','https://international-partnerships.ec.europa.eu/countries/haiti_en','i','eco','Web','Programmes et projets de l\'Union européenne en Haïti.',''],
 ['ForeignAssistance.gov','Gouvernement des États-Unis','https://foreignassistance.gov','i','eco hum','CSV','Aide américaine à Haïti par secteur et par année.',''],
 ['d-portal (IATI)','IATI','https://d-portal.org','i','eco hum','CSV','Tous les projets d\'aide déclarés en Haïti par les bailleurs.',''],
@@ -5234,7 +5235,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).filter(d=>!d.retire).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):document.body.classList.contains('mentorseul')?'Écrivez vos documents ici, comme dans Word.':memActif(u)||(memSubs(u).items||[]).length?'Créez ou importez d\'autres documents : vous y écrivez comme dans Word, avec votre encadreur.':'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261231d';let saisi=false,verVue=0;
+const VERSION='20261231e';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
@@ -5555,10 +5556,10 @@ rjbShow();
 <script src="projet.js?v=20261229c"></script>
 <script src="qda.js?v=20261225c"></script>
 <script src="qda-outils.js?v=20261225c"></script>
-<script src="qda-memoire.js?v=20261228g"></script>
+<script src="qda-memoire.js?v=20261231e"></script>
 <script src="qda-concepts.js?v=20261225c"></script>
 <script src="tests-conseil.js?v=20261225c"></script>
-<script src="econometrie.js?v=20261229d"></script>
+<script src="econometrie.js?v=20261231e"></script>
 <script src="econometrie-plus.js?v=20261229c"></script>
 <script src="methodes.js?v=20261229c"></script>
 <script src="decouverte.js?v=20261229a"></script>
@@ -5567,7 +5568,7 @@ rjbShow();
 <script src="notifs.js?v=20261229a"></script>
 <script src="stagiaire.js?v=20261229a"></script>
 <script src="temoignages.js?v=20261229d"></script>
-<script src="info-donnees.js?v=20261229a"></script>
+<script src="info-donnees.js?v=20261231e"></script>
 <script src="informations.js?v=20261229a"></script>
 <script src="haiti-chiffres.js?v=20261231b"></script>
 <script src="lots.js?v=20261229a"></script>
