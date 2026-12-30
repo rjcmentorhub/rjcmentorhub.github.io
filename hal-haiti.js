@@ -41,7 +41,7 @@ window.RJ_HAL = (() => {
     } catch (e) { if (vieux?.l?.length) return vieux.l; p = null; throw e }
   })();
   /* OpenAlex */
-  const OA = 'https://api.openalex.org/works', CO = 'rj_oa1', OF = 'authorships.institutions.country_code:ht,type:article|review|preprint|book-chapter|book|dissertation|report,title.search:haiti|haitian|haïti|haïtien|haïtienne|port-au-prince|hispaniola';
+  const OA = 'https://api.openalex.org/works', CO = 'rj_oa2', OF = 'authorships.institutions.country_code:ht,type:article|review|preprint|book-chapter|book|dissertation|report';
   const OI = [["Université d'État d'Haïti (UEH)", /^university of haiti|state university of haiti/], ['Université Quisqueya', /^quisqueya univ/], ["Université Notre-Dame d'Haïti (UNDH)", /notre dame d.haiti/], ['ISTEAH', /isteah|etudes avancees/], ['GHESKIO', /gheskio/], ['Ministère de la Santé publique (MSPP)', /ministere de la sante|ministry of public health/], ['Bureau des Mines et de l\'Énergie (BME)', /bureau des mines|bureau of mines/], ['Universités publiques en région', /universite publique d/]];
   const OT = { article: 'Article', review: 'Article', preprint: 'Prépublication', 'book-chapter': 'Chapitre de livre', book: 'Livre', dissertation: 'Thèse', report: 'Rapport' };
   const OD = [['Santé', /medicine|health|nurs|immuno|dentist|pharma|neuro|biochem/], ['Agronomie et environnement', /agricult|environmental|veterin/], ['Géosciences', /earth/], ['Économie, gestion, finances', /business|economics|decision/], ['Génie et technologie', /engineer|computer|energy|material|chemi|physics|math/], ['Psychologie et sciences sociales', /social|psycho|arts/]];
@@ -53,16 +53,13 @@ window.RJ_HAL = (() => {
     const url = (libre && w.open_access.oa_url) || w.doi || lp.landing_page_url || '', id = String(w.id).split('/').pop(), src = net(lp.source?.display_name || lp.source?.host_organization_name || '');
     return { _id: 'oa-' + id, hal: 0, oa: id, fixe: 1, type: OT[w.type] || 'Autre', titre: net(w.title), auteurs: au.join('; ') + (w.authorships.length > 4 ? ' et al.' : ''), annee: String(w.publication_year || ''), etab: unis.join(', '), unis, doms: [d], filiere: d, motscles: '', resume: '',
       notice: libre ? 0 : 1, source: src || 'catalogue OpenAlex', doi: String(w.doi || '').replace(/^https?:\/\/doi\.org\//, ''), lien: /^https:\/\//.test(url) ? url : String(w.doi || '').replace(/^http:/, 'https:'), publishedAt: 0 } };
-  let po = null;
+  /* catalogue livré avec le site (catalogue.js), complété en direct par les travaux parus depuis son édition */
+  let po = null; const NEUF = '2026-10-01';
   const chargerOA = () => po ??= (async () => {
-    let vieux = null; try { vieux = JSON.parse(localStorage.getItem(CO)); if (vieux && Date.now() - vieux.t < 6048e5 && vieux.l?.length) return vieux.l } catch { }
-    try {
-      const page = n => fetch(`${OA}?per-page=200&page=${n}&sort=publication_date:desc&select=id,doi,title,publication_year,type,authorships,primary_location,open_access,primary_topic&filter=${encodeURIComponent(OF)}`, { signal: AbortSignal.timeout(60000) }).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
-      const a = await page(1), L = a.results.filter(w => w.title).map(lireO), N = Math.min(Math.ceil(a.meta.count / 200), 15);
-      for (let n = 2; n <= N; n += 3) (await Promise.all([n, n + 1, n + 2].filter(x => x <= N).map(page))).forEach(j => L.push(...j.results.filter(w => w.title).map(lireO)));
-      try { localStorage.setItem(CO, JSON.stringify({ t: Date.now(), l: L })) } catch { } return L
-    } catch (e) { if (vieux?.l?.length) return vieux.l; po = null; throw e }
-  })();
+    try { localStorage.removeItem('rj_oa1') } catch { }
+    const L = await window.RJ_CATALOGUE.charger(); let N = []; try { const v = JSON.parse(localStorage.getItem(CO)); if (v && Date.now() - v.t < 6048e5) N = v.l; else throw 0 } catch { try { const j = await fetch(`${OA}?per-page=200&sort=publication_date:desc&select=id,doi,title,publication_year,type,authorships,primary_location,open_access,primary_topic&filter=${encodeURIComponent(OF + ',from_publication_date:' + NEUF)}`, { signal: AbortSignal.timeout(30000) }).then(r => { if (!r.ok) throw 0; return r.json() }); N = j.results.filter(w => w.title).map(lireO); localStorage.setItem(CO, JSON.stringify({ t: Date.now(), l: N })) } catch { } }
+    const vu = new Set(L.map(x => x._id)); return N.filter(x => !vu.has(x._id)).concat(L)
+  })().catch(e => { po = null; throw e });
   const resume = async x => {
     const sg = { signal: AbortSignal.timeout(12000) };
     if (x.oa) { const j = await (await fetch(`${OA}/${x.oa}?select=abstract_inverted_index`, sg)).json(), t = []; Object.entries(j.abstract_inverted_index || {}).forEach(([m, P]) => P.forEach(i => t[i] = m)); x.resume = net(t.join(' ')) || 'L\'éditeur ne diffuse pas le résumé de ce travail en accès libre. Suivez le lien pour voir sa fiche.'; return }

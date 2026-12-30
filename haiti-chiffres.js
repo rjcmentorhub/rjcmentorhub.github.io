@@ -45,12 +45,12 @@ async function lis(u) { const c = new AbortController(), m = setTimeout(() => c.
 let ind = 'SP.POP.TOTL', serie = null, numS = 0; const garde = {};
 function chiffres() {
   const b = box('haitiBox');
-  b.innerHTML = `<div class="hc-h"><div><h2>Haïti en chiffres</h2><p class="mute">Les derniers chiffres publiés sur le pays, avec leur période et leur source. Relevé du ${esc(fmtDay(VU))}.</p></div><div class="row"><button type="button" class="btn sm" data-hc="pdf">Télécharger en PDF</button><button type="button" class="btn ghost sm" data-hc="csv">Télécharger les données (CSV)</button></div></div><p class="small" id="hcM" role="status"></p>
+  b.innerHTML = `<div class="hc-h"><div><h2>Haïti en chiffres</h2><p class="mute">Les derniers chiffres publiés sur le pays, avec leur période et leur source. Relevé du ${esc(fmtDay(VU))}.</p></div><div class="row"><button type="button" class="btn sm" data-hc="pdf">Télécharger en PDF</button><button type="button" class="btn ghost sm" data-hc="csv">Télécharger les données (CSV)</button></div></div><p class="small" id="hcM" role="status"></p><div id="hvBox"></div>
 ${F.map(([t, L]) => `<section class="hc-th"><h3>${esc(t)}</h3><div class="hc-l">${L.map(([v, l, p, s]) => `<div class="card hc-c"><b>${esc(v)}</b><span>${esc(l)}</span><small class="mute">${esc(p)}<br>${lien(s)}</small></div>`).join('')}</div></section>`).join('')}
 <div class="hc-2">${carteG('hcG1', INFL)}${carteG('hcG2', PIB)}</div>
 <section class="card hc-e"><h3>Suivre un indicateur dans le temps</h3><p class="mute">Choisissez un indicateur : la série arrive directement de la Banque mondiale.</p><div class="row"><select id="hcI" aria-label="Indicateur">${IND.map(([g, L]) => `<optgroup label="${esc(g)}">${L.map(([k, n]) => `<option value="${k}"${k === ind ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" class="btn ghost sm" data-hc="serie">Télécharger la série (CSV)</button></div><div id="hcS" aria-live="polite"></div></section>
 <div class="note"><b>Pour un mémoire :</b> notez toujours l'organisme, le titre, l'année et la date de consultation. Ouvrez la source avant de citer un chiffre, car il peut être corrigé. Toutes les bases sur Haïti sont dans la <a href="#datahub">Database</a>, ouvertes à tout le monde.</div>`;
-  graphe(box('hcG1'), INFL); graphe(box('hcG2'), PIB); charge();
+  graphe(box('hcG1'), INFL); graphe(box('hcG2'), PIB); charge(); window.rjVivant?.(box('hvBox'));
 }
 async function charge() {
   const n = ++numS, k = ind, z = box('hcS'); if (!z) return; serie = null; z.innerHTML = '<p class="mute">Chargement de la série…</p>';
@@ -98,9 +98,9 @@ async function nouvelles() {
 }
 
 /* ---- onglets de la page Informations ---- */
-const VUES = [['annonces', '📢 Bourses et annonces'], ['chiffres', '📊 Haïti en chiffres'], ['sciences', '🔬 Actualités scientifiques']]; let vue = 'annonces';
+const VUES = [['annonces', '📢 Bourses et annonces'], ['chiffres', '📊 Haïti en chiffres'], ['travaux', '📚 Recensement des travaux'], ['sciences', '🔬 Actualités scientifiques']]; let vue = 'annonces';
 const info = box('infoBox'); info.insertAdjacentHTML('beforebegin', `<div class="row if-n hc-o" role="tablist" aria-label="Rubriques">${VUES.map(([k, t]) => `<button type="button" role="tab" class="btn ghost" data-hcv="${k}" aria-selected="false">${t}</button>`).join('')}</div>`); info.insertAdjacentHTML('afterend', '<div id="haitiBox" class="hide"></div>');
-function ouvre(k) { vue = VUES.some(v => v[0] === k) ? k : 'annonces'; for (const b of document.querySelectorAll('.hc-o [data-hcv]')) { const o = b.dataset.hcv === vue; b.setAttribute('aria-selected', o); b.classList.toggle('ghost', !o) } info.classList.toggle('hide', vue !== 'annonces'); box('haitiBox').classList.toggle('hide', vue === 'annonces'); numS++; numA++; if (vue === 'chiffres') chiffres(); if (vue === 'sciences') sciences() }
+function ouvre(k) { vue = VUES.some(v => v[0] === k) ? k : 'annonces'; for (const b of document.querySelectorAll('.hc-o [data-hcv]')) { const o = b.dataset.hcv === vue; b.setAttribute('aria-selected', o); b.classList.toggle('ghost', !o) } info.classList.toggle('hide', vue !== 'annonces'); box('haitiBox').classList.toggle('hide', vue === 'annonces'); numS++; numA++; if (vue === 'chiffres') chiffres(); if (vue === 'sciences') sciences(); if (vue === 'travaux') window.rjRecens?.(box('haitiBox')) }
 document.addEventListener('click', e => {
   const v = e.target.closest('[data-hcv]'); if (v) { if (location.hash !== '#informations') location.hash = 'informations'; return ouvre(v.dataset.hcv) }
   const f = e.target.closest('[data-hcf]'); if (f) { fil = f.dataset.hcf; for (const b of document.querySelectorAll('[data-hcf]')) b.setAttribute('aria-pressed', b === f); pg = 1; actu = []; return nouvelles() }
