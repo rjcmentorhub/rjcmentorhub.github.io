@@ -91,7 +91,7 @@ async function nouvelles() {
     if (!actu.length) throw 0; z.innerHTML = `<div class="hc-a">${actu.map(carteA).join('')}</div>`; if ((r.meta?.count || 0) > pg * 24 && pg < 10) box('hcP').innerHTML = '<p><button type="button" class="btn ghost" data-hc="plus">Voir plus</button></p>';
   } catch {
     if (n !== numA || !box('hcA')) return; if (actu.length) { pg = Math.max(1, pg - 1); box('hcP').innerHTML = '<p class="mute">La suite n\'a pas pu être chargée. <button type="button" class="btn ghost sm" data-hc="plus">Réessayer</button></p>'; return }
-    try { if (!window.RJ_FONDS) await new Promise((ok, non) => { const s = document.createElement('script'); s.src = 'fonds.js?v=20261231a'; s.onload = ok; s.onerror = non; document.head.append(s) }) } catch { }
+    try { if (!window.RJ_FONDS) await new Promise((ok, non) => { const s = document.createElement('script'); s.src = 'fonds.js?v=20261231b'; s.onload = ok; s.onerror = non; document.head.append(s) }) } catch { }
     if (n !== numA || !box('hcA')) return; const L = (fil === 'sur' ? (window.RJ_FONDS?.bib || []).filter(x => x.groupe === 'Haïti et Caraïbe' && x.type !== 'Texte officiel') : (window.RJ_FONDS?.pubs || []).filter(x => !UN[fil] || x.etab.includes(UN[fil]))).filter(x => +x.annee >= 2020).sort((a, b) => b.annee - a.annee).slice(0, 24);
     z.innerHTML = `<p class="mute">Le catalogue en direct ne répond pas pour le moment. Voici les travaux récents déjà vérifiés par notre équipe.</p><div class="hc-a">${L.map(x => carteA({ t: x.titre, q: x.annee, a: x.auteurs, s: x.source || x.editeur, th: x.filiere || x.categorie, u: x.lien, l: 1 })).join('')}</div>`;
   }
