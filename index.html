@@ -3091,8 +3091,11 @@ var me={subs:null,rev:{},mentor:'',notifs:[],app:[],uni:[],appSt:{}};
 const autreTxt=()=>{const a=window.rjcAutre;return a?`${a.mail?'Le compte '+a.mail+' est maintenant connecté':'Vous êtes déconnecté'} dans ce navigateur. Reconnectez-vous avec ${a.avant||'votre compte'}, puis recommencez. Pour ouvrir deux comptes en même temps, utilisez une fenêtre de navigation privée pour le second.`:''};
 const errTxt=k=>'Rien n\'a été envoyé. '+(autreTxt()||k?.m||(k?.code==='permission-denied'?'Ce compte n\'a pas le droit d\'écrire dans ce dossier.':'La connexion a échoué, réessayez.'));
 window.addEventListener('rjcCompte',()=>{let b=$('#autreC');const t=autreTxt();if(!t){b?.remove();return}if(!b){b=document.createElement('div');b.id='autreC';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#8a1c1c;color:#fff;padding:12px 16px;font-weight:600';document.body.append(b)}b.textContent=t});
-async function pushNotif(u,o){if(!u||!db)return;const n={id:nid(),at:Date.now(),...o},r=db.doc('notif/'+u);const items=await db.runTransaction(async t=>{const L=[...((await t.get(r)).data()?.items||[]).slice(-49),n];t.set(r,{items:L});return L});notifAll[u]={items};return window.rjcMail?await window.rjcMail(u):null}
-const mailTxt=ok=>ok==null?'':ok?' Un e-mail lui a été envoyé.':' L\'e-mail n\'est pas parti : prévenez la personne par WhatsApp.';
+async function pushNotif(u,o){if(!u||!db)return;const n={id:nid(),at:Date.now(),...o},r=db.doc('notif/'+u);const items=await db.runTransaction(async t=>{const L=[...((await t.get(r)).data()?.items||[]).slice(-49),n];t.set(r,{items:L});return L});notifAll[u]={items};const ok=window.rjcMail?await window.rjcMail(u):null;
+ // e-mail refusé (« non ») ou sans réponse du service (« ? ») : noté sur la notification, relu par le bilan des suivis
+ if(ok!==true&&u!==uid)await db.runTransaction(async t=>{const L=(await t.get(r)).data()?.items||[];t.set(r,{items:L.map(x=>x.id===n.id?{...x,mail:ok===false?'non':'?'}:x)})}).catch(e=>console.warn('Suivi de l\'e-mail',e.code||e));
+ return ok}
+const mailTxt=ok=>ok==null?' L\'envoi de l\'e-mail n\'est pas confirmé : le service n\'a pas répondu. Prévenez la personne par WhatsApp si c\'est urgent.':ok?' Un e-mail lui a été envoyé.':' L\'e-mail n\'est pas parti : prévenez la personne par WhatsApp.';
 async function setAppSt(u,id,o){const x={...o,at:Date.now(),by:uid};await db.doc('appSt/'+u).set({[id]:x},{merge:true});appStAll[u]={...appStAll[u],[id]:x}}
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
 const ACT_APP=[['Accepté','Accepter','ok'],['Contrat signé','Contrat signé','ok'],['En cours','En cours','nv'],['À relancer','Relancer','wa'],['Refusé','Refuser','no'],['Terminé','Terminer','gh']];
@@ -5235,7 +5238,7 @@ const travBadge=u=>{const d=(travAll[u]||[]).filter(d=>travIci(d,u)).sort((a,b)=
 function renderTrav(){const u=viewAs||uid,b=$('#travList');if(!u||!b||b.contains(document.activeElement)&&document.activeElement.dataset.c==='1')return;b.innerHTML=travListe(u);const n=(travAll[u]||[]).filter(d=>!d.retire).length,g=(travAll[u]||[]).flatMap(travGens);$('#ovTrav').textContent=g.length?g[0].nom+' est dans votre document en ce moment.':n?n+(n>1?' documents en cours.':' document en cours.'):document.body.classList.contains('mentorseul')?'Écrivez vos documents ici, comme dans Word.':memActif(u)||(memSubs(u).items||[]).length?'Créez ou importez d\'autres documents : vous y écrivez comme dans Word, avec votre encadreur.':'Écrivez votre mémoire ici, comme dans Word, avec votre encadreur.'}
 if(self===top)setInterval(()=>{if(uid&&!document.hidden){renderTrav();travMaj()}},60000);
 /* un onglet resté ouvert prend la nouvelle version du site tout seul (version.json, à changer à chaque publication avec VERSION) ; si la personne a commencé à écrire, un bouton le lui propose */
-const VERSION='20261231e';let saisi=false,verVue=0;
+const VERSION='20261231f';let saisi=false,verVue=0;
 async function verifVersion(){if(self!==top||!/^https:$/.test(location.protocol)&&!window.__t||Date.now()-verVue<60000)return;verVue=Date.now();let v;try{v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch{return}
  if(!v||v===VERSION||$('#majSite'))return;const deja=(()=>{try{return sessionStorage.getItem('rjcMaj')===v}catch{return true}})(),recharge=async()=>{try{sessionStorage.setItem('rjcMaj',v)}catch{}await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};
  if(!saisi&&!deja&&!rjLivre?.on()&&$('#fv').classList.contains('hide')){recharge();return}
@@ -5574,6 +5577,7 @@ rjbShow();
 <script src="lots.js?v=20261229a"></script>
 <script src="recherche-mentor.js?v=20261227o"></script>
 <script src="labo-app.js?v=20261229d"></script>
+<script src="bilan.js?v=20261231f"></script>
 <script src="visiteur.js?v=20261229e"></script>
 <script src="livre-doc.js?v=20261226f"></script>
 <script src="livre-com.js?v=20261227b"></script>
